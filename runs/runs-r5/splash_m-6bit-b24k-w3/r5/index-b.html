@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>BLOCKFALL</title>
+<style>
+  html,body{margin:0;height:100%;background:#0f380f;display:flex;align-items:center;justify-content:center}
+  canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#9bbc0f;box-shadow:0 0 0 6px #306230}
+</style>
+</head>
+<body>
+<canvas id="c" width="364" height="412"></canvas>
+<script>
+(() => {
+"use strict";
+const COLS = 10, ROWS = 18, CELL = 22;
+const PF = { x: 10, y: 8 };
+const PAL = { bg:'#9bbc0f', lite:'#8bac0f', mid:'#306230', dark:'#0f380f' };
+const TYPES = ['I','O','T','S','Z','J','L'];
+
+const BASE = {
+  I:{n:4,cells:[[1,0],[1,1],[1,2],[1,3]]},
+  O:{n:2,cells:[[0,0],[0,1],[1,0],[1,1]]},
+  T:{n:3,cells:[[0,1],[1,0],[1,1],[1,2]]},
+  S:{n:3,cells:[[0,1],[0,2],[1,0],[1,1]]},
+  Z:{n:3,cells:[[0,0],[0,1],[1,1],[1,2]]},
+  J:{n:3,cells:[[0,0],[1,0],[1,1],[1,2]]},
+  L:{n:3,cells:[[0,2],[1,0],[1,1],[1,2]]}
+};
+const ROTS = {};
+for (const t of TYPES) {
+  const n = BASE[t].n;
+  let cells = BASE[t].cells.map(c => c.slice());
+  ROTS[t] = [cells];
+  for (let k = 1; k < 4; k++) { cells = cells.map(([r,c]) => [c, n-1-r]); ROTS[t].push(cells); }
+}
+const SPAWN_X = { I:3, O:4, T:3, S:3, Z:3, J:3, L:3 };
+const SPAWN_Y = {};
+for (const t of TYPES) SPAWN_Y[t] = -Math.min(...ROTS[t][0].map(c => c[0]));
+
+// SRS Wall-Kicks (x = Spalten, y = Zeilen, y nach unten)
+const K_JLSTZ = {
+  '01':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+  '10':[[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+  '12':[[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+  '21':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+  '23':[[0,0],[1,0],[1,-1],[0,2],[1,2]],
+  '32':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+  '30':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+  '03':[[0,0],[1,0],[1,-1],[0,2],[1,2]]
+};
+const K_I = {
+  '01':[[0,0],[-2,0],[1,0],[-2,1],[1,-2]],
+  '10':[[0,0],[2,0],[-1,0],[2,-1],[-1,2]],
+  '12':[[0,0],[-1,0],[2,0],[-1,-2],[2,1]],
+  '21':[[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+  '23':[[0,0],[2,0],[-1,0],[2,-1],[-1,2]],
+  '32':[[0,0],[-2,0],[1,0],[-2,1],[1,-2]],
+  '30':[[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+  '03':[[0,0],[-1,0],[2,0],[-1,-2],[2,1]]
+};
+function kicksFor(t, from, to) {
+  if (t === 'O') return [[0,0]];
+  return (t === 'I' ? K_I : K_JLSTZ)[from + '' + to];
+}
+
+let board, score, lines, level, over, holdType, cur, bag, holdLocked, gravityOn, paused, fx;
+let highscore = 0;
+try { highscore = parseInt(localStorage.getItem('highscore'), 10) || 0; } catch (e) {}
+
+function newBag() {
+  const b = TYPES.slice();
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [b[i], b[j]] = [b[j], b[i]]; }
+  return b;
+}
+function makePiece(t) { return { type: t, rot: 0, x: SPAWN_X[t], y: SPAWN_Y[t] }; }
+function cellsOf(p) { return ROTS[p.type][p.rot].map(([r,c]) => [p.y + r, p.x + c]); }
+function collides(cells) {
+  for (const [r,c] of cells) {
+    if (c < 0 || c >= COLS || r >= ROWS) return true;
+    if (r >= 0 && board[r][c]) return true;
+  }
+  return false;
+}
+function spawnType(t) { cur = makePiece(t); if (collides(cellsOf(cur))) over = true; }
+function spawnFromBag() {
+  if (!bag.length) bag = newBag();
+  spawnType(bag.shift());
+  if (!bag.length) bag = newBag();
+}
+function newGame(gravity) {
+  board = Array.from({length: ROWS}, () => Array(COLS).fill(0));
+  score = 0; lines = 0; level = 0; over = false; holdType = null; holdLocked = false;
+  paused = false; fx = null;
+  bag = newBag(); gravityOn = !!gravity; spawnFromBag();
+}
+function gravMs() { return Math.max(90, 900 * Math.pow(0.88, level)); }
+
+function tryMove(dx, dy) {
+  if (over || !cur) return false;
+  const cs = ROTS[cur.type][cur.rot].map(([r,c]) => [cur.y + r + dy, cur.x + c + dx]);
+  if (collides(cs)) return false;
+  cur.x += dx; cur.y += dy; return true;
+}
+function rotate(dir) {
+  if (over || !cur) return;
+  const from = cur.rot, to = (cur.rot + dir + 4) % 4;
+  for (const [dx,dy] of kicksFor(cur.type, from, to)) {
+    const cs = ROTS[cur.type][to].map(([r,c]) => [cur.y + r + dy, cur.x + c + dx]);
+    if (!collides(cs)) { cur.rot = to; cur.x += dx; cur.y += dy; return; }
+  }
+}
+function ghostCells() {
+  let y = cur.y;
+  const abs = yy => ROTS[cur.type][cur.rot].map(([r,c]) => [yy + r, cur.x + c]);
+  while (!collides(abs(y + 1))) y++;
+  return abs(y);
+}
+function lock() {
+  for (const [r,c] of cellsOf(cur)) {
+    if (r >= 0) board[r][c] = 1; else over = true;
+  }
+  holdLocked = false;
+  if (over) return;
+  const full = [];
+  for (let i = 0; i < ROWS; i++) if (board[i].every(v => v)) full.push(i);
+  if (full.length) {
+    const cells = [];
+    for (const i of full) for (let c = 0; c < COLS; c++) cells.push([i, c]);
+    fx = { cells, start: performance.now() };
+    board = board.filter((_, i) => !full.includes(i));
+    while (board.length < ROWS) board.unshift(Array(COLS).fill(0));
+    const n = full.length;
+    score += [0,40,100,300,1200][n] * (level + 1);
+    lines += n;
+    level = Math.floor(lines / 10);
+    if (score > highscore) {
+      highscore = score;
+      try { localStorage.setItem('highscore', String(highscore)); } catch (e) {}
+    }
+  }
+  spawnFromBag();
+}
+function hardDrop() { if (over || !cur) return; while (tryMove(0,1)) {} lock(); }
+function doHold() {
+  if (over || !cur || holdLocked) return;
+  const t = cur.type;
+  if (holdType == null) { holdType = t; spawnFromBag(); }
+  else { const h = holdType; holdType = t; spawnType(h); }
+  holdLocked = true;
+}
+
+addEventListener('keydown', e => {
+  const k = e.code;
+  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(k)) e.preventDefault();
+  if (k === 'Enter') { newGame(true); return; }
+  if (k === 'KeyP') { if (!over) paused = !paused; return; }
+  if (over || paused) return;
+  switch (k) {
+    case 'ArrowLeft':  tryMove(-1,0); break;
+    case 'ArrowRight': tryMove(1,0);  break;
+    case 'ArrowDown':  tryMove(0,1);  break;
+    case 'ArrowUp':
+    case 'KeyX':       rotate(1);  break;
+    case 'KeyZ':       rotate(-1); break;
+    case 'Space':      hardDrop(); break;
+    case 'KeyC':       doHold();   break;
+  }
+});
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const PANEL_X = PF.x + COLS * CELL + 14;
+
+function txt(s, x, y, size, color) {
+  ctx.fillStyle = color || PAL.dark;
+  ctx.font = 'bold ' + (size || 11) + 'px "Courier New",monospace';
+  ctx.fillText(s, x, y);
+}
+function drawBlock(px, py, size, ghost) {
+  if (ghost) {
+    ctx.strokeStyle = PAL.mid; ctx.lineWidth = 2;
+    ctx.strokeRect(px + 2.5, py + 2.5, size - 5, size - 5);
+    return;
+  }
+  ctx.fillStyle = PAL.mid;  ctx.fillRect(px, py, size, size);
+  ctx.fillStyle = PAL.lite; ctx.fillRect(px, py, size, 2); ctx.fillRect(px, py, 2, size);
+  ctx.fillStyle = PAL.dark; ctx.fillRect(px, py + size - 2, size, 2); ctx.fillRect(px + size - 2, py, 2, size);
+}
+function drawPreview(type, x, y) {
+  if (!type) return;
+  const cells = ROTS[type][0], mc = 15;
+  const minR = Math.min(...cells.map(c => c[0])), maxR = Math.max(...cells.map(c => c[0]));
+  const minC = Math.min(...cells.map(c => c[1])), maxC = Math.max(...cells.map(c => c[1]));
+  const w = (maxC - minC + 1) * mc, h = (maxR - minR + 1) * mc;
+  const ox = x + (64 - w) / 2 - minC * mc, oy = y + (34 - h) / 2 - minR * mc;
+  for (const [r,c] of cells) drawBlock(ox + c * mc, oy + r * mc, mc, false);
+}
+function draw() {
+  ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = PAL.lite;
+  for (let c = 1; c < COLS; c++) ctx.fillRect(PF.x + c * CELL, PF.y, 1, ROWS * CELL);
+  for (let r = 1; r < ROWS; r++) ctx.fillRect(PF.x, PF.y + r * CELL, COLS * CELL, 1);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+    if (board[r][c]) drawBlock(PF.x + c * CELL, PF.y + r * CELL, CELL, false);
+  if (cur && !over) {
+    for (const [r,c] of ghostCells()) drawBlock(PF.x + c * CELL, PF.y + r * CELL, CELL, true);
+    for (const [r,c] of cellsOf(cur)) if (r >= 0) drawBlock(PF.x + c * CELL, PF.y + r * CELL, CELL, false);
+  }
+  if (fx) {
+    const el = performance.now() - fx.start;
+    if (el < 300) {
+      if (Math.floor(el / 75) % 2 === 0)
+        for (const [r,c] of fx.cells) drawBlock(PF.x + c * CELL, PF.y + r * CELL, CELL, false);
+    } else fx = null;
+  }
+  ctx.strokeStyle = PAL.dark; ctx.lineWidth = 3;
+  ctx.strokeRect(PF.x - 3.5, PF.y - 3.5, COLS * CELL + 7, ROWS * CELL + 7);
+
+  txt('BLOCKFALL', PANEL_X, 22, 13);
+  txt('PUNKTE', PANEL_X, 46); txt(String(score), PANEL_X, 60, 12);
+  txt('BEST', PANEL_X, 82);   txt(String(highscore), PANEL_X, 96, 12);
+  txt('LEVEL', PANEL_X, 118); txt(String(level), PANEL_X, 132, 12);
+  txt('REIHEN', PANEL_X, 154); txt(String(lines), PANEL_X, 168, 12);
+  txt('WEITER', PANEL_X, 192);
+  ctx.strokeStyle = PAL.dark; ctx.lineWidth = 1;
+  ctx.strokeRect(PANEL_X - 2.5, 198.5, 69, 39);
+  drawPreview(bag[0], PANEL_X, 201);
+  txt('HALTEN', PANEL_X, 256);
+  ctx.strokeRect(PANEL_X - 2.5, 262.5, 69, 39);
+  drawPreview(holdType, PANEL_X, 265);
+  const help = ['PFEIL L/R:BEWEG','HOCH/X:DREHEN','Z:DREHEN-','RUNTER:SCHNELL','SPACE:HARDROP','C:HALTEN','P:PAUSE','ENTER:NEUSTART'];
+  help.forEach((s, i) => txt(s, PANEL_X, 320 + i * 11, 8));
+
+  if (paused && !over) {
+    ctx.fillStyle = PAL.dark;
+    ctx.fillRect(PF.x, PF.y + ROWS * CELL / 2 - 20, COLS * CELL, 40);
+    txt('PAUSE', PF.x + COLS * CELL / 2 - 30, PF.y + ROWS * CELL / 2 + 7, 16, PAL.bg);
+  }
+  if (over) {
+    ctx.fillStyle = PAL.dark;
+    ctx.fillRect(PF.x, PF.y + ROWS * CELL / 2 - 34, COLS * CELL, 68);
+    txt('GAME OVER', PF.x + 30, PF.y + ROWS * CELL / 2 - 6, 16, PAL.bg);
+    txt('ENTER = NEUSTART', PF.x + 34, PF.y + ROWS * CELL / 2 + 20, 11, PAL.bg);
+  }
+}
+
+let last = 0, acc = 0;
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (!last) last = ts;
+  acc = Math.min(acc + ts - last, 1000); last = ts;
+  if (gravityOn && !paused && !over && cur) {
+    while (acc >= gravMs()) { acc -= gravMs(); if (!tryMove(0,1)) lock(); if (over) break; }
+  } else acc = 0;
+  draw();
+}
+
+window.game = {
+  get board() { return board.map(r => r.slice()); },
+  get score() { return score; },
+  get lines() { return lines; },
+  get level() { return level; },
+  get gameOver() { return over; },
+  get paused() { return paused; },
+  get hold() { return holdType; },
+  get next() { return bag && bag.length ? bag[0] : null; }
+};
+window.gameTest = {
+  reset() { newGame(false); },
+  setBoard(b) {
+    board = Array.from({length: ROWS}, (_, i) =>
+      Array.from({length: COLS}, (_, j) => (b[i] && b[i][j]) ? 1 : 0));
+  },
+  spawn(t) { cur = makePiece(t); over = false; },
+  current() { return cur ? { type: cur.type, cells: cellsOf(cur) } : null; },
+  ghost() { return cur ? { cells: ghostCells() } : null; }
+};
+
+newGame(true);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
