@@ -65,6 +65,36 @@ Ein einzelner Lauf beweist wenig: Dasselbe Modell mit denselben Einstellungen ha
 
 Plan: `scripts/stufe2/tune_plan_phase2.json`, Ausführung: `python3 tune_matrix.py tune_plan_phase2.json`. Bereits vorhandene Wiederholungen werden übersprungen, die Reihe lässt sich also jederzeit fortsetzen. Die Zusammenfassung je Einstellung entsteht automatisch in `06-runde5-alle-laeufe.md`.
 
+## Gezielter 2×2-Vergleich: Quantisierung × Denk-Budget (läuft vor dem Rest von Phase 2)
+
+Anlass: `mlx-community/Qwen4-35B-A3B-6bit` erreichte 128/128 in 7,4 min mit 71k Tokens, oQ4e und oQ6e mit denselben Einstellungen brauchten 123k bis 129k Tokens. Frage: Findet 6bit wirklich kürzere Lösungswege, oder war das ein glücklicher Lauf?
+
+| | Budget 16k | Budget 32k |
+|---|---|---|
+| Qwen4 6bit | 3 Läufe | 3 Läufe |
+| Qwen4 oQ4e | 3 Läufe | 3 Läufe |
+
+Fest: Splash 1.7.6, Denkstufe low, KV bf16, presence 1,0, Kontext 128k, gleiche Aufgaben und Prompts. Plan: `scripts/stufe2/tune_plan_2x2.json`.
+
+Was die Aufschlüsselung der bisherigen Läufe schon zeigt (Tabelle „Auswertung je Aufgabe“ in `06-runde5-alle-laeufe.md`):
+
+- **Die geschriebenen Tokens sind bei allen Läufen fast gleich** (27k bis 35k für alle vier Aufgaben). Der Unterschied liegt fast nur im **Nachdenken**: 6bit 43k, oQ6e 90k, oQ4e 98k bzw. 114k.
+- **Kurzes Nachdenken ist nicht 6bit-spezifisch.** oQ4e kam in T13 mit 37k Denk-Tokens auf 126 Punkte, in T12 mit 24k auf 123.
+- **Mehr Bits erklären es nicht allein:** oQ6e hat mehr Bits als 6bit und dachte doppelt so lange.
+- **Das Budget 32k wurde nie erreicht** (längster Denkblock 27,6k). Im 6bit-Lauf war der längste Block 11,7k – dieser Lauf wäre mit Budget 16k identisch verlaufen. Das Budget wirkt nur, wenn das Modell in einen langen Denkblock gerät; mit 16k wurde dann zweimal abgeschnitten (T8, 119 Punkte).
+- **Was die Dauer bestimmt**, ist vor allem, ob das Modell gleich in Aufgabe A einen langen Denkblock von 20k bis 28k Tokens einlegt (2 bis 3 Minuten) oder nach 1k bis 5k losschreibt.
+
+Auswertung des 2×2 auf Aufgabenebene:
+
+1. Beide Varianten lösen die Aufgabe → wer braucht weniger Denk-Tokens, Schritte und Zeit?
+2. Nur eine löst sie → welche Aufgabe profitiert von Quantisierung oder Budget?
+3. Ein Lauf eskaliert → erreichtes Budget (abgeschnittenes Denken), viele kleine Schritte, leere Tool-Aufrufe, stille Abbrüche.
+
+Offene Punkte zur Methode:
+
+- **Seeds:** Ein fester Seed würde 16k und 32k beim selben Modell bis zum ersten abgeschnittenen Denkblock identisch verlaufen lassen (sauberer Paarvergleich). Über Quantisierungen hinweg hilft er nicht, weil die Verläufe sofort auseinanderlaufen. Splash kann reproduzierbar dekodieren (`--verify-rows all`); ob opencode einen Seed durchreicht, ist noch nicht geprüft.
+- **Stufenstrategie „erst 16k, bei Misserfolg 32k“:** lässt sich aus den Einzelergebnissen je Aufgabe abschätzen. Im echten Einsatz setzt sie eine automatische Erfolgskontrolle voraus, die der Agent hier nicht hat.
+
 ## Phase 3: Übertragen
 
 - Beste Einstellung auf die anderen Quantisierungen (oQ6e, 6bit, abliterated GGUF), je 3 Läufe.

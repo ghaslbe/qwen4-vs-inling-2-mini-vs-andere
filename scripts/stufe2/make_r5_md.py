@@ -41,6 +41,9 @@ def tps(model):
             elif e.get('type') == 'step_finish' and st:
                 tk = e['part'].get('tokens', {}); tot += tk.get('output', 0) + tk.get('reasoning', 0); dur += (e['timestamp'] - st) / 1000
     return round(tot / dur) if dur else None
+def runlab(model):
+    lab = model.split('/', 1)[1]
+    return ('T' + lab.split('-')[1][1:]) if lab.startswith('tune-') else ('Wdh. ' + lab.rsplit('-w', 1)[1]) if lab.startswith('m-') else lab
 def sc(x): return int(x.split('/')[0]) if x else 0
 sc_ = sc
 rows = []
@@ -88,7 +91,29 @@ if tun:
         t = r['tune']; sc = [((r.get(p) or {}).get('test') or {}).get('score') or '–' for p in 'abcd']
         pts = sum(sc_(x) for x in sc if x != '–'); wall = sum((r.get(p) or {}).get('wall_s') or 0 for p in 'abcd'); tok = sum((r.get(p) or {}).get('tokens') or 0 for p in 'abcd')
         ok = 'komplett' if r.get('status') == 'ok' and '–' not in sc else 'Abbruch (' + (r.get('status') or '?') + ')'
-        o.append(f"| T{i} | {'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else 'oQ6e MLX' if 'oQ6e' in t.get('model', '') else '6bit MLX' if '6bit' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
+        o.append(f"| {runlab(r['model'])} | {'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else 'oQ6e MLX' if 'oQ6e' in t.get('model', '') else '6bit MLX' if '6bit' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
+    def phase_tok(model):
+        d = os.path.join(H, 'runs-r5', model.replace('/', '_'), 'r5'); res = {}
+        for ph in 'abcd':
+            out = rea = mx = st_ = 0; f = os.path.join(d, f'events-{ph}.jsonl')
+            if not os.path.exists(f): continue
+            for l in open(f):
+                try: e = json.loads(l)
+                except Exception: continue
+                if e.get('type') == 'step_finish':
+                    tk = e['part'].get('tokens', {}); out += tk.get('output', 0); rea += tk.get('reasoning', 0); mx = max(mx, tk.get('reasoning', 0)); st_ += 1
+            res[ph] = (out, rea, mx, st_)
+        return res
+    o += ["\n### Auswertung je Aufgabe: geschriebene Tokens und Denk-Tokens\n", "Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „Größter Denkblock“ = längstes Nachdenken in einer einzelnen Antwort; **fett**, wenn es das Denk-Budget erreicht hat (Denken wurde abgeschnitten).\n",
+          "| # | Modell | Einstellung | A | B | C | D | Ausgabe gesamt | Denken gesamt | größter Denkblock |", "|---|---|---|---|---|---|---|---|---|---|"]
+    import re as _re2
+    for i, r in enumerate(tun, 1):
+        t = r['tune']; pt = phase_tok(r['model'])
+        if len(pt) < 4 or not all(((r.get(p) or {}).get('test') or {}).get('score') for p in 'abcd'): continue
+        bd = _re2.search(r'budget (\d+)', t['splash_args']); bd = int(bd.group(1)) if bd else None; mx = max(v[2] for v in pt.values())
+        mdl = 'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e' if 'oQ4e' in t.get('model', '') else 'oQ6e' if 'oQ6e' in t.get('model', '') else '6bit' if '6bit' in t.get('model', '') else '4bit'
+        cells = ' | '.join(f"{r[p]['test']['score'].split('/')[0]} · {pt[p][0]/1000:.0f}k / {pt[p][1]/1000:.0f}k · {pt[p][3]}" for p in 'abcd')
+        o.append(f"| {runlab(r['model'])} | {mdl} | {t['desc']} | {cells} | {sum(v[0] for v in pt.values())/1000:.0f}k | {sum(v[1] for v in pt.values())/1000:.0f}k | " + (f"**{mx/1000:.1f}k**" if bd and mx >= bd - 8 else f"{mx/1000:.1f}k").replace('.', ',') + " |")
     import statistics as st
     grp = {}
     for r in tun:

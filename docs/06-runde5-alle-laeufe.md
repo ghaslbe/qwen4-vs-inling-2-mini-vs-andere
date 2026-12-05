@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 14:38. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 14:46. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -73,18 +73,37 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 | # | Modell | Einstellung | Splash-Argumente | A | B | C | D | Punkte | Dauer | Tokens | Ø tok/s | RAM Spitze | Ergebnis |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | T1 | 4bit MLX | low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 25/26 | 27/28 | 29/33 | 38/41 | 119/128 | 47,5 min | 424k | 151 | – | komplett |
-| T2 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 29/33 | 36/41 | 119/128 | 13,4 min | 102k | 128 | – | komplett |
-| T3 | oQ4e MLX | oQ4e: low, KV bf16, presence 0, ohne Budget | `--default-reasoning-effort low --kv-format bf16 --cached-states exact` | – | – | – | – | 0/128 | 5,4 min | 66k | 204 | – | Abbruch (no_file) |
-| T4 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.5 --thinking-token-budget 16384` | 24/26 | 26/28 | 31/33 | 39/41 | 120/128 | 48,7 min | 59k | 197 | – | komplett |
-| T5 | oQ4e MLX | oQ4e: high, KV bf16, presence 1,0, Denk-Budget 32k | `--default-reasoning-effort high --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 26/28 | 33/33 | 33/41 | 118/128 | 15,2 min | 172k | 190 | – | komplett |
-| T6 | oQ4e MLX | oQ4e: low, KV bf16, presence 0,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 25/26 | 27/28 | 32/33 | 39/41 | 123/128 | 4,2 min | 51k | 210 | – | komplett |
-| T7 | oQ4e MLX | oQ4e: low, KV int8, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 6,5 min | 66k | 175 | – | komplett |
-| T8 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 32k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 41/41 | 128/128 | 13,7 min | 129k | 159 | – | komplett |
-| T9 | abliterated GGUF | abliterated: low, KV bf16 (sonst wie gestern, 126/128) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact` | 25/26 | 27/28 | 32/33 | 41/41 | 125/128 | 8,5 min | 77k | 154 | – | komplett |
-| T10 | abliterated GGUF | abliterated: low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 5,6 min | 48k | 146 | 27 GB | komplett |
-| T11 | oQ6e MLX | oQ6e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 41/41 | 128/128 | 14,8 min | 123k | 140 | 41 GB | komplett |
-| T12 | 6bit MLX | 6bit: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 41/41 | 128/128 | 7,5 min | 71k | 161 | 36 GB | komplett |
-| T13 | oQ4e MLX | oQ4e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 25/26 | 27/28 | 32/33 | 38/41 | 122/128 | 38,2 min | 149k | 66 | 36 GB | komplett |
+| T8 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 29/33 | 36/41 | 119/128 | 13,4 min | 102k | 128 | – | komplett |
+| T9 | oQ4e MLX | oQ4e: low, KV bf16, presence 0, ohne Budget | `--default-reasoning-effort low --kv-format bf16 --cached-states exact` | – | – | – | – | 0/128 | 5,4 min | 66k | 204 | – | Abbruch (no_file) |
+| T10 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.5 --thinking-token-budget 16384` | 24/26 | 26/28 | 31/33 | 39/41 | 120/128 | 48,7 min | 59k | 197 | – | komplett |
+| T11 | oQ4e MLX | oQ4e: high, KV bf16, presence 1,0, Denk-Budget 32k | `--default-reasoning-effort high --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 26/28 | 33/33 | 33/41 | 118/128 | 15,2 min | 172k | 190 | – | komplett |
+| T12 | oQ4e MLX | oQ4e: low, KV bf16, presence 0,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 25/26 | 27/28 | 32/33 | 39/41 | 123/128 | 4,2 min | 51k | 210 | – | komplett |
+| T13 | oQ4e MLX | oQ4e: low, KV int8, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 6,5 min | 66k | 175 | – | komplett |
+| T14 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 32k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 41/41 | 128/128 | 13,7 min | 129k | 159 | – | komplett |
+| T6 | abliterated GGUF | abliterated: low, KV bf16 (sonst wie gestern, 126/128) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact` | 25/26 | 27/28 | 32/33 | 41/41 | 125/128 | 8,5 min | 77k | 154 | – | komplett |
+| T7 | abliterated GGUF | abliterated: low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 5,6 min | 48k | 146 | 27 GB | komplett |
+| Wdh. 1 | oQ6e MLX | oQ6e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 41/41 | 128/128 | 14,8 min | 123k | 140 | 41 GB | komplett |
+| Wdh. 1 | 6bit MLX | 6bit: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 41/41 | 128/128 | 7,5 min | 71k | 161 | 36 GB | komplett |
+| Wdh. 1 | oQ4e MLX | oQ4e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 25/26 | 27/28 | 32/33 | 38/41 | 122/128 | 38,2 min | 149k | 66 | 36 GB | komplett |
+
+### Auswertung je Aufgabe: geschriebene Tokens und Denk-Tokens
+
+Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „Größter Denkblock“ = längstes Nachdenken in einer einzelnen Antwort; **fett**, wenn es das Denk-Budget erreicht hat (Denken wurde abgeschnitten).
+
+| # | Modell | Einstellung | A | B | C | D | Ausgabe gesamt | Denken gesamt | größter Denkblock |
+|---|---|---|---|---|---|---|---|---|---|
+| T1 | 4bit | low, KV bf16, presence 1,0, Denk-Budget 16k | 25 · 26k / 127k · 73 | 27 · 12k / 42k · 19 | 29 · 22k / 96k · 50 | 38 · 33k / 66k · 85 | 92k | 331k | **16,4k** |
+| T8 | oQ4e | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 16k | 26 · 7k / 22k · 9 | 28 · 3k / 6k · 9 | 29 · 9k / 22k · 22 | 36 · 12k / 22k · 34 | 30k | 71k | **16,4k** |
+| T10 | oQ4e | oQ4e: low, KV bf16, presence 1,5, Denk-Budget 16k | 24 · 5k / 0k · 2 | 26 · 4k / 3k · 14 | 31 · 7k / 9k · 2 | 39 · 12k / 20k · 5 | 27k | 32k | 11,1k |
+| T11 | oQ4e | oQ4e: high, KV bf16, presence 1,0, Denk-Budget 32k | 26 · 23k / 50k · 10 | 26 · 0k / 21k · 1 | 33 · 17k / 33k · 14 | 33 · 0k / 27k · 1 | 40k | 131k | **32,8k** |
+| T12 | oQ4e | oQ4e: low, KV bf16, presence 0,5, Denk-Budget 16k | 25 · 6k / 0k · 2 | 27 · 3k / 1k · 6 | 32 · 8k / 6k · 9 | 39 · 10k / 17k · 15 | 27k | 24k | 13,7k |
+| T13 | oQ4e | oQ4e: low, KV int8, presence 1,0, Denk-Budget 16k | 26 · 6k / 1k · 2 | 28 · 4k / 5k · 9 | 32 · 9k / 14k · 17 | 40 · 11k / 17k · 20 | 30k | 37k | 10,5k |
+| T14 | oQ4e | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 32k | 26 · 7k / 28k · 11 | 28 · 6k / 14k · 11 | 33 · 9k / 27k · 8 | 41 · 9k / 28k · 14 | 31k | 98k | 23,3k |
+| T6 | abliterated GGUF | abliterated: low, KV bf16 (sonst wie gestern, 126/128) | 25 · 4k / 13k · 3 | 27 · 3k / 3k · 6 | 32 · 8k / 18k · 7 | 41 · 6k / 22k · 6 | 21k | 56k | 13,1k |
+| T7 | abliterated GGUF | abliterated: low, KV bf16, presence 1,0, Denk-Budget 16k | 26 · 4k / 8k · 2 | 28 · 2k / 3k · 7 | 32 · 6k / 8k · 11 | 40 · 9k / 8k · 4 | 21k | 27k | 7,8k |
+| Wdh. 1 | oQ6e | oQ6e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | 26 · 6k / 28k · 3 | 28 · 6k / 10k · 13 | 33 · 9k / 28k · 11 | 41 · 12k / 25k · 11 | 33k | 90k | 27,6k |
+| Wdh. 1 | 6bit | 6bit: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | 26 · 5k / 6k · 5 | 28 · 5k / 3k · 6 | 33 · 8k / 10k · 3 | 41 · 10k / 23k · 13 | 28k | 43k | 11,7k |
+| Wdh. 1 | oQ4e | oQ4e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | 25 · 8k / 23k · 4 | 27 · 3k / 8k · 4 | 32 · 8k / 37k · 7 | 38 · 16k / 46k · 57 | 35k | 114k | 26,6k |
 
 ### Zusammenfassung je Einstellung (alle Wiederholungen)
 
