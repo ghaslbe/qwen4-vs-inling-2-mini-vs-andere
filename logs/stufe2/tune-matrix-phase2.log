@@ -11,3 +11,6 @@ DONE
    -> ok A=26/26 B=28/28 C=32/33 D=39/41
 DONE
 LOAD_FAILED
+[TUNE] splash/m-6bit-b32k-notask-w1: 6bit: low, KV bf16, presence 1.0, Budget 32768, ohne Unteragenten (Wdh. 1)
+   -> ok A=18/26 B=18/28 C=20/33 D=25/41
+DONE
