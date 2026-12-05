@@ -4,6 +4,12 @@ Lokale und Cloud-Sprachmodelle bauen als Agent (opencode) ein Fallblock-Spiel im
 
 Zeitraum: 02.–05.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
 
+## Bitte vorab lesen
+
+- **Das ist ein privater Test, keine wissenschaftliche Untersuchung.** Die Zahlen sind nicht statistisch abgesichert, die meisten Einstellungen liefen nur einmal, und es gibt nur eine Aufgabenfamilie.
+- **Die Modelle wurden anfangs danach ausgewählt, was am schnellsten heruntergeladen war**, nicht nach einem System. Welche Quantisierung oder welcher Ersteller getestet wurde, ist deshalb teilweise Zufall.
+- Die Ergebnisse zeigen, was auf diesem einen Rechner mit diesen Einstellungen passiert ist. Wer daraus allgemeine Aussagen ableitet, sollte selbst nachtesten.
+
 ## Ergebnis Runde 5 (A+B+C+D, maximal 128 Punkte)
 
 Der aktuelle Stand mit allen Läufen, auch den gescheiterten, steht in [`docs/06-runde5-alle-laeufe.md`](docs/06-runde5-alle-laeufe.md).
