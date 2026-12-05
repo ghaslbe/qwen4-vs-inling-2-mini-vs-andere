@@ -85,6 +85,10 @@ let score = 0, lines = 0, level = 0, gameOver = false, autoGravity = true;
 let paused = false, clearFx = null;
 let b2b = false, combo = -1, lastClear = null, lastAction = null;
 let lockTimer = 0, lockResets = 0, garbageAcc = 0, flashFx = null;
+let rngState = 1;
+let undoStack = [];
+let stats = { placed: 0, tetrises: 0, tspins: 0, maxCombo: 0 };
+let botMode = false, botAcc = 0, botSilent = false;
 let highscore = 0;
 try {
   const v = parseInt(localStorage.getItem('highscore'), 10);
@@ -93,7 +97,7 @@ try {
 let lastT = 0, gravAcc = 0;
 const keysDown = new Set();
 
-window.game = { board, score: 0, lines: 0, level: 0, gameOver: false, hold: null, next: null, paused: false, queue: [], b2b: false, combo: -1, lastClear: null };
+window.game = { board, score: 0, lines: 0, level: 0, gameOver: false, hold: null, next: null, paused: false, queue: [], b2b: false, combo: -1, lastClear: null, stats: { placed: 0, tetrises: 0, tspins: 0, maxCombo: 0 } };
 
 function sync() {
   const g = window.game;
@@ -109,13 +113,21 @@ function sync() {
   g.b2b = b2b;
   g.combo = combo;
   g.lastClear = lastClear;
+  g.stats = stats;
+}
+
+function rand() {
+  rngState = (rngState + 0x6D2B79F5) | 0;
+  let t = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
 function refillQueue() {
   while (queue.length < 7) {
     const bag = TYPES.slice();
     for (let i = bag.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rand() * (i + 1));
       [bag[i], bag[j]] = [bag[j], bag[i]];
     }
     queue.push(...bag);
@@ -170,7 +182,7 @@ function detectTSpin() {
 function addGarbageRows(n) {
   for (let i = 0; i < n; i++) {
     const row = new Array(COLS).fill('G');
-    row[Math.floor(Math.random() * COLS)] = 0;
+    row[Math.floor(rand() * COLS)] = 0;
     board.push(row);
     board.shift();
   }
@@ -185,6 +197,47 @@ function spawnNext() {
   sync();
 }
 
+function pushUndo() {
+  undoStack.push({
+    board: board.map(row => row.slice()),
+    score, lines, level, combo, b2b, hold,
+    queue: queue.slice(),
+    rngState,
+    lastClear, holdUsed,
+    curType: cur ? cur.type : null,
+    stats: Object.assign({}, stats)
+  });
+  if (undoStack.length > 10) undoStack.shift();
+}
+
+function undo() {
+  const s = undoStack.pop();
+  if (!s) return false;
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      board[r][c] = s.board[r][c];
+  score = s.score;
+  lines = s.lines;
+  level = s.level;
+  combo = s.combo;
+  b2b = s.b2b;
+  hold = s.hold;
+  queue = s.queue.slice();
+  rngState = s.rngState;
+  lastClear = s.lastClear;
+  holdUsed = s.holdUsed;
+  stats = s.stats;
+  clearFx = null;
+  flashFx = null;
+  gameOver = false;
+  if (s.curType) cur = makePiece(s.curType);
+  else { refillQueue(); cur = makePiece(queue.shift()); }
+  armPiece();
+  if (!fits(cur.type, cur.rot, cur.row, cur.col)) gameOver = true;
+  sync();
+  return true;
+}
+
 function clearLines(tspin) {
   const full = [];
   for (let r = 0; r < ROWS; r++) {
@@ -197,7 +250,7 @@ function clearLines(tspin) {
     const cells = [];
     for (const r of full)
       for (let c = 0; c < COLS; c++) cells.push([r, c]);
-    clearFx = { cells, remain: 300 };
+    if (!botSilent) clearFx = { cells, remain: 300 };
     for (const r of full) {
       board.splice(r, 1);
       board.unshift(new Array(COLS).fill(0));
@@ -214,6 +267,8 @@ function clearLines(tspin) {
   if (n > 0) {
     combo += 1;
     if (combo >= 1) gained += 50 * combo * (prevLevel + 1);
+    if (combo > stats.maxCombo) stats.maxCombo = combo;
+    if (n === 4) stats.tetrises++;
     lines += n;
     level = Math.floor(lines / 10);
     b2b = qualifies;
@@ -238,13 +293,16 @@ function clearLines(tspin) {
 }
 
 function lockPiece() {
+  pushUndo();
   let topOut = false;
   for (const [r, c] of cellsOf(cur)) {
     if (r < 0) { topOut = true; continue; }
     board[r][c] = cur.type;
   }
   if (topOut) { gameOver = true; sync(); return; }
+  stats.placed++;
   const tspin = detectTSpin();
+  if (tspin) stats.tspins++;
   clearLines(tspin);
   holdUsed = false;
   spawnNext();
@@ -316,7 +374,175 @@ function gravityInterval() {
   return Math.max(50, Math.round(800 * Math.pow(0.85, level)));
 }
 
-function newGame(withGravity) {
+function saveState() {
+  return JSON.stringify({
+    board, score, lines, level, combo, b2b, hold, queue,
+    cur: cur ? { type: cur.type, rot: cur.rot, row: cur.row, col: cur.col } : null,
+    rngState, lastClear, holdUsed, stats
+  });
+}
+
+function loadState(s) {
+  let d;
+  try { d = typeof s === 'string' ? JSON.parse(s) : s; } catch (e) { return false; }
+  if (!d || !Array.isArray(d.board) || d.board.length !== ROWS) return false;
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      board[r][c] = (d.board[r] && d.board[r][c]) || 0;
+  score = Number(d.score) || 0;
+  lines = Number(d.lines) || 0;
+  level = Number(d.level) || 0;
+  combo = d.combo === undefined ? -1 : Number(d.combo);
+  b2b = !!d.b2b;
+  hold = BASE[d.hold] ? d.hold : null;
+  queue = Array.isArray(d.queue) ? d.queue.filter(t => BASE[t]).slice() : [];
+  lastClear = d.lastClear || null;
+  holdUsed = !!d.holdUsed;
+  if (typeof d.rngState === 'number') rngState = d.rngState | 0;
+  const st = d.stats && typeof d.stats === 'object' ? d.stats : {};
+  stats = {
+    placed: st.placed | 0, tetrises: st.tetrises | 0,
+    tspins: st.tspins | 0, maxCombo: st.maxCombo | 0
+  };
+  undoStack = [];
+  clearFx = null;
+  flashFx = null;
+  paused = false;
+  gameOver = false;
+  if (d.cur && BASE[d.cur.type]) {
+    cur = makePiece(d.cur.type);
+    cur.rot = ((Number(d.cur.rot) % 4) + 4) % 4;
+    cur.row = Number(d.cur.row) || 0;
+    cur.col = Number.isFinite(Number(d.cur.col)) ? Number(d.cur.col) : SHAPES[cur.type].col;
+  } else {
+    refillQueue();
+    cur = makePiece(queue.shift());
+  }
+  armPiece();
+  if (!fits(cur.type, cur.rot, cur.row, cur.col)) gameOver = true;
+  sync();
+  return true;
+}
+
+function saveToLocal() {
+  try { localStorage.setItem('savegame', saveState()); return true; } catch (e) { return false; }
+}
+
+function loadFromLocal() {
+  let s = null;
+  try { s = localStorage.getItem('savegame'); } catch (e) {}
+  if (!s) return false;
+  return loadState(s);
+}
+
+function minColOf(type, rot) {
+  let m = 9;
+  for (const [r, c] of SHAPES[type].rots[rot]) if (c < m) m = c;
+  return m;
+}
+
+function evalPlacement(type, rot, col) {
+  let row = 0;
+  if (!fits(type, rot, row, col)) return null;
+  while (fits(type, rot, row + 1, col)) row++;
+  const copy = board.map(r => r.slice());
+  for (const [r, c] of SHAPES[type].rots[rot]) {
+    const rr = row + r, cc = col + c;
+    if (rr < 0) return null;
+    copy[rr][cc] = type;
+  }
+  let cleared = 0;
+  for (let r = 0; r < ROWS; r++) {
+    let full = true;
+    for (let c = 0; c < COLS; c++) if (copy[r][c] === 0) { full = false; break; }
+    if (full) {
+      copy.splice(r, 1);
+      copy.unshift(new Array(COLS).fill(0));
+      r--;
+      cleared++;
+    }
+  }
+  const heights = [];
+  for (let c = 0; c < COLS; c++) {
+    heights[c] = ROWS;
+    for (let r = 0; r < ROWS; r++) if (copy[r][c] !== 0) { heights[c] = r; break; }
+  }
+  let holes = 0;
+  for (let c = 0; c < COLS; c++) {
+    let open = false;
+    for (let r = 0; r < ROWS; r++) {
+      if (copy[r][c] !== 0) open = true;
+      else if (open) holes++;
+    }
+  }
+  let agg = 0, bump = 0;
+  for (let c = 0; c < COLS; c++) {
+    agg += ROWS - heights[c];
+    if (c + 1 < COLS) bump += Math.abs(heights[c] - heights[c + 1]);
+  }
+  return { rot, col, row, lines: cleared, holes, agg, bump, x: col + minColOf(type, rot) };
+}
+
+function bestMove() {
+  if (!cur || gameOver) return null;
+  let best = null;
+  const rots = cur.type === 'O' ? [0] : [0, 1, 2, 3];
+  for (const rot of rots) {
+    const minC = minColOf(cur.type, rot);
+    let maxC = 0;
+    for (const [r, c] of SHAPES[cur.type].rots[rot]) if (c > maxC) maxC = c;
+    for (let col = -minC; col <= COLS - 1 - maxC; col++) {
+      const ev = evalPlacement(cur.type, rot, col);
+      if (!ev) continue;
+      if (!best) { best = ev; continue; }
+      if (ev.lines > best.lines) best = ev;
+      else if (ev.lines === best.lines && ev.holes < best.holes) best = ev;
+      else if (ev.lines === best.lines && ev.holes === best.holes && ev.agg < best.agg) best = ev;
+      else if (ev.lines === best.lines && ev.holes === best.holes && ev.agg === best.agg && ev.bump < best.bump) best = ev;
+    }
+  }
+  return best ? { rotation: best.rot, x: best.x, lines: best.lines } : null;
+}
+
+function botPlay(silent) {
+  if (gameOver || !cur) return null;
+  const prevSilent = botSilent;
+  if (silent) botSilent = true;
+  const mv = bestMove();
+  if (!mv) { botSilent = prevSilent; return null; }
+  let guard = 0;
+  while (guard++ < 5) {
+    if (cur.rot === mv.rotation) break;
+    const from = cur.rot;
+    tryRotate(1);
+    if (cur.rot === from) { tryRotate(-1); if (cur.rot === from) break; }
+  }
+  guard = 0;
+  while (guard++ < COLS + 4) {
+    const target = mv.x - minColOf(cur.type, cur.rot);
+    if (cur.col === target) break;
+    const before = cur.col;
+    tryMove(0, target > cur.col ? 1 : -1);
+    if (cur.col === before) break;
+  }
+  hardDrop();
+  botSilent = prevSilent;
+  return mv;
+}
+
+function autoplay(n) {
+  let played = 0, last = null;
+  for (let i = 0; i < n; i++) {
+    if (gameOver) break;
+    const mv = botPlay(true);
+    if (!mv) break;
+    played++;
+    last = mv;
+  }
+  return { played, last, score, gameOver };
+}
+
+function newGame(withGravity, seedVal) {
   for (const row of board) row.fill(0);
   score = 0;
   lines = 0;
@@ -334,6 +560,10 @@ function newGame(withGravity) {
   lockTimer = 0;
   lockResets = 0;
   garbageAcc = 0;
+  rngState = seedVal !== undefined && seedVal !== null ? Math.floor(Number(seedVal)) | 0 : (Math.random() * 4294967296) >>> 0;
+  undoStack = [];
+  stats = { placed: 0, tetrises: 0, tspins: 0, maxCombo: 0 };
+  botAcc = 0;
   autoGravity = withGravity;
   queue = [];
   refillQueue();
@@ -363,6 +593,27 @@ window.gameTest = {
   },
   addGarbage(n) {
     addGarbageRows(Math.max(0, Math.floor(n || 0)));
+  },
+  seed(v) {
+    newGame(false, v);
+  },
+  undo() {
+    return undo();
+  },
+  save() {
+    return saveToLocal();
+  },
+  load() {
+    return loadFromLocal();
+  },
+  bestMove() {
+    return bestMove();
+  },
+  playBest() {
+    return botPlay(false);
+  },
+  autoplay(n) {
+    return autoplay(Math.max(0, Math.floor(n || 0)));
   }
 };
 
@@ -375,6 +626,7 @@ window.addEventListener('keydown', e => {
   if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowDown') keysDown.add(k);
   if (gameOver) {
     if (k === 'Enter' && !e.repeat) newGame(true);
+    else if ((k === 'u' || k === 'U') && !e.repeat) undo();
     return;
   }
   if (paused) {
@@ -390,6 +642,11 @@ window.addEventListener('keydown', e => {
     case ' ': if (!e.repeat) hardDrop(); break;
     case 'c': case 'C': if (!e.repeat) doHold(); break;
     case 'p': case 'P': if (!e.repeat) { paused = true; sync(); } break;
+    case 'a': case 'A': if (!e.repeat) { tryRotate(1); tryRotate(1); } break;
+    case 'u': case 'U': if (!e.repeat) undo(); break;
+    case 's': case 'S': if (!e.repeat) saveToLocal(); break;
+    case 'l': case 'L': if (!e.repeat) loadFromLocal(); break;
+    case 'b': case 'B': if (!e.repeat) { botMode = !botMode; botAcc = 0; } break;
     case 'Enter': if (!e.repeat) newGame(true); break;
   }
 });
@@ -463,6 +720,25 @@ function drawPanel() {
   ctx.fillStyle = C_DARK;
   ctx.fillText('HALTUNG', x, y); y += 15;
   drawPreview(x, y, hold, 28, 9);
+
+  y += 34;
+  ctx.font = 'bold 11px monospace';
+  ctx.fillStyle = C_DARK;
+  ctx.fillText('STATISTIK', x, y);
+  if (botMode) ctx.fillText('BOT', x + 100, y);
+  y += 13;
+  ctx.font = '10px monospace';
+  const rows = [
+    ['SETZE', stats.placed],
+    ['TETRIS', stats.tetrises],
+    ['T-SPIN', stats.tspins],
+    ['MAXKOMBO', stats.maxCombo]
+  ];
+  for (const [label, val] of rows) {
+    ctx.fillText(label, x, y);
+    ctx.fillText(String(val), x + 82, y);
+    y += 13;
+  }
 
   ctx.font = '9px monospace';
   ctx.fillStyle = C_MID;
@@ -594,6 +870,10 @@ function loop(t) {
   if (flashFx && !paused) flashFx.remain -= dt;
   if (flashFx && flashFx.remain <= 0) flashFx = null;
   if (!gameOver && !paused && cur) {
+    if (botMode) {
+      botAcc += dt;
+      if (botAcc >= 200) { botAcc = 0; botPlay(false); }
+    }
     const resting = !fits(cur.type, cur.rot, cur.row + 1, cur.col);
     if (resting) {
       if (autoGravity) {

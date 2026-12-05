@@ -8,3 +8,5 @@ DONE
    -> ok A=25/26 B=27/28 C=32/33 D=38/41
 DONE
 [TUNE] splash/m-oq4e-low-int8-pp10-b32k-w1: oQ4e: low, KV int8, presence 1.0, Budget 32768 (Wdh. 1)
+   -> ok A=26/26 B=28/28 C=32/33 D=39/41
+DONE
