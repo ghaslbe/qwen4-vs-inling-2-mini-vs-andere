@@ -1,0 +1,4 @@
+PHASE A: 19/26 | 1.7 min | 4 Schritte | out 8086 | in 20730 (cache 41343) | Kosten Phase $0.052 gesamt $0.052 | Fehler ['walls', 'wall_kick', 'single_clear_score', 'tetris_score', 'level_up', 'level_multiplier', 'seven_bag']
+PHASE B: 18/28 | 0.0 min | 0 Schritte | out 0 | in 0 (cache 0) | Kosten Phase $0.0 gesamt $0.219 | Fehler ['walls', 'wall_kick', 'single_clear_score', 'tetris_score', 'level_up', 'level_multiplier', 'hold', 'seven_bag', 'pause', 'highscore']
+PHASE B: 20/28 | 0.0 min | 0 Schritte | out 0 | in 0 (cache 0) | Kosten Phase $0.0 gesamt $0.219 | Fehler ['wall_kick', 'single_clear_score', 'tetris_score', 'level_up', 'level_multiplier', 'seven_bag', 'pause', 'highscore']
+PHASE B: 18/28 | 0.0 min | 0 Schritte | out 0 | in 0 (cache 0) | Kosten Phase $0.0 gesamt $0.219 | Fehler ['wall_kick', 'single_clear_score', 'tetris_score', 'level_up', 'level_multiplier', 'hold', 'seven_bag', 'restart', 'pause', 'highscore']

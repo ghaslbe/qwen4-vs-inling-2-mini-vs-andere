@@ -1,0 +1,4 @@
+READY
+[R5 1/1] splash/qwen4-35b-a3b-mxfp4 ...
+   -> no_file A=None B=None C=None D=None tps=125.9 steps=1+None wall=259.7+None+Nones
+DONE

@@ -1,0 +1,9 @@
+[TUNE] splash/seedtest-1: Seed-Test 1: oQ4e, Seed 42, nur Aufgabe A
+   -> ok_a A=26/26 B=None C=None D=None
+DONE
+[TUNE] splash/seedtest-2: Seed-Test 2: oQ4e, Seed 42, nur Aufgabe A
+   -> ok_a A=26/26 B=None C=None D=None
+DONE
+Lauf 1: 8f82cd866383471c [(5319, 7695), (275, 312), (147, 29), (59, 16), (268, 131)]
+Lauf 2: 989c5f56fe3974fb [(3956, 22789), (219, 1070)]
+SEED_FAIL

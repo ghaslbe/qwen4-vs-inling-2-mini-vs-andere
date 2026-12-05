@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tetris</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1a1a;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #0f380f;border-radius:4px}
+</style>
+</head>
+<body>
+<canvas id="c" width="360" height="400"></canvas>
+<script>
+(function(){
+"use strict";
+
+var COLS=10,ROWS=18,CELL=20;
+var C_DARK="#0f380f",C_MED="#306230",C_BRIGHT="#8bac0f",C_BG="#9bbc0f";
+
+var SHAPES={
+1:{box:4,r:[[1,0],[1,1],[1,2],[1,3]],[[0,2],[1,2],[2,2],[3,2]],[[2,0],[2,1],[2,2],[2,3]],[[0,1],[1,1],[2,1],[3,1]]},
+2:{box:2,r:[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]]},
+3:{box:3,r:[[0,0],[1,0],[1,1],[1,2]],[[0,1],[0,2],[1,1],[2,1]],[[1,0],[1,1],[1,2],[2,2]],[[0,1],[1,1],[2,0],[2,1]]},
+4:{box:3,r:[[0,1],[1,1],[2,1],[2,2]],[[1,0],[1,1],[1,2],[2,0]],[[0,0],[0,1],[1,1],[2,1]],[[0,1],[1,0],[1,1],[2,1]]},
+5:{box:3,r:[[0,1],[0,2],[1,0],[1,1]],[[0,1],[1,1],[1,2],[2,2]],[[1,1],[1,2],[2,0],[2,1]],[[0,0],[1,0],[1,1],[2,1]]},
+6:{box:3,r:[[0,1],[1,0],[1,1],[1,2]],[[0,1],[1,1],[1,2],[2,1]],[[1,0],[1,1],[1,2],[2,1]],[[0,1],[1,0],[1,1],[2,1]]},
+7:{box:3,r:[[0,0],[0,1],[1,1],[1,2]],[[0,2],[1,1],[1,2],[2,1]],[[1,0],[1,1],[2,1],[2,2]],[[0,1],[1,0],[1,1],[2,0]]}
+};
+
+var JLSTZ_KICKS={
+"0>1":[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+"1>0":[[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+"1>2":[[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+"2>1":[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+"2>3":[[0,0],[1,0],[1,-1],[0,2],[1,2]],
+"3>2":[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+"3>0":[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+"0>3":[[0,0],[1,0],[1,1],[0,-2],[1,-2]]
+};
+
+var I_KICKS={
+"0>1":[[0,0],[-2,0],[-2,-1],[1,0],[-2,2]],
+"1>0":[[0,0],[2,0],[2,1],[-1,0],[2,-2]],
+"1>2":[[0,0],[2,0],[2,1],[-1,0],[2,-2]],
+"2>1":[[0,0],[-2,0],[-2,-1],[1,0],[-2,2]],
+"2>3":[[0,0],[2,0],[2,-1],[-1,0],[2,2]],
+"3>2":[[0,0],[-2,0],[-2,1],[1,0],[-2,-2]],
+"3>0":[[0,0],[-2,0],[-2,-1],[1,0],[-2,2]],
+"0>3":[[0,0],[2,0],[2,1],[-1,0],[2,-2]]
+};
+
+var PIECE_COLORS=[null,C_MED,C_MED,C_BRIGHT,C_BRIGHT,C_DARK,C_DARK,C_BRIGHT];
+
+var FONT={
+A:["01110","10001","10001","11111","10001","10001","10001"],
+P:["11110","10001","10001","11110","10000","10000","10000"],
+U:["10001","10001","10001","10001","10001","10001","01110"],
+C:["01110","10001","10000","10000","10000","10001","01110"],
+D:["11110","10001","10001","10001","10001","10001","11110"],
+E:["11111","10000","10000","11110","10000","10000","11111"],
+G:["01110","10001","10000","10111","10001","10001","01110"],
+H:["10001","10001","10001","11111","10001","10001","10001"],
+I:["11111","00100","00100","00100","00100","00100","11111"],
+L:["10000","10000","10000","10000","10000","10000","11111"],
+M:["10001","11011","10101","10101","10001","10001","10001"],
+N:["10001","11001","10101","10011","10001","10001","10001"],
+O:["01110","10001","10001","10001","10001","10001","01110"],
+R:["11110","10001","10001","11110","10100","10010","10001"],
+S:["01111","10000","10000","01110","00001","00001","11110"],
+T:["11111","00100","00100","00100","00100","00100","00100"],
+V:["10001","10001","10001","10001","10001","01010","00100"],
+X:["10001","10001","01010","00100","01010","10001","10001"],
+"0":["01110","10001","10011","10101","11001","10001","01110"],
+"1":["00100","01100","00100","00100","00100","00100","01110"],
+"2":["01110","10001","00001","00010","00100","01000","11111"],
+"3":["11111","00010","00100","00010","00001","10001","01110"],
+"4":["00010","00110","01010","10010","11111","00010","00010"],
+"5":["11111","10000","11110","00001","00001","10001","01110"],
+"6":["01110","10000","10000","11110","10001","10001","01110"],
+"7":["11111","00001","00010","00100","01000","01000","01000"],
+"8":["01110","10001","10001","01110","10001","10001","01110"],
+"9":["01110","10001","10001","01111","00001","00001","01110"],
+" ":["00000","00000","00000","00000","00000","00000","00000"]
+};
+
+var canvas=document.getElementById("c");
+var ctx=canvas.getContext("2d");
+
+var board,score,lines,level,gameOver,hold,next,cur,gravity;
+var bag,bagIdx;
+var dropTimer,dropInterval;
+var lockTimer,lockDelay;
+var canHold;
+var keys={};
+var dasDir,dasTimer,dasCharged,arrTimer;
+var lastTime=0;
+var running=false;
+var paused=false;
+var clearing=false,clearingRows=[],clearTimer=0;
+var highscore=0;
+try{highscore=parseInt(localStorage.getItem("highscore"))||0;}catch(e){}
+
+function makeBoard(){
+var b=[];
+for(var r=0;r<ROWS;r++){b.push(new Array(COLS).fill(0));}
+return b;
+}
+
+function makePiece(type){
+var s=SHAPES[type];
+return{type:type,rot:0,boxRow:0,boxCol:type===2?4:3,cells:s.r[0].map(function(c){return[c[0],c[1]];})};
+}
+
+function getCells(piece){
+var s=SHAPES[piece.type];
+var cells=s.r[piece.rot];
+var result=[];
+for(var i=0;i<cells.length;i++){
+result.push([piece.boxRow+cells[i][0],piece.boxCol+cells[i][1]]);
+}
+return result;
+}
+
+function collides(piece,dr,dc,drot){
+var s=SHAPES[piece.type];
+var rot=drot!==undefined?drot:piece.rot;
+var cells=s.r[rot];
+for(var i=0;i<cells.length;i++){
+var r=piece.boxRow+cells[i][0]+dr;
+var c=piece.boxCol+cells[i][1]+dc;
+if(r<0||r>=ROWS||c<0||c>=COLS)return true;
+if(board[r][c]!==0)return true;
+}
+return false;
+}
+
+function lockPiece(){
+var cells=getCells(cur);
+for(var i=0;i<cells.length;i++){
+var r=cells[i][0],c=cells[i][1];
+if(r>=0&&r<ROWS&&c>=0&&c<COLS)board[r][c]=cur.type;
+}
+clearingRows=[];
+for(var r=0;r<ROWS;r++){
+if(board[r].every(function(v){return v!==0;})){
+clearingRows.push(r);
+}
+}
+if(clearingRows.length>0){
+clearing=true;
+clearTimer=0;
+}else{
+clearing=false;
+canHold=true;
+lockTimer=0;
+spawnNext();
+}
+if(score>highscore){
+highscore=score;
+try{localStorage.setItem("highscore",String(highscore));}catch(e){}
+}
+}
+
+function finishClear(){
+clearingRows.sort(function(a,b){return b-a;});
+for(var i=0;i<clearingRows.length;i++){
+board.splice(clearingRows[i],1);
+board.unshift(new Array(COLS).fill(0));
+}
+var cleared=clearingRows.length;
+var pts=[0,40,100,300,1200][cleared]*(level+1);
+score+=pts;
+lines+=cleared;
+level=Math.floor(lines/10);
+dropInterval=Math.max(100,800-level*60);
+if(score>highscore){
+highscore=score;
+try{localStorage.setItem("highscore",String(highscore));}catch(e){}
+}
+clearing=false;
+clearingRows=[];
+canHold=true;
+lockTimer=0;
+spawnNext();
+}
+
+function spawnNext(){
+var t=drawFromBag();
+cur=makePiece(t);
+next=drawFromBag();
+dropTimer=0;
+if(collides(cur,0,0)){
+gameOver=true;
+}
+}
+
+function drawFromBag(){
+if(bagIdx>=bag.length){
+bag=[1,2,3,4,5,6,7];
+for(var i=bag.length-1;i>0;i--){
+var j=Math.floor(Math.random()*(i+1));
+var tmp=bag[i];bag[i]=bag[j];bag[j]=tmp;
+}
+bagIdx=0;
+}
+return bag[bagIdx++];
+}
+
+function doMove(dc){
+if(gameOver)return;
+if(!collides(cur,0,dc)){
+cur.boxCol+=dc;
+lockTimer=0;
+}
+}
+
+function doDrop(dr){
+if(gameOver)return;
+if(!collides(cur,dr,0)){
+cur.boxRow+=dr;
+lockTimer=0;
+if(dr>0)score+=dr;
+}
+}
+
+function doRotate(dir){
+if(gameOver)return;
+if(cur.type===2)return;
+var from=cur.rot;
+var to=(from+dir+4)%4;
+var key=from+">"+to;
+var kicks=cur.type===1?I_KICKS[key]:JLSTZ_KICKS[key];
+for(var i=0;i<kicks.length;i++){
+var dc=kicks[i][0],dr=kicks[i][1];
+if(!collides(cur,dr,dc,to)){
+cur.rot=to;
+cur.boxCol+=dc;
+cur.boxRow+=dr;
+lockTimer=0;
+return;
+}
+}
+}
+
+function doHardDrop(){
+if(gameOver)return;
+var dist=0;
+while(!collides(cur,1,0)){
+cur.boxRow++;
+dist++;
+}
+score+=dist*2;
+lockPiece();
+}
+
+function doHold(){
+if(gameOver||!canHold)return;
+canHold=false;
+var prev=hold;
+hold=cur.type;
+if(prev===0){
+cur=makePiece(next);
+next=drawFromBag();
+}else{
+cur=makePiece(prev);
+}
+cur.rot=0;
+cur.boxRow=0;
+cur.boxCol=cur.type===2?4:3;
+dropTimer=0;
+lockTimer=0;
+if(collides(cur,0,0))gameOver=true;
+}
+
+function ghostCells(){
+var r=cur.boxRow;
+while(!collidesAt(r+1,cur.boxCol,cur.rot)){r++;}
+var cells=getCellsAt(r,cur.boxCol,cur.rot);
+return cells;
+}
+
+function collidesAt(boxRow,boxCol,rot){
+var s=SHAPES[cur.type];
+var cells=s.r[rot];
+for(var i=0;i<cells.length;i++){
+var r=boxRow+cells[i][0];
+var c=boxCol+cells[i][1];
+if(r<0||r>=ROWS||c<0||c>=COLS)return true;
+if(board[r][c]!==0)return true;
+}
+return false;
+}
+
+function getCellsAt(boxRow,boxCol,rot){
+var s=SHAPES[cur.type];
+var cells=s.r[rot];
+var result=[];
+for(var i=0;i<cells.length;i++){
+result.push([boxRow+cells[i][0],boxCol+cells[i][1]]);
+}
+return result;
+}
+
+function newGame(g){
+board=makeBoard();
+score=0;lines=0;level=0;gameOver=false;
+hold=0;canHold=true;
+paused=false;
+clearing=false;clearingRows=[];clearTimer=0;
+bag=[1,2,3,4,5,6,7];
+for(var i=bag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=bag[i];bag[i]=bag[j];bag[j]=t;}
+bagIdx=0;
+next=drawFromBag();
+cur=makePiece(drawFromBag());
+dropTimer=0;lockTimer=0;
+gravity=g;
+dropInterval=800;
+dasDir=0;dasTimer=0;dasCharged=false;arrTimer=0;
+running=true;
+lastTime=performance.now();
+}
+
+// --- Rendering ---
+var BX=20,BY=20;
+
+function drawBlock(x,y,size,baseColor){
+ctx.fillStyle=baseColor;
+ctx.fillRect(x,y,size,size);
+ctx.fillStyle=C_BG;
+ctx.fillRect(x,y,size,2);
+ctx.fillRect(x,y,2,size);
+ctx.fillStyle=C_DARK;
+ctx.fillRect(x,y+size-2,size,2);
+ctx.fillRect(x+size-2,y,2,size);
+}
+
+function drawBoard(){
+ctx.fillStyle=C_BG;
+ctx.fillRect(BX,BY,COLS*CELL,ROWS*CELL);
+var flashOn=clearing&&Math.floor(clearTimer/50)%2===0;
+for(var r=0;r<ROWS;r++){
+for(var c=0;c<COLS;c++){
+if(board[r][c]!==0){
+if(clearing&&clearingRows.indexOf(r)!==-1&&!flashOn)continue;
+drawBlock(BX+c*CELL,BY+r*CELL,CELL,PIECE_COLORS[board[r][c]]);
+}
+}
+}
+ctx.strokeStyle=C_DARK;
+ctx.lineWidth=2;
+ctx.strokeRect(BX-1,BY-1,COLS*CELL+2,ROWS*CELL+2);
+}
+
+function drawPiece(piece,offsetY,ghost){
+var cells=getCells(piece);
+for(var i=0;i<cells.length;i++){
+var r=cells[i][0],c=cells[i][1];
+if(r<0||r>=ROWS)continue;
+var x=BX+c*CELL,y=BY+r*CELL+(offsetY||0);
+if(ghost){
+ctx.fillStyle=C_MED;
+ctx.globalAlpha=0.3;
+ctx.fillRect(x+2,y+2,CELL-4,CELL-4);
+ctx.globalAlpha=1;
+}else{
+drawBlock(x,y,CELL,PIECE_COLORS[piece.type]);
+}
+}
+}
+
+function drawGhost(){
+if(gameOver)return;
+var gc=ghostCells();
+for(var i=0;i<gc.length;i++){
+var r=gc[i][0],c=gc[i][1];
+if(r<0||r>=ROWS)continue;
+var x=BX+c*CELL,y=BY+r*CELL;
+ctx.fillStyle=C_MED;
+ctx.globalAlpha=0.3;
+ctx.fillRect(x+2,y+2,CELL-4,CELL-4);
+ctx.globalAlpha=1;
+}
+}
+
+function drawText(text,x,y,scale,color){
+scale=scale||2;
+color=color||C_DARK;
+ctx.fillStyle=color;
+for(var i=0;i<text.length;i++){
+var ch=text[i].toUpperCase();
+var glyph=FONT[ch]||FONT[" "];
+for(var r=0;r<7;r++){
+for(var c=0;c<5;c++){
+if(glyph[r][c]==="1"){
+ctx.fillRect(x+i*(6*scale)+c*scale,y+r*scale,scale,scale);
+}
+}
+}
+}
+}
+
+function textWidth(text,scale){
+scale=scale||2;
+return text.length*6*scale-scale;
+}
+
+function drawPreview(type,x,y){
+if(!type)return;
+var s=SHAPES[type];
+var boxW=s.box,boxH=s.box;
+var pCell=10;
+var offX=Math.floor((5-boxW)/2)*pCell;
+var offY=Math.floor((5-boxH)/2)*pCell;
+ctx.fillStyle=C_BG;
+ctx.fillRect(x-2,y-2,5*pCell+4,5*pCell+4);
+ctx.strokeStyle=C_DARK;
+ctx.lineWidth=1;
+ctx.strokeRect(x-2,y-2,5*pCell+4,5*pCell+4);
+var cells=s.r[0];
+for(var i=0;i<cells.length;i++){
+drawBlock(x+offX+cells[i][1]*pCell,y+offY+cells[i][0]*pCell,pCell,PIECE_COLORS[type]);
+}
+}
+
+function drawPanel(){
+var PX=240;
+drawText("HOLD",PX,25);
+drawPreview(hold,PX,42);
+drawText("NEXT",PX,95);
+drawPreview(next,PX,112);
+drawText("SCORE",PX,165);
+drawText(String(score),PX,182);
+drawText("HIGH",PX,205);
+drawText(String(highscore),PX,222);
+drawText("LEVEL",PX,245);
+drawText(String(level),PX,262);
+drawText("LINES",PX,285);
+drawText(String(lines),PX,302);
+}
+
+function drawPause(){
+ctx.fillStyle=C_DARK;
+ctx.globalAlpha=0.7;
+ctx.fillRect(BX,BY,COLS*CELL,ROWS*CELL);
+ctx.globalAlpha=1;
+var msg="PAUSE";
+var tw=textWidth(msg,3);
+drawText(msg,BX+(COLS*CELL-tw)/2,BY+ROWS*CELL/2-10,3,C_BG);
+}
+
+function drawGameOver(){
+ctx.fillStyle=C_DARK;
+ctx.globalAlpha=0.7;
+ctx.fillRect(BX,BY,COLS*CELL,ROWS*CELL);
+ctx.globalAlpha=1;
+var msg="GAME OVER";
+var tw=textWidth(msg,3);
+drawText(msg,BX+(COLS*CELL-tw)/2,BY+ROWS*CELL/2-10,3,C_BG);
+var msg2="PRESS ENTER";
+var tw2=textWidth(msg2,2);
+drawText(msg2,BX+(COLS*CELL-tw2)/2,BY+ROWS*CELL/2+20,2,C_BG);
+}
+
+function render(){
+ctx.fillStyle=C_BG;
+ctx.fillRect(0,0,canvas.width,canvas.height);
+drawBoard();
+if(!gameOver&&!clearing){
+drawGhost();
+drawPiece(cur,0);
+}
+drawPanel();
+if(gameOver)drawGameOver();
+if(paused&&!gameOver)drawPause();
+}
+
+// --- Game Loop ---
+function update(dt){
+if(gameOver)return;
+if(paused)return;
+if(clearing){
+clearTimer+=dt;
+if(clearTimer>=300){
+finishClear();
+}
+return;
+}
+if(score>highscore){
+highscore=score;
+try{localStorage.setItem("highscore",String(highscore));}catch(e){}
+}
+if(gravity){
+dropTimer+=dt;
+if(dropTimer>=dropInterval){
+dropTimer-=dropInterval;
+if(!collides(cur,1,0)){
+cur.boxRow++;
+lockTimer=0;
+}
+}
+if(collides(cur,1,0)){
+lockTimer+=dt;
+if(lockTimer>=500){
+lockPiece();
+}
+}
+}else{
+lockTimer=0;
+}
+
+if(keys["ArrowLeft"]||keys["ArrowRight"]){
+var dir=keys["ArrowLeft"]?-1:(keys["ArrowRight"]?1:0);
+if(dir!==dasDir){
+dasDir=dir;
+dasTimer=0;
+dasCharged=false;
+doMove(dir);
+dasCharged=true;
+}
+if(dasCharged){
+dasTimer+=dt;
+if(dasTimer>=170){
+arrTimer+=dt;
+if(arrTimer>=50){
+arrTimer-=50;
+doMove(dir);
+}
+}
+}
+}else{
+dasDir=0;dasTimer=0;dasCharged=false;arrTimer=0;
+}
+}
+
+function loop(time){
+if(!running)return;
+var dt=time-lastTime;
+lastTime=time;
+if(dt>100)dt=100;
+update(dt);
+render();
+requestAnimationFrame(loop);
+}
+
+// --- Input ---
+document.addEventListener("keydown",function(e){
+if(e.repeat)return;
+keys[e.key]=true;
+if(e.key==="Enter"){
+newGame(true);
+return;
+}
+if(e.key==="p"||e.key==="P"){
+if(!gameOver){
+paused=!paused;
+if(paused){
+for(var k in keys)keys[k]=false;
+dasDir=0;dasTimer=0;dasCharged=false;arrTimer=0;
+}
+}
+return;
+}
+if(gameOver)return;
+if(paused)return;
+if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+dasDir=e.key==="ArrowLeft"?-1:1;
+dasTimer=0;dasCharged=false;
+doMove(dasDir);
+dasCharged=true;
+}
+if(e.key==="ArrowDown"){
+doDrop(1);
+}
+if(e.key==="ArrowUp"||e.key==="x"||e.key==="X"){
+doRotate(1);
+}
+if(e.key==="z"||e.key==="Z"){
+doRotate(-1);
+}
+if(e.key===" "){
+e.preventDefault();
+doHardDrop();
+}
+if(e.key==="c"||e.key==="C"){
+doHold();
+}
+});
+
+document.addEventListener("keyup",function(e){
+keys[e.key]=false;
+if(e.key==="ArrowLeft"&&dasDir===-1){
+if(keys["ArrowRight"])dasDir=1;
+else{dasDir=0;dasCharged=false;arrTimer=0;}
+}
+if(e.key==="ArrowRight"&&dasDir===1){
+if(keys["ArrowLeft"])dasDir=-1;
+else{dasDir=0;dasCharged=false;arrTimer=0;}
+}
+});
+
+// --- Test API ---
+window.game={
+get board(){return board;},
+get score(){return score;},
+get lines(){return lines;},
+get level(){return level;},
+get gameOver(){return gameOver;},
+get hold(){return hold;},
+get next(){return next;},
+get paused(){return paused;}
+};
+
+window.gameTest={
+reset:function(){
+newGame(false);
+},
+setBoard:function(b){
+for(var r=0;r<ROWS;r++){
+for(var c=0;c<COLS;c++){
+board[r][c]=(b[r]&&b[r][c]!=null)?Number(b[r][c]):0;
+}
+}
+},
+spawn:function(t){
+cur=makePiece(t);
+cur.rot=0;
+gameOver=collides(cur,0,0);
+},
+current:function(){
+return{type:cur.type,cells:getCells(cur)};
+},
+ghost:function(){
+return{cells:ghostCells()};
+}
+};
+
+// --- Init ---
+newGame(true);
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+[R4 1/1] strata/qwen3.8-flash-next-iq3_s ...
+   -> ok A=26/26 B=28/28 C=26/33 tps=88.7 steps=3+9 wall=197.3+115.2+474.7s
+DONE

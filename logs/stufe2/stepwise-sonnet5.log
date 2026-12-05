@@ -1,0 +1,8 @@
+PHASE A: 26/26 | 8.2 min | 2 Schritte | 51504 Tokens | Kosten $0.617 gesamt $0.617 | Fehler []
+WAIT B
+PHASE B: 28/28 | 8.8 min | 25 Schritte | 47194 Tokens | Kosten $0.835 gesamt $1.452 | Fehler []
+WAIT C
+PHASE C: 32/33 | 23.7 min | 32 Schritte | 120629 Tokens | Kosten $2.111 gesamt $3.564 | Fehler ['combo']
+WAIT D
+PHASE D: 39/41 | 28.0 min | 47 Schritte | 148526 Tokens | Kosten $2.733 gesamt $6.296 | Fehler ['combo', 'board_drawn']
+DONE
