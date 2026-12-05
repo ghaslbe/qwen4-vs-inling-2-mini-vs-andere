@@ -150,6 +150,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **2×2, 6bit mit Budget 16k, Wiederholung 2: 120/128** in 19,3 min. Das Budget griff in A und C (Denken abgeschnitten), A und B fehlerfrei, in C/D fehlen Kombo, T-Spin Double, Vorschau, Speichern/Laden und bot_fit. Erster 6bit-Lauf unter 128.",
  "- **2×2, oQ4e mit Budget 16k, Wiederholung 2: 128/128 in 8,0 min** mit nur 58k Tokens, RAM-Spitze 27 GB. Das Budget wurde nicht erreicht (längster Denkblock 12,3k). Dieselbe Einstellung lieferte zuvor 0 und 119 Punkte – die Streuung ist riesig, und sie hängt vor allem daran, ob das Modell in A kurz oder lang nachdenkt.",
  "- **2×2, 6bit mit Budget 32k, Wiederholung 2: 115/128** in 9,1 min. A bis C stürzten mit einem TypeError beim Start ab (je 1 Punkt), in D hat das Modell den Fehler nebenbei behoben (36/41). Das Budget wurde nicht erreicht. Auch 6bit liefert also nicht immer ein lauffähiges Spiel.",
+ "- **2×2, oQ4e mit Budget 32k, Wiederholung 2: 123/128** in 12,4 min, 92k Tokens. A und B fehlerfrei, in D fehlen Undo, Speichern/Laden und Bot-Tetris, dazu T-Spin Double.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 open(OUT, 'w').write('\n'.join(o) + '\n'); print(OUT, len(tab), 'Läufe')
