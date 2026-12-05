@@ -108,6 +108,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - 2×2, achter Lauf (oQ4e, Budget 16k, Wiederholung 3): 122/128 in 12,8 Minuten.
 - 2×2, neunter Lauf (6bit, Budget 32k, Wiederholung 3): 128/128 in 7,4 Minuten mit nur 46k Tokens, sparsamster Lauf bisher.
 - `dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit` lädt in Splash nicht: „missing source tensor … ple.conv1d.weight“. Das Modell ist laut Modellkarte für die Engine vMLX gebaut und benennt Tensoren anders. Nicht umgebaut, übersprungen.
+- Feinschliff, erster Lauf (6bit, Budget 32k, ohne Unteragenten): 81/128 in 15,5 Minuten. Erster 6bit-Lauf, der das Budget von 32k erreichte; danach war die Tastatursteuerung kaputt, über alle vier Aufgaben.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
