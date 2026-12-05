@@ -72,6 +72,19 @@ canvas#board {
   width: 120px;
   height: 120px;
 }
+canvas#nextC {
+  display: block;
+  background: #9bbc0f;
+  border: 2px solid #0f380f;
+  image-rendering: pixelated;
+  width: 96px;
+  height: 240px;
+}
+.value.stats {
+  font-size: 11px;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
 .hint {
   margin-top: 20px;
   font-size: 12px;
@@ -94,14 +107,16 @@ canvas#board {
       <div class="panel"><div class="label">HIGHSCORE</div><div class="value" id="highscoreVal">0</div></div>
       <div class="panel"><div class="label">LEVEL</div><div class="value" id="levelVal">0</div></div>
       <div class="panel"><div class="label">REIHEN</div><div class="value" id="linesVal">0</div></div>
-      <div class="panel"><div class="label">NÄCHSTES</div><canvas id="nextC" class="mini" width="48" height="48"></canvas></div>
+      <div class="panel"><div class="label">NÄCHSTES</div><canvas id="nextC" width="48" height="120"></canvas></div>
       <div class="panel"><div class="label">HALTUNG</div><canvas id="holdC" class="mini" width="48" height="48"></canvas></div>
+      <div class="panel"><div class="label">STATISTIK</div><div class="value stats" id="statsVal">0 / 0 / 0 / 0</div></div>
+      <div class="panel"><div class="label">BOT</div><div class="value" id="botVal">AUS</div></div>
     </div>
   </div>
   <div class="hint">
-    PFEIL &larr;/&rarr; BEWEGEN &middot; PFEIL &uarr; / X DREHEN &middot; Z GEGEN DEN UHRZEIGERSINN<br>
+    PFEIL &larr;/&rarr; BEWEGEN &middot; PFEIL &uarr; / X DREHEN &middot; Z GEGEN DEN UHRZEIGERSINN &middot; A DREHUNG UM 180&deg;<br>
     PFEIL &darr; SCHNELLER FALL &middot; LEERTASTE HARD DROP<br>
-    C HOLD &middot; P PAUSE &middot; ENTER NEUSTART
+    C HOLD &middot; P PAUSE &middot; ENTER NEUSTART &middot; U R&Uuml;CKG&Auml;NGIG &middot; S SPEICHERN &middot; L LADEN &middot; B BOT
   </div>
 </div>
 <script>
@@ -172,7 +187,6 @@ canvas#board {
     '0>3': [[0,0],[-1,0],[2,0],[-1,2],[2,-1]]
   };
 
-  var SCORE_TABLE = { 1: 40, 2: 100, 3: 300, 4: 1200 };
   var TYPES = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
 
   var board = [];
@@ -183,7 +197,8 @@ canvas#board {
   }
 
   var score = 0, lines = 0, level = 0, gameOver = false;
-  var hold = null, next = null;
+  var hold = null;
+  var queue = [];
   var cur = null;
   var holdUsed = false;
   var bag = [];
@@ -193,9 +208,23 @@ canvas#board {
   var clearing = null;
   var FLASH_MS = 250;
   var highscore = 0;
+  var b2b = false;
+  var combo = -1;
+  var lastClear = null;
+  var lastWasRotate = false;
+  var lockRemaining = 500;
+  var lockResets = 0;
+  var garbageTimer = 0;
+  var msgList = [];
+  var rngState = 0;
+  var undoStack = [];
+  var botMode = false;
+  var botTimer = 0;
+  var lastBest = null;
+  var stats = { placed: 0, tetrises: 0, tspins: 0, maxCombo: 0 };
   try { highscore = parseInt(localStorage.getItem('highscore'), 10) || 0; } catch (e) { highscore = 0; }
 
-  window.game = { board: board, score: 0, lines: 0, level: 0, gameOver: false, hold: null, next: null, paused: false, highscore: highscore };
+  window.game = { board: board, score: 0, lines: 0, level: 0, gameOver: false, hold: null, next: null, queue: queue, paused: false, highscore: highscore, b2b: false, combo: -1, lastClear: null, stats: stats };
 
   function sync() {
     game.score = score;
@@ -203,8 +232,12 @@ canvas#board {
     game.level = level;
     game.gameOver = gameOver;
     game.hold = hold;
-    game.next = next;
+    game.next = queue.length ? queue[0] : null;
+    game.queue = queue;
     game.paused = paused;
+    game.b2b = b2b;
+    game.combo = combo;
+    game.lastClear = lastClear;
     if (score > highscore) {
       highscore = score;
       try { localStorage.setItem('highscore', String(highscore)); } catch (e) {}
@@ -212,9 +245,19 @@ canvas#board {
     game.highscore = highscore;
   }
 
+  function setSeed(s) { rngState = s >>> 0; }
+
+  function rnd() {
+    rngState = (rngState + 0x6D2B79F5) >>> 0;
+    var t = rngState;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor(rnd() * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
@@ -222,9 +265,17 @@ canvas#board {
 
   function refillBag() { bag = shuffle(TYPES.slice()); }
 
-  function nextFromBag() {
-    if (!bag.length) refillBag();
-    return bag.pop();
+  function ensureQueue() {
+    while (queue.length < 5) {
+      if (!bag.length) refillBag();
+      queue.push(bag.pop());
+    }
+  }
+
+  function pullFromQueue() {
+    var t = queue.shift();
+    ensureQueue();
+    return t;
   }
 
   function fits(type, rot, cx, cy) {
@@ -245,6 +296,22 @@ canvas#board {
     return out;
   }
 
+  function isResting() {
+    return !!cur && !fits(cur.type, cur.rot, cur.cx, cur.cy + 1);
+  }
+
+  function resetLockState() {
+    lockRemaining = 500;
+    lockResets = 0;
+  }
+
+  function noteAction() {
+    if (isResting() && lockResets < 15) {
+      lockRemaining = 500;
+      lockResets++;
+    }
+  }
+
   function rotate(dir) {
     if (!cur || gameOver) return;
     var from = cur.rot;
@@ -260,6 +327,8 @@ canvas#board {
         cur.rot = to;
         cur.cx += dx;
         cur.cy += dy;
+        lastWasRotate = true;
+        noteAction();
         return;
       }
     }
@@ -267,12 +336,25 @@ canvas#board {
 
   function move(dx) {
     if (!cur || gameOver) return;
-    if (fits(cur.type, cur.rot, cur.cx + dx, cur.cy)) cur.cx += dx;
+    if (fits(cur.type, cur.rot, cur.cx + dx, cur.cy)) {
+      cur.cx += dx;
+      lastWasRotate = false;
+      noteAction();
+    }
+  }
+
+  function rotate180() {
+    rotate(1);
+    rotate(1);
   }
 
   function softDrop() {
     if (!cur || gameOver) return;
-    if (fits(cur.type, cur.rot, cur.cx, cur.cy + 1)) cur.cy++;
+    if (fits(cur.type, cur.rot, cur.cx, cur.cy + 1)) {
+      cur.cy++;
+      lastWasRotate = false;
+      noteAction();
+    }
   }
 
   function ghostCells() {
@@ -285,7 +367,10 @@ canvas#board {
 
   function hardDrop() {
     if (!cur || gameOver) return;
-    cur.cy = ghostCells()[0][0];
+    var gy = cur.cy;
+    while (fits(cur.type, cur.rot, cur.cx, gy + 1)) gy++;
+    if (gy !== cur.cy) lastWasRotate = false;
+    cur.cy = gy;
     lock();
   }
 
@@ -298,10 +383,12 @@ canvas#board {
       cur = makePiece(prev);
       if (!fits(cur.type, cur.rot, cur.cx, cur.cy)) { endGame(); return; }
     } else {
-      cur = makePiece(nextFromBag());
-      next = nextFromBag();
+      cur = makePiece(queue[0]);
+      pullFromQueue();
       if (!fits(cur.type, cur.rot, cur.cx, cur.cy)) { endGame(); return; }
     }
+    lastWasRotate = false;
+    resetLockState();
     sync();
   }
 
@@ -312,7 +399,121 @@ canvas#board {
     sync();
   }
 
-  function lock() {
+  function detectTSpin() {
+    if (!cur || cur.type !== 'T' || !lastWasRotate) return false;
+    var corners = [[cur.cy - 1, cur.cx - 1], [cur.cy - 1, cur.cx + 1], [cur.cy + 1, cur.cx + 1], [cur.cy + 1, cur.cx - 1]];
+    var count = 0, i, y, x;
+    for (i = 0; i < 4; i++) {
+      y = corners[i][0];
+      x = corners[i][1];
+      if (y < 0 || y >= ROWS || x < 0 || x >= COLS || board[y][x]) count++;
+    }
+    return count >= 3;
+  }
+
+  function applyScoring(n, tspin) {
+    var base = 0, qualifies = false, msgs = [];
+    if (tspin) {
+      if (n === 0) { base = 400; lastClear = 'tspin'; msgs.push('T-SPIN'); }
+      else if (n === 1) { base = 800; lastClear = 'tspin-single'; msgs.push('T-SPIN'); }
+      else if (n === 2) { base = 1200; lastClear = 'tspin-double'; msgs.push('T-SPIN'); }
+      else if (n >= 3) { base = 1600; lastClear = 'tspin-triple'; msgs.push('T-SPIN'); }
+      qualifies = n > 0;
+    } else if (n > 0) {
+      if (n === 1) { base = 40; lastClear = 'single'; }
+      else if (n === 2) { base = 100; lastClear = 'double'; }
+      else if (n === 3) { base = 300; lastClear = 'triple'; }
+      else { base = 1200; lastClear = 'tetris'; msgs.push('TETRIS'); }
+      qualifies = (n === 4);
+    } else {
+      lastClear = null;
+    }
+    var mult = (qualifies && b2b) ? 1.5 : 1;
+    var gained = Math.round(base * mult * (level + 1));
+    if (n > 0 && combo >= 1) gained += 50 * combo * (level + 1);
+    if (n > 0) {
+      if (qualifies) {
+        if (b2b) msgs.push('BACK-TO-BACK');
+        b2b = true;
+      } else {
+        b2b = false;
+      }
+      combo++;
+      if (combo >= 1) msgs.push('COMBO ' + combo);
+    } else {
+      combo = -1;
+    }
+    if (tspin) stats.tspins++;
+    else if (n === 4) stats.tetrises++;
+    if (combo > stats.maxCombo) stats.maxCombo = combo;
+    score += gained;
+    lines += n;
+    level = Math.floor(lines / 10);
+    showMessages(msgs);
+  }
+
+  function showMessages(list) {
+    var now = performance.now(), i;
+    for (i = 0; i < list.length; i++) {
+      msgList.push({ text: list[i], until: now + 1200 });
+    }
+  }
+
+  function addGarbageRows(n) {
+    var i, row;
+    for (i = 0; i < n; i++) {
+      row = new Array(COLS).fill(1);
+      row[Math.floor(rnd() * COLS)] = 0;
+      board.push(row);
+      board.shift();
+    }
+  }
+
+  function pushUndo() {
+    undoStack.push({
+      board: board.map(function (row) { return row.slice(); }),
+      score: score, lines: lines, level: level,
+      combo: combo, b2b: b2b,
+      hold: hold, holdUsed: holdUsed,
+      queue: queue.slice(),
+      bag: bag.slice(),
+      rng: rngState,
+      type: cur ? cur.type : null
+    });
+    if (undoStack.length > 10) undoStack.shift();
+  }
+
+  function undo() {
+    if (!undoStack.length) return;
+    var s = undoStack.pop(), x, y;
+    for (y = 0; y < ROWS; y++) {
+      for (x = 0; x < COLS; x++) board[y][x] = s.board[y][x];
+    }
+    score = s.score; lines = s.lines; level = s.level;
+    combo = s.combo; b2b = s.b2b;
+    hold = s.hold; holdUsed = s.holdUsed;
+    queue.length = 0;
+    Array.prototype.push.apply(queue, s.queue);
+    bag = s.bag;
+    rngState = s.rng;
+    clearing = null;
+    msgList = [];
+    gameOver = false;
+    dropTimer = 0;
+    lastWasRotate = false;
+    if (s.type) {
+      cur = makePiece(s.type);
+    } else {
+      cur = makePiece(queue[0]);
+      pullFromQueue();
+    }
+    ensureQueue();
+    resetLockState();
+    sync();
+  }
+
+  function lock(noBlink) {
+    pushUndo();
     var cells = cellsOf(cur), i, y, x;
     for (i = 0; i < cells.length; i++) {
       y = cells[i][0];
@@ -320,42 +521,55 @@ canvas#board {
       if (y < 0) { endGame(); return; }
       board[y][x] = 1;
     }
+    stats.placed++;
     var full = [], r;
     for (r = ROWS - 1; r >= 0; r--) {
       if (board[r].every(function (v) { return v !== 0; })) full.push(r);
     }
-    if (full.length > 0) {
-      clearing = { rows: full, start: performance.now() };
-      sync();
-      return;
+    var n = full.length;
+    var tspin = detectTSpin();
+    applyScoring(n, tspin);
+    lastWasRotate = false;
+    if (n > 0) {
+      if (noBlink) {
+        removeRows(full);
+        spawnNext();
+      } else {
+        clearing = { rows: full, start: performance.now() };
+      }
+    } else {
+      spawnNext();
     }
-    spawnNext();
     sync();
   }
 
-  function finishClear() {
-    var rows = clearing.rows, i, n = rows.length;
-    for (i = 0; i < n; i++) {
+  function removeRows(rows) {
+    for (var i = 0; i < rows.length; i++) {
       board.splice(rows[i], 1);
       board.unshift(new Array(COLS).fill(0));
     }
-    score += (SCORE_TABLE[n] || 0) * (level + 1);
-    lines += n;
-    level = Math.floor(lines / 10);
+  }
+
+  function finishClear() {
+    removeRows(clearing.rows);
     clearing = null;
     spawnNext();
     sync();
   }
 
   function spawnNext() {
-    cur = makePiece(next);
-    next = nextFromBag();
+    cur = makePiece(queue[0]);
+    pullFromQueue();
     holdUsed = false;
     dropTimer = 0;
+    lastWasRotate = false;
+    resetLockState();
     if (!fits(cur.type, cur.rot, cur.cx, cur.cy)) endGame();
   }
 
-  function newGame() {
+  function newGame(seedVal) {
+    if (seedVal !== undefined && seedVal !== null) setSeed(seedVal);
+    else setSeed((Date.now() ^ Math.floor(performance.now() * 1000)) >>> 0);
     for (var y = 0; y < ROWS; y++) board[y].fill(0);
     score = 0;
     lines = 0;
@@ -367,10 +581,190 @@ canvas#board {
     gravityOn = true;
     paused = false;
     clearing = null;
-    refillBag();
-    next = nextFromBag();
+    b2b = false;
+    combo = -1;
+    lastClear = null;
+    lastWasRotate = false;
+    lockRemaining = 500;
+    lockResets = 0;
+    garbageTimer = 0;
+    msgList = [];
+    bag = [];
+    queue.length = 0;
+    undoStack.length = 0;
+    lastBest = null;
+    stats.placed = 0;
+    stats.tetrises = 0;
+    stats.tspins = 0;
+    stats.maxCombo = 0;
+    ensureQueue();
     spawnNext();
     sync();
+  }
+
+  function landingFor(type, rot, cx) {
+    var cy = -4;
+    while (cy < ROWS && !fits(type, rot, cx, cy)) cy++;
+    if (cy >= ROWS) return -1;
+    while (fits(type, rot, cx, cy + 1)) cy++;
+    return cy;
+  }
+
+  function removeFullRowsInPlace(bd) {
+    var count = 0, r, x, full;
+    for (r = ROWS - 1; r >= 0; r--) {
+      full = true;
+      for (x = 0; x < COLS; x++) {
+        if (!bd[r][x]) { full = false; break; }
+      }
+      if (full) {
+        bd.splice(r, 1);
+        bd.unshift(new Array(COLS).fill(0));
+        count++;
+      }
+    }
+    return count;
+  }
+
+  function boardMetrics(bd) {
+    var holes = 0, height = 0, bump = 0, x, r, top, seen, hs = [];
+    for (x = 0; x < COLS; x++) {
+      top = -1;
+      seen = false;
+      for (r = 0; r < ROWS; r++) {
+        if (bd[r][x]) {
+          if (top < 0) top = r;
+          seen = true;
+        } else if (seen) holes++;
+      }
+      hs.push(top < 0 ? 0 : ROWS - top);
+    }
+    for (x = 0; x < COLS; x++) height += hs[x];
+    for (x = 0; x < COLS - 1; x++) bump += Math.abs(hs[x] - hs[x + 1]);
+    return { holes: holes, height: height, bumpiness: bump };
+  }
+
+  function betterMove(a, b) {
+    if (a.lines !== b.lines) return a.lines > b.lines;
+    if (a.holes !== b.holes) return a.holes < b.holes;
+    if (a.height !== b.height) return a.height < b.height;
+    return a.bumpiness < b.bumpiness;
+  }
+
+  function bestMove() {
+    if (!cur || gameOver) return null;
+    var type = cur.type;
+    var best = null, rot, cx, cy, cells, i, ok, sim, lines, met;
+    for (rot = 0; rot < 4; rot++) {
+      for (cx = -4; cx <= COLS + 3; cx++) {
+        cy = landingFor(type, rot, cx);
+        if (cy < 0) continue;
+        cells = cellsOf({ type: type, rot: rot, cx: cx, cy: cy });
+        ok = true;
+        for (i = 0; i < 4; i++) {
+          if (cells[i][0] < 0 || cells[i][0] >= ROWS || cells[i][1] < 0 || cells[i][1] >= COLS) { ok = false; break; }
+        }
+        if (!ok) continue;
+        sim = board.map(function (row) { return row.slice(); });
+        for (i = 0; i < 4; i++) sim[cells[i][0]][cells[i][1]] = 1;
+        lines = removeFullRowsInPlace(sim);
+        met = boardMetrics(sim);
+        var cand = { type: type, rot: rot, cx: cx, cy: cy, lines: lines, holes: met.holes, height: met.height, bumpiness: met.bumpiness };
+        if (!best || betterMove(cand, best)) best = cand;
+      }
+    }
+    lastBest = best;
+    return best;
+  }
+
+  function applyBest(m) {
+    if (!cur || !m) return false;
+    cur.rot = m.rot;
+    cur.cx = m.cx;
+    cur.cy = m.cy;
+    lastWasRotate = false;
+    return true;
+  }
+
+  function playBest() {
+    var m = bestMove();
+    if (!m) return false;
+    applyBest(m);
+    hardDrop();
+    sync();
+    return true;
+  }
+
+  function autoplay(n) {
+    var i, m, played = 0;
+    n = n || 1;
+    for (i = 0; i < n; i++) {
+      if (gameOver) break;
+      if (clearing) finishClear();
+      m = bestMove();
+      if (!m) break;
+      applyBest(m);
+      lock(true);
+      played++;
+    }
+    sync();
+    return played;
+  }
+
+  function saveState() {
+    return JSON.stringify({
+      board: board,
+      score: score, lines: lines, level: level,
+      combo: combo, b2b: b2b,
+      hold: hold, holdUsed: holdUsed,
+      queue: queue, bag: bag,
+      piece: cur ? { type: cur.type, rot: cur.rot, cx: cur.cx, cy: cur.cy } : null,
+      rng: rngState,
+      stats: stats,
+      gameOver: gameOver
+    });
+  }
+
+  function loadState(json) {
+    var s;
+    try { s = JSON.parse(json); } catch (e) { return false; }
+    if (!s || !s.board || s.board.length !== ROWS) return false;
+    var x, y;
+    for (y = 0; y < ROWS; y++) {
+      for (x = 0; x < COLS; x++) {
+        board[y][x] = (s.board[y] && s.board[y][x]) ? 1 : 0;
+      }
+    }
+    score = s.score || 0;
+    lines = s.lines || 0;
+    level = s.level || 0;
+    combo = (s.combo === undefined) ? -1 : s.combo;
+    b2b = !!s.b2b;
+    hold = s.hold || null;
+    holdUsed = !!s.holdUsed;
+    queue.length = 0;
+    Array.prototype.push.apply(queue, s.queue || []);
+    bag = s.bag || [];
+    rngState = (s.rng === undefined) ? 0 : (s.rng >>> 0);
+    if (s.stats) {
+      stats.placed = s.stats.placed || 0;
+      stats.tetrises = s.stats.tetrises || 0;
+      stats.tspins = s.stats.tspins || 0;
+      stats.maxCombo = s.stats.maxCombo || 0;
+    }
+    gameOver = !!s.gameOver;
+    if (s.piece) cur = { type: s.piece.type, rot: s.piece.rot, cx: s.piece.cx, cy: s.piece.cy };
+    else cur = null;
+    ensureQueue();
+    clearing = null;
+    msgList = [];
+    undoStack.length = 0;
+    lastBest = null;
+    dropTimer = 0;
+    lastWasRotate = false;
+    resetLockState();
+    sync();
+    return true;
   }
 
   var cvs = document.getElementById('board');
@@ -383,6 +777,8 @@ canvas#board {
   var highscoreVal = document.getElementById('highscoreVal');
   var levelVal = document.getElementById('levelVal');
   var linesVal = document.getElementById('linesVal');
+  var statsVal = document.getElementById('statsVal');
+  var botVal = document.getElementById('botVal');
 
   function drawCell(c, x, y, ghost) {
     var px = x * CELL, py = y * CELL;
@@ -440,19 +836,49 @@ canvas#board {
     highscoreVal.textContent = String(highscore);
     levelVal.textContent = String(level);
     linesVal.textContent = String(lines);
+    statsVal.textContent = stats.placed + ' / ' + stats.tetrises + ' / ' + stats.tspins + ' / ' + stats.maxCombo;
+    botVal.textContent = botMode ? 'AN' : 'AUS';
     overlay.style.display = gameOver ? 'flex' : 'none';
     pauseOverlay.style.display = paused ? 'flex' : 'none';
 
-    drawMini(nextC, next);
+    var now = performance.now(), keep = [], j;
+    for (j = 0; j < msgList.length; j++) {
+      if (msgList[j].until > now) keep.push(msgList[j]);
+    }
+    msgList = keep;
+    ctx.fillStyle = PAL.dark;
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    for (j = 0; j < msgList.length; j++) {
+      ctx.fillText(msgList[j].text, COLS * CELL / 2, 64 + j * 20);
+    }
+    ctx.textAlign = 'start';
+
+    drawQueue();
     drawMini(holdC, hold);
   }
 
   function drawMini(c, type) {
     var m = c.getContext('2d');
-    var W = c.width, H = c.height, s = 12;
+    var W = c.width, H = c.height;
     m.fillStyle = PAL.bg;
     m.fillRect(0, 0, W, H);
     if (!type) return;
+    drawMiniAt(m, type, 0, 0, W, H, 12);
+  }
+
+  function drawQueue() {
+    var m = nextC.getContext('2d');
+    var W = nextC.width, H = nextC.height;
+    m.fillStyle = PAL.bg;
+    m.fillRect(0, 0, W, H);
+    var i;
+    for (i = 0; i < 5 && i < queue.length; i++) {
+      drawMiniAt(m, queue[i], 0, i * 24, W, 24, 10);
+    }
+  }
+
+  function drawMiniAt(m, type, ox, oy, W, H, s) {
     var cells = SHAPES[type][0], minX = 9, maxX = -9, minY = 9, maxY = -9, i, x, y;
     for (i = 0; i < 4; i++) {
       x = cells[i][0];
@@ -462,19 +888,19 @@ canvas#board {
       if (y < minY) minY = y;
       if (y > maxY) maxY = y;
     }
-    var ox = Math.round((W - (maxX - minX + 1) * s) / 2) - minX * s;
-    var oy = Math.round((H - (maxY - minY + 1) * s) / 2) - minY * s;
+    var px = ox + Math.round((W - (maxX - minX + 1) * s) / 2) - minX * s;
+    var py = oy + Math.round((H - (maxY - minY + 1) * s) / 2) - minY * s;
     for (i = 0; i < 4; i++) {
       x = cells[i][0];
       y = cells[i][1];
       m.fillStyle = PAL.mid;
-      m.fillRect(ox + x * s, oy + y * s, s, s);
+      m.fillRect(px + x * s, py + y * s, s, s);
       m.fillStyle = PAL.dark;
-      m.fillRect(ox + x * s, oy + y * s, s, 2);
-      m.fillRect(ox + x * s, oy + y * s, 2, s);
+      m.fillRect(px + x * s, py + y * s, s, 2);
+      m.fillRect(px + x * s, py + y * s, 2, s);
       m.fillStyle = PAL.light;
-      m.fillRect(ox + x * s + s - 2, oy + y * s, 2, s);
-      m.fillRect(ox + x * s, oy + y * s + s - 2, s, 2);
+      m.fillRect(px + x * s + s - 2, py + y * s, 2, s);
+      m.fillRect(px + x * s, py + y * s + s - 2, s, 2);
     }
   }
 
@@ -483,7 +909,7 @@ canvas#board {
     var dt = t - lastTime;
     lastTime = t;
     if (clearing && t - clearing.start >= FLASH_MS) finishClear();
-    if (!gameOver && !paused && gravityOn && cur) {
+    if (!gameOver && !paused && cur && gravityOn) {
       dropTimer += dt;
       var base = Math.max(0.8 - level * 0.007, 0.1);
       var interval = Math.max(1000 * Math.pow(base, level), 50);
@@ -492,9 +918,26 @@ canvas#board {
         if (fits(cur.type, cur.rot, cur.cx, cur.cy + 1)) {
           cur.cy++;
         } else {
-          lock();
           break;
         }
+      }
+      if (isResting()) {
+        lockRemaining -= dt;
+        if (lockRemaining <= 0) lock();
+      }
+      if (level >= 3) {
+        garbageTimer += dt;
+        if (garbageTimer >= 20000) {
+          garbageTimer = 0;
+          addGarbageRows(1);
+        }
+      }
+    }
+    if (botMode && !gameOver && !paused && cur && !clearing) {
+      botTimer += dt;
+      if (botTimer >= 200) {
+        botTimer = 0;
+        playBest();
       }
     }
     render();
@@ -508,6 +951,20 @@ canvas#board {
 
     if (k === 'p' || k === 'P') { paused = !paused; sync(); return; }
     if (k === 'Enter') { newGame(); return; }
+    if (k === 'u' || k === 'U') { undo(); return; }
+    if (k === 's' || k === 'S') {
+      try { localStorage.setItem('savegame', saveState()); showMessages(['GESPEICHERT']); } catch (e) {}
+      sync();
+      return;
+    }
+    if (k === 'l' || k === 'L') {
+      var saved = null;
+      try { saved = localStorage.getItem('savegame'); } catch (e) {}
+      if (saved && loadState(saved)) showMessages(['GELADEN']);
+      sync();
+      return;
+    }
+    if (k === 'b' || k === 'B') { botMode = !botMode; botTimer = 0; sync(); return; }
     if (paused || gameOver || !cur) return;
 
     switch (k) {
@@ -516,6 +973,7 @@ canvas#board {
       case 'ArrowDown': softDrop(); break;
       case 'ArrowUp': case 'x': case 'X': rotate(1); break;
       case 'z': case 'Z': rotate(-1); break;
+      case 'a': case 'A': rotate180(); break;
       case ' ': hardDrop(); break;
       case 'c': case 'C': holdPiece(); break;
     }
@@ -539,6 +997,8 @@ canvas#board {
       clearing = null;
       cur = makePiece(t);
       dropTimer = 0;
+      lastWasRotate = false;
+      resetLockState();
       sync();
     },
     current: function () {
@@ -547,6 +1007,37 @@ canvas#board {
     },
     ghost: function () {
       return { cells: ghostCells() };
+    },
+    addGarbage: function (n) {
+      addGarbageRows(n || 1);
+      sync();
+    },
+    seed: function (n) {
+      newGame(n);
+      gravityOn = false;
+      sync();
+    },
+    undo: function () {
+      undo();
+    },
+    save: function () {
+      return saveState();
+    },
+    load: function (json) {
+      if (json === undefined) {
+        try { json = localStorage.getItem('savegame'); } catch (e) { json = null; }
+      }
+      if (!json) return false;
+      return loadState(json);
+    },
+    bestMove: function () {
+      return bestMove();
+    },
+    playBest: function () {
+      return playBest();
+    },
+    autoplay: function (n) {
+      return autoplay(n);
     }
   };
 
