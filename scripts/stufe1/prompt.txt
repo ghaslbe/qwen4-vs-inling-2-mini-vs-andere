@@ -1,0 +1,16 @@
+Erstelle in diesem Verzeichnis eine einzelne Datei index.html (HTML, CSS und JavaScript in einer Datei, keine externen Abhängigkeiten, kein CDN).
+
+Inhalt: ein Puzzlespiel mit fallenden Blöcken im Stil eines klassischen Handhelds der frühen 90er:
+- 4-Farben-Grünpalette (z.B. #0f380f, #306230, #8bac0f, #9bbc0f), pixelige Optik, Spielfeld 10 Spalten x 18 Zeilen, gezeichnet auf einem <canvas>
+- die 7 Standard-Spielsteine aus je 4 Blöcken (I, O, T, S, Z, J, L)
+- Steuerung: Pfeil links/rechts = bewegen, Pfeil hoch = drehen, Pfeil runter = schneller fallen, Leertaste = sofort fallen lassen (Hard Drop)
+- volle Reihen werden gelöscht; Anzeige von Punkten, Level, gelöschten Reihen und Vorschau des nächsten Steins
+- Level steigt alle 10 Reihen, Fallgeschwindigkeit steigt mit dem Level
+- Game Over, wenn ein neuer Stein nicht mehr ins Feld passt; Neustart mit Enter
+- das Spiel startet sofort nach dem Laden der Seite
+
+Für automatische Tests stelle den Spielzustand global bereit und halte ihn immer aktuell:
+window.game = { board, score, lines, level, gameOver }
+wobei board ein Array aus 18 Zeilen mit je 10 Zahlen ist (0 = leer, sonst belegt; nur abgelegte Steine, nicht der fallende).
+
+Schreibe die Datei mit deinem Datei-Werkzeug. Antworte am Ende kurz mit einer Zusammenfassung.

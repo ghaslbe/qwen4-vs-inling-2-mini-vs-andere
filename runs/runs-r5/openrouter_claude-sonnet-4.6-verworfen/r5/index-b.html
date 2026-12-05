@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLOCKBOY</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0f380f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: monospace;
+  }
+  canvas {
+    display: block;
+    image-rendering: pixelated;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ---- PALETTE ----
+const C0 = '#0f380f'; // darkest
+const C1 = '#306230';
+const C2 = '#8bac0f';
+const C3 = '#9bbc0f'; // lightest
+
+// ---- CONSTANTS ----
+const COLS = 10;
+const ROWS = 18;
+const CELL = 24;
+const SIDE_W = 100;
+const PAD = 8;
+const CANVAS_W = COLS * CELL + SIDE_W * 2 + PAD * 4;
+const CANVAS_H = ROWS * CELL + PAD * 2;
+
+// ---- PIECES ----
+// Each piece: { color, shapes: [rotation0, rotation1, ...] }
+// shapes as arrays of [row, col] relative to pivot
+const PIECES = {
+  I: {
+    col: C2,
+    shapes: [
+      [[0,0],[0,1],[0,2],[0,3]],
+      [[0,2],[1,2],[2,2],[3,2]],
+      [[1,0],[1,1],[1,2],[1,3]],
+      [[0,1],[1,1],[2,1],[3,1]]
+    ],
+    spawnOffset: [-1, 3]
+  },
+  O: {
+    col: C3,
+    shapes: [
+      [[0,0],[0,1],[1,0],[1,1]],
+      [[0,0],[0,1],[1,0],[1,1]],
+      [[0,0],[0,1],[1,0],[1,1]],
+      [[0,0],[0,1],[1,0],[1,1]]
+    ],
+    spawnOffset: [0, 4]
+  },
+  T: {
+    col: C1,
+    shapes: [
+      [[0,1],[1,0],[1,1],[1,2]],
+      [[0,1],[1,1],[1,2],[2,1]],
+      [[1,0],[1,1],[1,2],[2,1]],
+      [[0,1],[1,0],[1,1],[2,1]]
+    ],
+    spawnOffset: [0, 3]
+  },
+  S: {
+    col: C2,
+    shapes: [
+      [[0,1],[0,2],[1,0],[1,1]],
+      [[0,1],[1,1],[1,2],[2,2]],
+      [[1,1],[1,2],[2,0],[2,1]],
+      [[0,0],[1,0],[1,1],[2,1]]
+    ],
+    spawnOffset: [0, 3]
+  },
+  Z: {
+    col: C1,
+    shapes: [
+      [[0,0],[0,1],[1,1],[1,2]],
+      [[0,2],[1,1],[1,2],[2,1]],
+      [[1,0],[1,1],[2,1],[2,2]],
+      [[0,1],[1,0],[1,1],[2,0]]
+    ],
+    spawnOffset: [0, 3]
+  },
+  J: {
+    col: C3,
+    shapes: [
+      [[0,0],[1,0],[1,1],[1,2]],
+      [[0,1],[0,2],[1,1],[2,1]],
+      [[1,0],[1,1],[1,2],[2,2]],
+      [[0,1],[1,1],[2,0],[2,1]]
+    ],
+    spawnOffset: [0, 3]
+  },
+  L: {
+    col: C2,
+    shapes: [
+      [[0,2],[1,0],[1,1],[1,2]],
+      [[0,1],[1,1],[2,1],[2,2]],
+      [[1,0],[1,1],[1,2],[2,0]],
+      [[0,0],[0,1],[1,1],[2,1]]
+    ],
+    spawnOffset: [0, 3]
+  }
+};
+
+// SRS Wall Kick data
+// For pieces other than I: kicks[fromRot][0..3] = list of [rowOffset, colOffset] tries
+const KICKS = {
+  '0>1': [[0,0],[0,-1],[1,-1],[-2,0],[-2,-1]],
+  '1>0': [[0,0],[0,1],[-1,1],[2,0],[2,1]],
+  '1>2': [[0,0],[0,1],[-1,1],[2,0],[2,1]],
+  '2>1': [[0,0],[0,-1],[1,-1],[-2,0],[-2,-1]],
+  '2>3': [[0,0],[0,1],[1,1],[-2,0],[-2,1]],
+  '3>2': [[0,0],[0,-1],[-1,-1],[2,0],[2,-1]],
+  '3>0': [[0,0],[0,-1],[-1,-1],[2,0],[2,-1]],
+  '0>3': [[0,0],[0,1],[-1,1],[2,0],[2,1]]
+};
+const KICKS_I = {
+  '0>1': [[0,0],[0,-2],[0,1],[-1,-2],[1,1]],
+  '1>0': [[0,0],[0,2],[0,-1],[1,2],[-1,-1]],
+  '1>2': [[0,0],[0,-1],[0,2],[2,-1],[-1,2]],
+  '2>1': [[0,0],[0,1],[0,-2],[-2,1],[1,-2]],
+  '2>3': [[0,0],[0,2],[0,-1],[-1,2],[1,-1]],
+  '3>2': [[0,0],[0,-2],[0,1],[2,-2],[-1,1]],
+  '3>0': [[0,0],[0,1],[0,-2],[2,1],[-1,-2]],
+  '0>3': [[0,0],[0,-1],[0,2],[-2,-1],[1,2]]
+};
+
+// ---- CANVAS SETUP ----
+const canvas = document.getElementById('c');
+canvas.width = CANVAS_W;
+canvas.height = CANVAS_H;
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+// ---- GAME STATE ----
+let board; // 18x10, 0=empty, 1..7=piece type index
+let score, lines, level;
+let gameOver;
+let holdType, holdLocked;
+let bag, nextType;
+let current; // { type, rot, row, col }
+let gravityTimer, gravityInterval;
+let testMode = false; // when true, gravity is off
+
+function typeIndex(t) {
+  return ['I','O','T','S','Z','J','L'].indexOf(t) + 1;
+}
+
+function emptyBoard() {
+  return Array.from({length: ROWS}, () => new Array(COLS).fill(0));
+}
+
+function newBag() {
+  const types = ['I','O','T','S','Z','J','L'];
+  for (let i = types.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [types[i], types[j]] = [types[j], types[i]];
+  }
+  return types;
+}
+
+function getKicks(type, fromRot, toRot) {
+  const key = `${fromRot}>${toRot}`;
+  return type === 'I' ? KICKS_I[key] : KICKS[key];
+}
+
+function getCells(type, rot, row, col) {
+  const shape = PIECES[type].shapes[rot];
+  return shape.map(([dr, dc]) => [row + dr, col + dc]);
+}
+
+function isValid(type, rot, row, col, brd) {
+  const b = brd || board;
+  for (const [r, c] of getCells(type, rot, row, col)) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+    if (b[r][c] !== 0) return false;
+  }
+  return true;
+}
+
+function ghostRow() {
+  let r = current.row;
+  while (isValid(current.type, current.rot, r + 1, current.col)) r++;
+  return r;
+}
+
+function spawnPiece(type) {
+  const [dr, dc] = PIECES[type].spawnOffset;
+  current = { type, rot: 0, row: dr, col: dc };
+  if (!isValid(type, 0, dr, dc)) {
+    gameOver = true;
+    updatePublicAPI();
+  }
+}
+
+function nextPiece() {
+  if (bag.length === 0) bag = newBag();
+  const t = bag.shift();
+  const old = nextType;
+  nextType = bag.length > 0 ? bag[0] : newBag()[0];
+  // Actually: nextType is always the front of the bag after shift
+  // Let's redo: bag always has at least 1 after refill
+  nextType = bag.length > 0 ? bag[0] : null;
+  spawnPiece(t);
+}
+
+function lockPiece() {
+  const idx = typeIndex(current.type);
+  for (const [r, c] of getCells(current.type, current.rot, current.row, current.col)) {
+    if (r >= 0 && r < ROWS) board[r][c] = idx;
+  }
+  holdLocked = false;
+  clearLines();
+  updatePublicAPI();
+  if (!gameOver) {
+    if (bag.length === 0) bag = newBag();
+    const t = bag.shift();
+    nextType = bag.length > 0 ? bag[0] : null;
+    spawnPiece(t);
+    updatePublicAPI();
+  }
+}
+
+function clearLines() {
+  let cleared = 0;
+  for (let r = ROWS - 1; r >= 0; r--) {
+    if (board[r].every(c => c !== 0)) {
+      board.splice(r, 1);
+      board.unshift(new Array(COLS).fill(0));
+      cleared++;
+      r++;
+    }
+  }
+  if (cleared > 0) {
+    const pts = [0, 40, 100, 300, 1200][cleared] * (level + 1);
+    score += pts;
+    lines += cleared;
+    const newLevel = Math.floor(lines / 10);
+    if (newLevel > level) {
+      level = newLevel;
+      if (!testMode) resetGravity();
+    }
+  }
+}
+
+function gravitySpeed() {
+  // Approx Game Boy Tetris speeds (frames at 60fps -> ms)
+  const speeds = [800, 720, 630, 550, 470, 380, 300, 215, 130, 100, 80, 80, 80, 70, 70, 70, 50, 50, 50, 30];
+  return speeds[Math.min(level, speeds.length - 1)];
+}
+
+function resetGravity() {
+  if (gravityTimer) clearInterval(gravityTimer);
+  if (!testMode) {
+    gravityTimer = setInterval(() => {
+      if (!gameOver) moveDown(false);
+    }, gravitySpeed());
+  }
+}
+
+function moveDown(isLock) {
+  if (gameOver) return;
+  if (isValid(current.type, current.rot, current.row + 1, current.col)) {
+    current.row++;
+  } else {
+    lockPiece();
+  }
+  draw();
+}
+
+function moveLeft() {
+  if (!gameOver && isValid(current.type, current.rot, current.row, current.col - 1)) {
+    current.col--;
+    draw();
+  }
+}
+
+function moveRight() {
+  if (!gameOver && isValid(current.type, current.rot, current.row, current.col + 1)) {
+    current.col++;
+    draw();
+  }
+}
+
+function rotate(dir) {
+  if (gameOver) return;
+  const newRot = (current.rot + dir + 4) % 4;
+  const kicks = getKicks(current.type, current.rot, newRot);
+  if (!kicks) return;
+  for (const [dr, dc] of kicks) {
+    if (isValid(current.type, newRot, current.row + dr, current.col + dc)) {
+      current.rot = newRot;
+      current.row += dr;
+      current.col += dc;
+      draw();
+      return;
+    }
+  }
+}
+
+function hardDrop() {
+  if (gameOver) return;
+  current.row = ghostRow();
+  lockPiece();
+  draw();
+}
+
+function hold() {
+  if (gameOver || holdLocked) return;
+  if (holdType === null) {
+    holdType = current.type;
+    if (bag.length === 0) bag = newBag();
+    const t = bag.shift();
+    nextType = bag.length > 0 ? bag[0] : null;
+    spawnPiece(t);
+  } else {
+    const tmp = holdType;
+    holdType = current.type;
+    spawnPiece(tmp);
+  }
+  holdLocked = true;
+  updatePublicAPI();
+  draw();
+}
+
+function initGame() {
+  board = emptyBoard();
+  score = 0;
+  lines = 0;
+  level = 0;
+  gameOver = false;
+  holdType = null;
+  holdLocked = false;
+  testMode = false;
+  bag = newBag();
+  const t = bag.shift();
+  nextType = bag.length > 0 ? bag[0] : null;
+  spawnPiece(t);
+  updatePublicAPI();
+  resetGravity();
+  draw();
+}
+
+// ---- PUBLIC API ----
+function updatePublicAPI() {
+  window.game = {
+    board: board.map(row => [...row]),
+    score,
+    lines,
+    level,
+    gameOver,
+    hold: holdType,
+    next: nextType
+  };
+}
+
+window.gameTest = {
+  reset() {
+    if (gravityTimer) clearInterval(gravityTimer);
+    gravityTimer = null;
+    board = emptyBoard();
+    score = 0;
+    lines = 0;
+    level = 0;
+    gameOver = false;
+    holdType = null;
+    holdLocked = false;
+    testMode = true;
+    bag = newBag();
+    const t = bag.shift();
+    nextType = bag.length > 0 ? bag[0] : null;
+    spawnPiece(t);
+    updatePublicAPI();
+    draw();
+  },
+  setBoard(b) {
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++)
+        board[r][c] = b[r][c];
+    updatePublicAPI();
+    draw();
+  },
+  spawn(t) {
+    spawnPiece(t);
+    updatePublicAPI();
+    draw();
+  },
+  current() {
+    if (!current) return null;
+    return {
+      type: current.type,
+      cells: getCells(current.type, current.rot, current.row, current.col)
+    };
+  },
+  ghost() {
+    if (!current) return null;
+    const gr = ghostRow();
+    return {
+      cells: getCells(current.type, current.rot, gr, current.col)
+    };
+  }
+};
+
+// ---- KEYBOARD ----
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    initGame();
+    return;
+  }
+  if (gameOver) return;
+  switch(e.key) {
+    case 'ArrowLeft':  e.preventDefault(); moveLeft(); break;
+    case 'ArrowRight': e.preventDefault(); moveRight(); break;
+    case 'ArrowDown':  e.preventDefault(); moveDown(false); break;
+    case 'ArrowUp':    e.preventDefault(); rotate(1); break;
+    case 'x': case 'X': rotate(1); break;
+    case 'z': case 'Z': rotate(-1); break;
+    case ' ':          e.preventDefault(); hardDrop(); break;
+    case 'c': case 'C': hold(); break;
+  }
+});
+
+// ---- DRAWING ----
+function drawPixelRect(x, y, w, h, fillColor, borderColor) {
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(x, y, w, h);
+  if (borderColor) {
+    ctx.fillStyle = borderColor;
+    // pixel border
+    ctx.fillRect(x, y, w, 1);
+    ctx.fillRect(x, y, 1, h);
+    ctx.fillRect(x+w-1, y, 1, h);
+    ctx.fillRect(x, y+h-1, w, 1);
+  }
+}
+
+function getTypeColor(idx) {
+  const types = ['I','O','T','S','Z','J','L'];
+  if (idx === 0) return null;
+  return PIECES[types[idx-1]].col;
+}
+
+function drawCell(r, c, color, alpha) {
+  const x = PAD + SIDE_W + PAD + c * CELL;
+  const y = PAD + r * CELL;
+  ctx.globalAlpha = alpha !== undefined ? alpha : 1;
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, CELL, CELL);
+  // inner highlight
+  ctx.fillStyle = C3;
+  ctx.fillRect(x+1, y+1, CELL-2, 2);
+  ctx.fillRect(x+1, y+1, 2, CELL-2);
+  // inner shadow
+  ctx.fillStyle = C0;
+  ctx.fillRect(x+1, y+CELL-3, CELL-2, 2);
+  ctx.fillRect(x+CELL-3, y+1, 2, CELL-2);
+  ctx.globalAlpha = 1;
+}
+
+function drawGhostCell(r, c) {
+  const x = PAD + SIDE_W + PAD + c * CELL;
+  const y = PAD + r * CELL;
+  ctx.strokeStyle = C1;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x+1, y+1, CELL-2, CELL-2);
+}
+
+function drawMiniPiece(type, cx, cy) {
+  if (!type) return;
+  const shape = PIECES[type].shapes[0];
+  const color = PIECES[type].col;
+  // find bounding box
+  const rows = shape.map(([r]) => r);
+  const cols = shape.map(([,c]) => c);
+  const minR = Math.min(...rows), maxR = Math.max(...rows);
+  const minC = Math.min(...cols), maxC = Math.max(...cols);
+  const h = maxR - minR + 1;
+  const w = maxC - minC + 1;
+  const S = 10; // mini cell size
+  const ox = cx - (w * S) / 2;
+  const oy = cy - (h * S) / 2;
+  for (const [r, c] of shape) {
+    const x = ox + (c - minC) * S;
+    const y = oy + (r - minR) * S;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, S, S);
+    ctx.fillStyle = C3;
+    ctx.fillRect(x+1, y+1, S-2, 1);
+    ctx.fillRect(x+1, y+1, 1, S-2);
+    ctx.fillStyle = C0;
+    ctx.fillRect(x+1, y+S-2, S-2, 1);
+    ctx.fillRect(x+S-2, y+1, 1, S-2);
+  }
+}
+
+function pixelText(text, x, y, size, color) {
+  ctx.fillStyle = color;
+  ctx.font = `bold ${size}px monospace`;
+  ctx.textAlign = 'left';
+  ctx.fillText(text, x, y);
+}
+
+function draw() {
+  // Background
+  ctx.fillStyle = C0;
+  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+  // Board background
+  const bx = PAD + SIDE_W + PAD;
+  const by = PAD;
+  const bw = COLS * CELL;
+  const bh = ROWS * CELL;
+  ctx.fillStyle = C2;
+  ctx.fillRect(bx, by, bw, bh);
+  // Grid lines
+  ctx.strokeStyle = C1;
+  ctx.lineWidth = 0.5;
+  for (let r = 0; r <= ROWS; r++) {
+    ctx.beginPath();
+    ctx.moveTo(bx, by + r * CELL);
+    ctx.lineTo(bx + bw, by + r * CELL);
+    ctx.stroke();
+  }
+  for (let c = 0; c <= COLS; c++) {
+    ctx.beginPath();
+    ctx.moveTo(bx + c * CELL, by);
+    ctx.lineTo(bx + c * CELL, by + bh);
+    ctx.stroke();
+  }
+
+  // Board cells
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (board[r][c] !== 0) {
+        drawCell(r, c, getTypeColor(board[r][c]));
+      }
+    }
+  }
+
+  // Ghost
+  if (!gameOver && current) {
+    const gr = ghostRow();
+    if (gr !== current.row) {
+      for (const [r, c] of getCells(current.type, current.rot, gr, current.col)) {
+        if (r >= 0) drawGhostCell(r, c);
+      }
+    }
+  }
+
+  // Current piece
+  if (!gameOver && current) {
+    for (const [r, c] of getCells(current.type, current.rot, current.row, current.col)) {
+      if (r >= 0) drawCell(r, c, PIECES[current.type].col);
+    }
+  }
+
+  // Board border
+  ctx.strokeStyle = C0;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, bw, bh);
+
+  // ---- LEFT PANEL ----
+  const lx = PAD;
+  let ly = PAD + 10;
+
+  // SCORE
+  ctx.fillStyle = C1;
+  ctx.font = 'bold 9px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = C3;
+  ctx.fillText('SCORE', lx, ly);
+  ly += 12;
+  ctx.fillStyle = C2;
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(String(score).padStart(7, '0'), lx, ly);
+  ly += 20;
+
+  ctx.fillStyle = C3;
+  ctx.font = 'bold 9px monospace';
+  ctx.fillText('LINES', lx, ly);
+  ly += 12;
+  ctx.fillStyle = C2;
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(String(lines).padStart(5, '0'), lx, ly);
+  ly += 20;
+
+  ctx.fillStyle = C3;
+  ctx.font = 'bold 9px monospace';
+  ctx.fillText('LEVEL', lx, ly);
+  ly += 12;
+  ctx.fillStyle = C2;
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(String(level).padStart(3, '0'), lx, ly);
+  ly += 30;
+
+  // HOLD box
+  ctx.fillStyle = C3;
+  ctx.font = 'bold 9px monospace';
+  ctx.fillText('HOLD', lx, ly);
+  ly += 6;
+  const holdBoxX = lx;
+  const holdBoxY = ly;
+  const holdBoxW = SIDE_W - PAD;
+  const holdBoxH = 44;
+  ctx.fillStyle = C1;
+  ctx.fillRect(holdBoxX, holdBoxY, holdBoxW, holdBoxH);
+  ctx.strokeStyle = C0;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(holdBoxX, holdBoxY, holdBoxW, holdBoxH);
+  if (holdType) {
+    ctx.globalAlpha = holdLocked ? 0.4 : 1;
+    drawMiniPiece(holdType, holdBoxX + holdBoxW/2, holdBoxY + holdBoxH/2);
+    ctx.globalAlpha = 1;
+  }
+
+  // ---- RIGHT PANEL ----
+  const rx = PAD + SIDE_W + PAD + bw + PAD;
+  let ry = PAD + 10;
+
+  // NEXT
+  ctx.fillStyle = C3;
+  ctx.font = 'bold 9px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('NEXT', rx, ry);
+  ry += 6;
+  const nextBoxX = rx;
+  const nextBoxY = ry;
+  const nextBoxW = SIDE_W - PAD;
+  const nextBoxH = 44;
+  ctx.fillStyle = C1;
+  ctx.fillRect(nextBoxX, nextBoxY, nextBoxW, nextBoxH);
+  ctx.strokeStyle = C0;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(nextBoxX, nextBoxY, nextBoxW, nextBoxH);
+  if (nextType) {
+    drawMiniPiece(nextType, nextBoxX + nextBoxW/2, nextBoxY + nextBoxH/2);
+  }
+  ry += nextBoxH + 14;
+
+  // Controls hint
+  const hints = [
+    ['← →', 'Move'],
+    ['↑/X', 'Rotate R'],
+    ['Z', 'Rotate L'],
+    ['↓', 'Soft drop'],
+    ['SPC', 'Hard drop'],
+    ['C', 'Hold'],
+    ['ENT', 'Restart']
+  ];
+  ctx.font = '7px monospace';
+  for (const [key, action] of hints) {
+    ctx.fillStyle = C3;
+    ctx.fillText(key, rx, ry);
+    ctx.fillStyle = C2;
+    ctx.fillText(action, rx + 24, ry);
+    ry += 11;
+  }
+
+  // ---- GAME OVER overlay ----
+  if (gameOver) {
+    ctx.fillStyle = C0;
+    ctx.globalAlpha = 0.75;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = C3;
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('GAME', bx + bw/2, by + bh/2 - 14);
+    ctx.fillText('OVER', bx + bw/2, by + bh/2 + 2);
+    ctx.font = '9px monospace';
+    ctx.fillStyle = C2;
+    ctx.fillText('ENTER to restart', bx + bw/2, by + bh/2 + 20);
+    ctx.textAlign = 'left';
+  }
+}
+
+// ---- INIT ----
+initGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[R2 1/1] strata/qwen3.8-flash-next-iq3_s ...
+   -> ok A=26/26 B=28/28 tps=89.9 steps=6+14 wall=214.7+116.5s
+DONE
+[R3 1/1] strata/qwen3.8-flash-next-iq3_s ...
+   -> ok A=26/26 B=28/28 tps=88.3 steps=4+9 wall=190.2+100.0s
+DONE
+STRATA DONE

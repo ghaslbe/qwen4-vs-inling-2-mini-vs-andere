@@ -1,0 +1,11 @@
+import json, os, sys, subprocess, importlib.util
+H = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location('b2', os.path.join(H, 'bench2.py')); b2 = importlib.util.module_from_spec(spec); spec.loader.exec_module(b2)
+d = os.path.join(H, sys.argv[1]); work = os.path.join(d, 'work'); html = os.path.join(work, 'index.html')
+sid = next(json.loads(l).get('sessionID') for l in open(os.path.join(d, 'events-a.jsonl')) if '"sessionID"' in l)
+subprocess.run(['cp', html, os.path.join(d, 'index-d.html')])
+prompt = open(os.path.join(H, sys.argv[2])).read()
+o, _ = b2.oc(work, os.path.join(d, 'opencode-bench.json'), prompt, int(sys.argv[3]), os.path.join(d, 'events-fix.jsonl'), sid)
+o['test'] = b2.test(html, True, True, True)
+json.dump(o, open(os.path.join(d, 'fix-result.json'), 'w'))
+t = o['test']; print('fix', o['wall_s'], o['steps'], o['tokens'], t['score'], [k for n in ('logic', 'basic') for k, v in t[n]['checks'].items() if not v], t['logic'].get('errors', [])[:2])

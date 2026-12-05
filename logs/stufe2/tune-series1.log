@@ -1,0 +1,3 @@
+[TUNE] splash/tune-t1-low-kv16-pp10-b16k: low, KV bf16, presence 1,0, Denk-Budget 16k
+   -> ok A=25/26 B=27/28 C=29/33 D=38/41
+DONE

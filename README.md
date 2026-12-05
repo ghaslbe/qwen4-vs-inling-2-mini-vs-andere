@@ -1,0 +1,58 @@
+# Lokale LLMs als Programmier-Agent: Benchmark auf einem Mac Studio M5 Max
+
+Lokale und Cloud-Sprachmodelle bauen als Agent (opencode) ein Fallblock-Spiel im Gameboy-Stil, in vier aufeinander aufbauenden Aufgaben. Jedes Ergebnis wird automatisch im Browser geprüft. Dieses Repository enthält das vollständige Protokoll: Aufgaben, Prüfungen, Skripte, alle Einstellungen, alle Rohdaten und jedes erzeugte Spiel.
+
+Zeitraum: 02.–05.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
+
+## Ergebnis Runde 5 (A+B+C+D, maximal 128 Punkte)
+
+Der aktuelle Stand mit allen Läufen, auch den gescheiterten, steht in [`docs/06-runde5-alle-laeufe.md`](docs/06-runde5-alle-laeufe.md).
+
+| Modell | Engine | Punkte | Dauer | Tokens | Preis |
+|---|---|---|---|---|---|
+| Qwen3.8-Flash-Next IQ3_S | Strata | 127 | 41,4 min | 184k | M5 Max |
+| `thinkingmachines/inkling-2-mini` | OpenRouter | 126 | 5,8 min | 85k | 0,07 $ |
+| Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp b12974 | 126 | 49,3 min | 174k | M5 Max |
+| Qwen4 abliterated (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`) | Splash 1.7.6 | 126 | 55,5 min | 270k | M5 Max |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, KV int8 | Splash 1.7.6 | 126 | 6,5 min | 66k | M5 Max |
+| `anthropic/claude-sonnet-5` | OpenRouter | 125 | 68,7 min | 368k | 6,30 $ |
+| `z-ai/glm-5.3-flash` | OpenRouter | 124 | 19,9 min | 124k | 0,27 $ |
+| `mlx-community/Inkling-2-Mini-4bit`, KV bf16 | Splash 1.7.6 | 123 | 24,0 min | 195k | M5 Max |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 0,5 | Splash 1.7.6 | 123 | 4,2 min | 51k | M5 Max |
+| `openai/gpt-5.6-luna` | OpenRouter | 116 | 10,0 min | 33k | 0,10 $ |
+| `anthropic/claude-sonnet-4.6` | OpenRouter | 97 | 11,4 min | 47k | 2,04 $ |
+| `mlx-community/Qwen4-35B-A3B-4bit` | oMLX 0.8.5 | 95 | 85,1 min | 572k | M5 Max |
+
+„M5 Max“ = lokal gerechnet. Die meisten Zeilen sind Einzelläufe, siehe Abschnitt „Grenzen“ im Protokoll.
+
+## Die wichtigsten Erkenntnisse
+
+1. **Die Engine zählt so viel wie das Modell.** Dasselbe Qwen4 kam je nach Engine auf 95, 117 oder 126 Punkte.
+2. **Die Denkstufe ist der wichtigste Regler.** Standard- oder hohe Denkstufe führt lokal oft in Denkschleifen.
+3. **Qwen4 auf MLX braucht eine Wiederholungsstrafe.** Ohne `presence_penalty` endete jeder Lauf in einer Schleife; mit 0,5 lief er in 4 Minuten durch.
+4. **Die Genauigkeit des Kontextspeichers (KV-Cache) kann 13 Punkte ausmachen** (Inkling-2-Mini: int8 110, bf16 123).
+5. **Ein einzelner Lauf sagt wenig.** Dieselbe Einstellung lieferte einmal 117 Punkte und einmal kein Spiel.
+6. **Kleine Cloud-Modelle sind sehr günstig und sehr gut:** 126 Punkte für 0,07 $.
+
+## Dokumente
+
+| Datei | Inhalt |
+|---|---|
+| [`docs/01-hardware-und-software.md`](docs/01-hardware-und-software.md) | Rechner, Engines, Versionen |
+| [`docs/02-modelle.md`](docs/02-modelle.md) | alle Modelle mit genauem Namen, Daten aus LM Studio |
+| [`docs/03-vorgehen-protokoll.md`](docs/03-vorgehen-protokoll.md) | was wann getestet wurde, Entscheidungen, Pannen, Grenzen |
+| [`docs/04-tests-und-prompts.md`](docs/04-tests-und-prompts.md) | Aufgaben im Wortlaut und alle Prüfkriterien |
+| [`docs/05-ergebnisse-stufe1-bis-runde5.md`](docs/05-ergebnisse-stufe1-bis-runde5.md) | Ergebnisse Stufe 1, Stufe 2, Runde 4, Runde 5, Fehlersuche (Stand 03.12.) |
+| [`docs/06-runde5-alle-laeufe.md`](docs/06-runde5-alle-laeufe.md) | alle Läufe der Runde 5 inkl. Qwen4, Cloud und Tuning (laufend aktualisiert) |
+| [`docs/07-erkenntnisse-stufe1-bis-runde5.md`](docs/07-erkenntnisse-stufe1-bis-runde5.md) | Erkenntnisse im Detail (Stand 03.12.) |
+| [`docs/08-engines-und-einstellungen.md`](docs/08-engines-und-einstellungen.md) | Startbefehle und Optionen aller Engines |
+| [`docs/09-nachvollziehen.md`](docs/09-nachvollziehen.md) | Aufbau des Repositorys, Ergebnisse nachprüfen, selbst testen |
+| [`docs/10-testreihe-parametervariation.md`](docs/10-testreihe-parametervariation.md) | Methode und Plan der Testreihe mit Parametervariationen, Mitmachen |
+
+Daten: `data/`, Skripte und Tests: `scripts/`, erzeugte Spiele und Ereignisprotokolle: `runs/`, Konsolenausgaben: `logs/`.
+
+## Hinweise
+
+- Sprache der Aufträge und Dokumente: Deutsch.
+- Entfernt wurden nur API-Schlüssel, Benutzername und Netzadresse (`REDACTED`, `USER`, `m5max.local`).
+- In älteren Dokumenten (05, 07) steht der Stand vom 03.12.; spätere Läufe haben einzelne Aussagen überholt, maßgeblich ist dann Dokument 06.

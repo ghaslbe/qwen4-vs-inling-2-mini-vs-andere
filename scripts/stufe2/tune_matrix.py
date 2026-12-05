@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Testreihe mit Parametervariationen: führt jede Konfiguration aus einem Plan n-mal aus (bereits vorhandene Wiederholungen werden übersprungen).
+usage: tune_matrix.py plan.json      Plan: {"repeats": 3, "models": {...}, "configs": [{"id": "...", "model": "...", "effort": "low", "kv": "bf16", "presence": 0.5, "budget": 16384}]}"""
+import json, os, subprocess, sys
+H = os.path.dirname(os.path.abspath(__file__)); plan = json.load(open(sys.argv[1])); N = plan.get('repeats', 3)
+def done(label):
+    return any(json.loads(l)['model'] == 'splash/' + label for l in open(os.path.join(H, 'results-r5.jsonl')))
+for rep in range(1, N + 1):          # erst alle Konfigurationen einmal, dann die zweite Wiederholung usw.
+    for c in plan['configs']:
+        m = plan['models'][c['model']]; label = f"m-{c['id']}-w{rep}"
+        if done(label): continue
+        args = f"--default-reasoning-effort {c['effort']}"
+        if c.get('kv', 'int8') == 'bf16': args += ' --kv-format bf16 --cached-states exact'
+        if c.get('presence') is not None: args += f" --sampling-default presence_penalty={c['presence']}"
+        if c.get('budget'): args += f" --thinking-token-budget {c['budget']}"
+        desc = f"{c['model']}: {c['effort']}, KV {c.get('kv', 'int8')}, presence {c.get('presence', 'Standard')}, Budget {c.get('budget') or 'ohne'} (Wdh. {rep})"
+        env = dict(os.environ, TUNE_MODEL_DIR=m['dir'], TUNE_MODEL_ID=m['id'], **({'TUNE_CTX': str(c['ctx'])} if c.get('ctx') else {}))
+        subprocess.run([sys.executable, '-u', os.path.join(H, 'tune_run.py'), label, c['effort'], args, desc], env=env)
+print('MATRIX_DONE', flush=True)

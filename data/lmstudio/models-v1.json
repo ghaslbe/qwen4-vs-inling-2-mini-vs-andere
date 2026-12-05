@@ -1,0 +1,2333 @@
+{
+  "models": [
+    {
+      "type": "llm",
+      "publisher": "mradermacher",
+      "key": "ornith-1.5-27b-a3b-coderx@q6_k",
+      "display_name": "Ornith 1.5 27B A3B CoderX",
+      "architecture": "qwen35moe",
+      "quantization": {
+        "name": "Q6_K",
+        "bits_per_weight": 6
+      },
+      "size_bytes": 21566972032,
+      "params_string": "27B-A3B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mradermacher",
+      "key": "ornith-1.5-27b-a3b-coderx@q8_0",
+      "display_name": "Ornith 1.5 27B A3B CoderX",
+      "architecture": "qwen35moe",
+      "quantization": {
+        "name": "Q8_0",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 27911391360,
+      "params_string": "27B-A3B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "openai",
+      "key": "openai/gpt-oss-120b",
+      "display_name": "GPT-OSS 120B",
+      "architecture": "gpt-oss",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 63387444066,
+      "params_string": "120B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "low"
+        }
+      },
+      "description": null,
+      "variants": [
+        "openai/gpt-oss-120b@mxfp4"
+      ],
+      "selected_variant": "openai/gpt-oss-120b@mxfp4"
+    },
+    {
+      "type": "llm",
+      "publisher": "orcarouter",
+      "key": "qwen3.8-27b-uncensored-mlx",
+      "display_name": "Qwen3.8 27B Uncensored",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 16081498475,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "prism-ml",
+      "key": "prism-ml/bonsai-27b",
+      "display_name": "Bonsai 27B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "2bit",
+        "bits_per_weight": 2
+      },
+      "size_bytes": 8521076756,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null,
+      "variants": [
+        "prism-ml/bonsai-27b@1bit",
+        "prism-ml/bonsai-27b@2bit"
+      ],
+      "selected_variant": "prism-ml/bonsai-27b@2bit"
+    },
+    {
+      "type": "llm",
+      "publisher": "ISTA-DASLab",
+      "key": "qwen3.8-flash-next-gsq-rco-coder",
+      "display_name": "Qwen3.8 Flash Next GSQ RCO",
+      "architecture": "qwen4exp",
+      "quantization": {
+        "name": "IQ1_M",
+        "bits_per_weight": 1
+      },
+      "size_bytes": 59316127936,
+      "params_string": "512x56B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mradermacher",
+      "key": "mradermacher/nvidia-nemotron-3.5-transcribe-30b-a4b",
+      "display_name": "NVIDIA Nemotron 3.5 Transcribe 30B A4B",
+      "architecture": "nemotron_h_moe",
+      "quantization": {
+        "name": "Q4_K_S",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 24304443328,
+      "params_string": "30B-A4B",
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "nvidia",
+      "key": "nvidia-nemotron-3.5-transcribe-30b-a4b@?",
+      "display_name": "NVIDIA Nemotron 3.5 Transcribe 30B A4B NVFP4",
+      "architecture": "nemotron_h_moe",
+      "quantization": null,
+      "size_bytes": 22765076480,
+      "params_string": "128x2.5B",
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "AtomicChat",
+      "key": "inkling-2-mini-uncensored",
+      "display_name": "Inkling 2 Mini Uncensored AD",
+      "architecture": "inkling2_loop",
+      "quantization": {
+        "name": "Q4_K",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 17164908224,
+      "params_string": "128x1.8B",
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "Youssofal",
+      "key": "inkling-2-mini-mtplx-optimized-speed",
+      "display_name": "Inkling 2 Mini MTPLX Optimized Speed",
+      "architecture": "inkling2_loop",
+      "quantization": {
+        "name": "NVFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 17242606770,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "mlx-community/inkling-2-mini",
+      "display_name": "Inkling 2 Mini",
+      "architecture": "inkling2_loop",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 17334678817,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "thinkingmachines",
+      "key": "thinkingmachines/inkling-2-mini",
+      "display_name": "Inkling 2 Mini",
+      "architecture": "inkling2_loop",
+      "quantization": {
+        "name": "Q6_K",
+        "bits_per_weight": 6
+      },
+      "size_bytes": 24131681778,
+      "params_string": "26.4B",
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "default": "high"
+        }
+      },
+      "description": null,
+      "variants": [
+        "thinkingmachines/inkling-2-mini@q6_k"
+      ],
+      "selected_variant": "thinkingmachines/inkling-2-mini@q6_k"
+    },
+    {
+      "type": "llm",
+      "publisher": "TokenAI-zer",
+      "key": "inkling-2-mini-uncensored-oq4-mtp",
+      "display_name": "Inkling 2 Mini Uncensored OQ4 Mtp",
+      "architecture": "inkling2_loop",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 16873809123,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "ailexleon",
+      "key": "gemma-4-26b-a4b-it-qat-uncensored-heretic-mlx-vlm",
+      "display_name": "Gemma 4 26B A4B Instruct QAT Uncensored Heretic Vlm",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 15373588341,
+      "params_string": "26B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "embedding",
+      "publisher": "CompendiumLabs",
+      "key": "text-embedding-bge-m3",
+      "display_name": "Bge M3",
+      "quantization": {
+        "name": "F16",
+        "bits_per_weight": 16
+      },
+      "size_bytes": 1157671200,
+      "params_string": "567M",
+      "loaded_instances": [],
+      "max_context_length": 8192,
+      "format": "gguf"
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "gemma-4-26b-a4b-it@4bit",
+      "display_name": "Gemma 4 26B A4B Instruct",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 15373586252,
+      "params_string": "26B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "nvidia",
+      "key": "nvidia/nemotron-3.5-super-vl",
+      "display_name": "Nemotron 3.5 Super VL",
+      "architecture": "nemotron_h_moe",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 71837089694,
+      "params_string": "120B",
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null,
+      "variants": [
+        "nvidia/nemotron-3.5-super-vl@q4_k_m"
+      ],
+      "selected_variant": "nvidia/nemotron-3.5-super-vl@q4_k_m"
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "gemma-4-26b-a4b-it-mlx",
+      "display_name": "Gemma 4 26B A4B Instruct",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "8bit",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 27986060505,
+      "params_string": "26B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "gemma-4-31b-it-mlx",
+      "display_name": "Gemma 4 31B Instruct",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "8bit",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 33795544626,
+      "params_string": "31B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "qwen",
+      "key": "qwen/qwen3.8-27b",
+      "display_name": "Qwen3.8 27B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 16081678492,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "low",
+            "medium",
+            "xhigh",
+            "on"
+          ],
+          "default": "xhigh"
+        }
+      },
+      "description": null,
+      "variants": [
+        "qwen/qwen3.8-27b@4bit"
+      ],
+      "selected_variant": "qwen/qwen3.8-27b@4bit"
+    },
+    {
+      "type": "embedding",
+      "publisher": "nomic-ai",
+      "key": "text-embedding-nomic-embed-text-v1.5",
+      "display_name": "Nomic Embed Text v1.5",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 84106624,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 2048,
+      "format": "gguf"
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "ornith-1.5-9b-oq6e-mtp",
+      "display_name": "Ornith 1.5 9B OQ6e Mtp",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "6bit",
+        "bits_per_weight": 6
+      },
+      "size_bytes": 8528310844,
+      "params_string": "9B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "gemma-4-26b-a4b-it-qat-mlx-aligned",
+      "display_name": "Gemma 4 26B A4B Instruct QAT Aligned",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 15819049608,
+      "params_string": "26B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "incoai",
+      "key": "qwen3.8-27b-splash",
+      "display_name": "Qwen3.8 27B Splash",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 17382672684,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "splash",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "prism-ml",
+      "key": "ternary-bonsai-2-27b-mlx",
+      "display_name": "Ternary Bonsai 2 27B",
+      "architecture": "prism_hadamard_qwen35",
+      "quantization": {
+        "name": "2bit",
+        "bits_per_weight": 2
+      },
+      "size_bytes": 8608675612,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "Shiftedx",
+      "key": "ornith-1.0-35b-mlx",
+      "display_name": "Ornith 1.0 35B",
+      "architecture": "qwen3_5_moe",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 19348170511,
+      "params_string": "35B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "Shiftedx",
+      "key": "qwopus3.8-27b-flash-vision-mtplx",
+      "display_name": "Qwopus3.8 27B Flash Vision Mtplx",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 16083638943,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "HaberstrohSystems",
+      "key": "qwen3.8-flash-next-mixed-autoround-24gb-sglang",
+      "display_name": "Qwen3.8 Flash Next Mixed AutoRound 24GB SGLang",
+      "architecture": "qwen4_exp",
+      "quantization": {
+        "name": "2bit",
+        "bits_per_weight": 2
+      },
+      "size_bytes": 90030057515,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "torch_safetensors",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "keXjos",
+      "key": "qwen3.8-9b-distill-mlx",
+      "display_name": "Qwen3.8 9B Distill",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "5bit",
+        "bits_per_weight": 5
+      },
+      "size_bytes": 6177350112,
+      "params_string": "9B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "nicolasramos",
+      "key": "qwen3.8-9b-distill-mlx-oq4e-mtp",
+      "display_name": "Qwen3.8 9B Distill OQ4e Mtp",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 5495277063,
+      "params_string": "9B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "keXjos",
+      "key": "qwen3.8-9b-mlx",
+      "display_name": "Qwen3.8 9B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 5058243718,
+      "params_string": "9B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "qwen3.5-9b-mlx",
+      "display_name": "Qwen3.5 9B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 5977078858,
+      "params_string": "9B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "qwen3.8-27b@mxfp4",
+      "display_name": "Qwen3.8 27B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 15240954241,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "nathansutton",
+      "key": "qwen3.8-27b-ud-dflash2-mlx",
+      "display_name": "Qwen3.8 27B UD DFlash2",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "3bit",
+        "bits_per_weight": 3
+      },
+      "size_bytes": 12109571798,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "ornith-ai",
+      "key": "ornith-1.5-35b-a3b-mlx",
+      "display_name": "Ornith 1.5 35B A3B",
+      "architecture": "qwen3_5_moe",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 19530904736,
+      "params_string": "35B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mavis-ai",
+      "key": "qwen3.6-35b-moe",
+      "display_name": "Qwen3.6 35B MoE",
+      "architecture": "qwen3_5_moe",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 20706482166,
+      "params_string": "35B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-works",
+      "key": "qwen3.8-27b-oq3e-mtp",
+      "display_name": "Qwen3.8 27B OQ3e Mtp",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "3bit",
+        "bits_per_weight": 3
+      },
+      "size_bytes": 13808742757,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "qwen3.8-27b@4bit",
+      "display_name": "Qwen3.8 27B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 16081488731,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "qwen3.6-27b@mxfp4",
+      "display_name": "Qwen3.6 27B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 15240953186,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "nightmedia",
+      "key": "qwen3.6-27b-architect-polaris2-fable-b-mlx",
+      "display_name": "Qwen3.6 27B Architect Polaris2 Fable B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 15240957376,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "qwen3.6-27b@nvfp4",
+      "display_name": "Qwen3.6 27B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "NVFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 16081370560,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "gemma-4-12b@mxfp8",
+      "display_name": "Gemma 4 12B",
+      "architecture": "gemma4_unified",
+      "quantization": {
+        "name": "MXFP8",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 12640480124,
+      "params_string": "12B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "stamsam",
+      "key": "gemma-4-12b-a4b-moe",
+      "display_name": "Gemma 4 12B A4B MoE",
+      "architecture": "gemma4_moe_unified",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 11294884637,
+      "params_string": "12B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "gemma-4-12b@mxfp4",
+      "display_name": "Gemma 4 12B",
+      "architecture": "gemma4_unified",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 10912050015,
+      "params_string": "12B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "gemma-4-12b-it-mlx",
+      "display_name": "Gemma 4 12B Instruct",
+      "architecture": "gemma4_unified",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 6773389550,
+      "params_string": "12B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "sahilchachra",
+      "key": "sahilchachra/unlimited-ocr-mlx",
+      "display_name": "Unlimited Ocr",
+      "architecture": "deepseekocr",
+      "quantization": {
+        "name": "MXFP8",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 3837692671,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 32768,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "LoJexLLM",
+      "key": "unlimited-ocr-mlx@fp16",
+      "display_name": "Unlimited OCR",
+      "architecture": "unlimited-ocr-mlx",
+      "quantization": {
+        "name": "fp16",
+        "bits_per_weight": 16
+      },
+      "size_bytes": 6682783115,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 32768,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "csolares2",
+      "key": "qwythos-9b-v2-mlx-oq8",
+      "display_name": "Qwythos 9B v2 OQ8",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "8bit",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 10446711036,
+      "params_string": "9B",
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "EZCon",
+      "key": "glm-ocr-g32-mixed_4_8-mlx",
+      "display_name": "GLM OCR G32 Mixed 4 8",
+      "architecture": "glm_ocr",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 1379949269,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "gemma-4-26b-a4b-it-qat",
+      "display_name": "Gemma 4 26B A4B Instruct QAT",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 15641239295,
+      "params_string": "26B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "mlx-community/gemma-4-e4b-it",
+      "display_name": "Gemma 4 E4B Instruct",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 6770302707,
+      "params_string": "4B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "qwen3.6-27b-mlx",
+      "display_name": "Qwen3.6 27B",
+      "architecture": "qwen3_5",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 16081495707,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "lmstudio-community/gemma-4-26b-a4b-it",
+      "display_name": "Gemma 4 26B A4B Instruct",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 17990838368,
+      "params_string": "26B-A4B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "lmstudio-community/gemma-4-e4b-it",
+      "display_name": "Gemma 4 E4B Instruct",
+      "architecture": "gemma4",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 6326837120,
+      "params_string": "7.5B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "Qwen",
+      "key": "qwen/qwen3-14b",
+      "display_name": "Qwen3 14B",
+      "architecture": "qwen3",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 9001752960,
+      "params_string": "14B",
+      "loaded_instances": [],
+      "max_context_length": 40960,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "mlx-community/gpt-oss-20b",
+      "display_name": "GPT-OSS 20B",
+      "architecture": "gpt_oss",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 12104199097,
+      "params_string": "20B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "unsloth",
+      "key": "qwen3-coder-30b-a3b-instruct-1m",
+      "display_name": "Qwen3 Coder 30B A3B Instruct 1M",
+      "architecture": "qwen3moe",
+      "quantization": {
+        "name": "Q3_K_S",
+        "bits_per_weight": 3
+      },
+      "size_bytes": 13292471648,
+      "params_string": "30B-A3B",
+      "loaded_instances": [],
+      "max_context_length": 1048576,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "qwen3-vl-4b-instruct-mlx",
+      "display_name": "Qwen3 VL 4B Instruct",
+      "architecture": "qwen3_vl",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 3109735659,
+      "params_string": "4B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "ggml-org",
+      "key": "glm-4.6v-flash",
+      "display_name": "GLM 4.6V Flash",
+      "architecture": "glm4",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 7146633568,
+      "params_string": "9.4B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "alexgusevski",
+      "key": "alexgusevski/glm-4.6v-flash-mlx",
+      "display_name": "GLM 4.6V Flash",
+      "architecture": "glm4v",
+      "quantization": {
+        "name": "6bit",
+        "bits_per_weight": 6
+      },
+      "size_bytes": 9443976617,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "lmstudio-community/glm-4.6v-flash-mlx",
+      "display_name": "GLM 4.6V Flash",
+      "architecture": "glm4v",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 7094075441,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "olmo-3-32b-think-mlx",
+      "display_name": "Olmo 3 32B Think",
+      "architecture": "olmo3",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 18142869375,
+      "params_string": "32B",
+      "loaded_instances": [],
+      "max_context_length": 65536,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "deepseek-r1-0528-qwen3-8b-mlx",
+      "display_name": "DeepSeek R1 0528 Qwen3 8B",
+      "architecture": "qwen3",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 4619332904,
+      "params_string": "8B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "zhanlarr",
+      "key": "zhanlarr/qwen3-coder-30b-a3b-instruct-mlx",
+      "display_name": "Qwen3 Coder 30B A3B Instruct",
+      "architecture": "qwen3_moe",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 17197118709,
+      "params_string": "30B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "c4tdr0ut",
+      "key": "grok-oss",
+      "display_name": "Grok Oss",
+      "architecture": "llama",
+      "quantization": {
+        "name": "Q6_K",
+        "bits_per_weight": 6
+      },
+      "size_bytes": 10056209312,
+      "params_string": "12B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "ministral-3-14b-reasoning-2512",
+      "display_name": "Ministral 3 14B Reasoning 2512",
+      "architecture": "mistral3",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 9117119584,
+      "params_string": "14B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "devstral-small-2-24b-instruct-2512",
+      "display_name": "Devstral Small 2 24B Instruct 2512",
+      "architecture": "mistral3",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 14120973998,
+      "params_string": "24B",
+      "loaded_instances": [],
+      "max_context_length": 393216,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "olmocr-2-7b-1025",
+      "display_name": "OlmOCR 2 7B 1025",
+      "architecture": "qwen2vl",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 6037234976,
+      "params_string": "7B",
+      "loaded_instances": [],
+      "max_context_length": 128000,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "qwen3-vl-8b-instruct-mlx",
+      "display_name": "Qwen3 VL 8B Instruct",
+      "architecture": "qwen3_vl",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 5776636403,
+      "params_string": "8B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "bartowski",
+      "key": "deepseek-r1-distill-llama-70b",
+      "display_name": "DeepSeek R1 Distill Llama 70B",
+      "architecture": "llama",
+      "quantization": {
+        "name": "IQ2_XXS",
+        "bits_per_weight": 2
+      },
+      "size_bytes": 19097387168,
+      "params_string": "70B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "DavidAU",
+      "key": "openai-gpt-oss-20b-light-uncensored-neo-imatrix",
+      "display_name": "OpenAI 20B MAO Uncensored NEO",
+      "architecture": "gpt-oss",
+      "quantization": {
+        "name": "Q5_1",
+        "bits_per_weight": 5
+      },
+      "size_bytes": 15909899040,
+      "params_string": "20B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "phi-4-reasoning-plus-mlx",
+      "display_name": "Phi 4 Reasoning Plus",
+      "architecture": "phi3",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 8256388764,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 32768,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "qwq-32b-mlx",
+      "display_name": "QwQ 32B",
+      "architecture": "qwen2",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 18447503110,
+      "params_string": "32B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "magistral-small-2509-mlx",
+      "display_name": "Magistral Small 2509",
+      "architecture": "mistral3",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 14123664551,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "mistral-small-3.2-24b-instruct-2506-mlx",
+      "display_name": "Mistral Small 3.2 24B Instruct 2506",
+      "architecture": "mistral3",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 13544896219,
+      "params_string": "24B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "gemma-3n-e4b-it-mlx",
+      "display_name": "Gemma 3n E4B Instruct",
+      "architecture": "gemma3n",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 5858841515,
+      "params_string": "4B",
+      "loaded_instances": [],
+      "max_context_length": 32768,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "ernie-4.5-21b-a3b-mlx",
+      "display_name": "ERNIE 4.5 21B A3B",
+      "architecture": "ernie4_5_moe",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 12279084338,
+      "params_string": "21B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "qwen3-4b-thinking-2507-mlx",
+      "display_name": "Qwen3 4B Thinking 2507",
+      "architecture": "qwen3",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 2278974015,
+      "params_string": "4B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "seed-oss-36b-instruct",
+      "display_name": "Seed OSS 36B Instruct",
+      "architecture": "seed_oss",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 21762148864,
+      "params_string": "36B",
+      "loaded_instances": [],
+      "max_context_length": 524288,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "unsloth",
+      "key": "qwen3-coder-30b-a3b-instruct",
+      "display_name": "Qwen3 Coder 30B A3B Instruct",
+      "architecture": "qwen3moe",
+      "quantization": {
+        "name": "Q3_K_S",
+        "bits_per_weight": 3
+      },
+      "size_bytes": 13292471456,
+      "params_string": "30B-A3B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "qwen3-30b-a3b-instruct-2507-mlx",
+      "display_name": "Qwen3 30B A3B Instruct 2507",
+      "architecture": "qwen3_moe",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 17190788021,
+      "params_string": "30B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "unsloth",
+      "key": "unsloth/gpt-oss-20b",
+      "display_name": "GPT-OSS 20B",
+      "architecture": "gpt-oss",
+      "quantization": {
+        "name": "Q4_K_S",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 11618494251,
+      "params_string": "20B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "devstral-small-2507-mlx",
+      "display_name": "Devstral Small 2507",
+      "architecture": "mistral",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 13277609961,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "lmstudio-community/qwen3-coder-30b-a3b-instruct-mlx",
+      "display_name": "Qwen3 Coder 30B A3B Instruct",
+      "architecture": "qwen3_moe",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 17190793452,
+      "params_string": "30B",
+      "loaded_instances": [],
+      "max_context_length": 262144,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "lmstudio-community/gpt-oss-20b",
+      "display_name": "GPT-OSS 20B",
+      "architecture": "gpt-oss",
+      "quantization": {
+        "name": "MXFP4",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 12109565632,
+      "params_string": "20B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "qwen3-32b-mlx",
+      "display_name": "Qwen3 32B",
+      "architecture": "qwen3",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 18445872535,
+      "params_string": "32B",
+      "loaded_instances": [],
+      "max_context_length": 40960,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "codellama-13b-instruct-hf-mlx",
+      "display_name": "CodeLlama 13B Instruct Hf",
+      "architecture": "llama",
+      "quantization": {
+        "name": "8bit",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 13834228352,
+      "params_string": "13B",
+      "loaded_instances": [],
+      "max_context_length": 16384,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "magistral-small-2506-mlx",
+      "display_name": "Magistral Small 2506",
+      "architecture": "mistral",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 13277558978,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 49152,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "mistral-small-3.2-24b-instruct-2506",
+      "display_name": "Mistral Small 3.2 24B Instruct 2506",
+      "architecture": "llama",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 15211963200,
+      "params_string": "24B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "lmstudio-community/qwen3-14b",
+      "display_name": "Qwen3 14B",
+      "architecture": "qwen3",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 9001753376,
+      "params_string": "14B",
+      "loaded_instances": [],
+      "max_context_length": 32768,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true,
+        "reasoning": {
+          "allowed_options": [
+            "off",
+            "on"
+          ],
+          "default": "on"
+        }
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "gemma-3-12b-it-qat",
+      "display_name": "Gemma 3 12B Instruct QAT",
+      "architecture": "gemma3",
+      "quantization": {
+        "name": "Q4_0",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 7741364480,
+      "params_string": "12B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "gemma-3-27b-it-qat",
+      "display_name": "Gemma 3 27B Instruct QAT",
+      "architecture": "gemma3",
+      "quantization": {
+        "name": "Q4_0",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 16425135712,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lllyasviel",
+      "key": "flux.1-schnell",
+      "display_name": "Flux1 Schnell",
+      "architecture": "flux",
+      "quantization": {
+        "name": "Q4_K_S",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 6783943712,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 4096,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "gemma-3-27b-it",
+      "display_name": "Gemma 3 27B Instruct",
+      "architecture": "gemma3",
+      "quantization": {
+        "name": "Q3_K_L",
+        "bits_per_weight": 3
+      },
+      "size_bytes": 15400917280,
+      "params_string": "27B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "phi-3-vision-128k-instruct@8bit",
+      "display_name": "Phi 3 Vision 128k Instruct",
+      "architecture": "phi3_v",
+      "quantization": {
+        "name": "8bit",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 4409132568,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "phi-3-vision-128k-instruct@4bit",
+      "display_name": "Phi 3 Vision 128k Instruct",
+      "architecture": "phi3_v",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 2336391931,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "phi-3.5-vision-instruct@bf16",
+      "display_name": "Phi 3.5 Vision Instruct",
+      "architecture": "phi3_v",
+      "quantization": {
+        "name": "BF16",
+        "bits_per_weight": 16
+      },
+      "size_bytes": 8295396551,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "phi-3.5-vision-instruct@8bit",
+      "display_name": "Phi 3.5 Vision Instruct",
+      "architecture": "phi3_v",
+      "quantization": {
+        "name": "8bit",
+        "bits_per_weight": 8
+      },
+      "size_bytes": 4409131573,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "mlx",
+      "capabilities": {
+        "vision": true,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "TheBloke",
+      "key": "deepseek-coder-33b-instruct",
+      "display_name": "Deepseek Coder 33B Instruct",
+      "architecture": "llama",
+      "quantization": {
+        "name": "Q2_K",
+        "bits_per_weight": 2
+      },
+      "size_bytes": 14028664864,
+      "params_string": "33B",
+      "loaded_instances": [],
+      "max_context_length": 16384,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "deepseek-coder-v2-lite-instruct",
+      "display_name": "DeepSeek Coder v2 Lite Instruct",
+      "architecture": "deepseek2",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 10364416768,
+      "params_string": "16B",
+      "loaded_instances": [],
+      "max_context_length": 163840,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "leafspark",
+      "key": "llama-3.2-11b-vision-instruct",
+      "display_name": "Llama 3.2 11B Vision Instruct",
+      "architecture": "mllama",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 5963057216,
+      "params_string": "10B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": true
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "deepseek-r1-distill-qwen-7b",
+      "display_name": "DeepSeek R1 Distill Qwen 7B",
+      "architecture": "qwen2",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 4683073216,
+      "params_string": "7B",
+      "loaded_instances": [],
+      "max_context_length": 131072,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "lmstudio-community",
+      "key": "phi-4",
+      "display_name": "Phi 4",
+      "architecture": "phi3",
+      "quantization": {
+        "name": "Q4_K_M",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 9053114560,
+      "params_string": "15B",
+      "loaded_instances": [],
+      "max_context_length": 16384,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "DevQuasar",
+      "key": "qwen.qwen2.5-coder-32b-instruct",
+      "display_name": "Qwen Qwen2.5 Coder 32B Instruct",
+      "architecture": "qwen2",
+      "quantization": {
+        "name": "Q2_K",
+        "bits_per_weight": 2
+      },
+      "size_bytes": 12313098944,
+      "params_string": "32B",
+      "loaded_instances": [],
+      "max_context_length": 32768,
+      "format": "gguf",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    },
+    {
+      "type": "llm",
+      "publisher": "mlx-community",
+      "key": "mistral-nemo-instruct-2407",
+      "display_name": "Mistral Nemo Instruct 2407",
+      "architecture": "mistral",
+      "quantization": {
+        "name": "4bit",
+        "bits_per_weight": 4
+      },
+      "size_bytes": 6905200925,
+      "params_string": null,
+      "loaded_instances": [],
+      "max_context_length": 1024000,
+      "format": "mlx",
+      "capabilities": {
+        "vision": false,
+        "trained_for_tool_use": false
+      },
+      "description": null
+    }
+  ]
+}

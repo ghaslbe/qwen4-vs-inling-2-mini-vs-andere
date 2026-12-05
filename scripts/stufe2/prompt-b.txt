@@ -1,0 +1,6 @@
+Erweitere das Spiel in index.html:
+1. Taste P pausiert das Spiel bzw. setzt es fort. Während der Pause bewegt sich nichts (keine Schwerkraft, keine Tasten außer P und Enter) und über dem Spielfeld steht "PAUSE". Ergänze window.game.paused (true/false).
+2. Gelöschte Reihen blinken kurz (höchstens 300 ms), bevor sie verschwinden.
+3. Der Highscore wird in localStorage unter dem Schlüssel "highscore" gespeichert und neben den Punkten angezeigt.
+
+Alle bisherigen Funktionen, die Steuerung und die Test-Schnittstelle (window.game, window.gameTest) müssen unverändert weiter funktionieren.

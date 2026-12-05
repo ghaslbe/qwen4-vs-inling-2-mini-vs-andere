@@ -1,0 +1,96 @@
+# Runde 5: alle Läufe
+
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 12:50. Aufgaben und Prüfkriterien: `TESTS.md`.
+
+Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
+
+## Gesamttabelle
+
+| Modell | Engine | Punkte | Dauer | Tokens | Ø tok/s | Preis |
+|---|---|---|---|---|---|---|
+| Qwen3.8-Flash-Next IQ3_S | Strata | 127/128 | 41,4 min | 184k | 83 | M5 Max |
+| Inkling-2-Mini (FP4/NVFP4) | OpenRouter | 126/128 | 5,8 min | 85k | 298 | 0,07 $ |
+| Qwen4 Q6_K (DevQuasar) | llama.cpp b12974 | 126/128 | 49,3 min | 174k | 64 | M5 Max |
+| Qwen4 abliterated Mix-33G (orcarouter) | Splash 1.7.6 | 126/128 | 55,5 min | 270k | 82 | M5 Max |
+| Claude Sonnet 5 | OpenRouter | 125/128 | 68,7 min | 368k | 98 | 6,30 $ |
+| GLM-5.3-flash | OpenRouter | 124/128 | 19,9 min | 124k | 181 | 0,27 $ |
+| Inkling-2-Mini 4bit | Splash 1.7.6 | 123/128 | 24,0 min | 195k | 139 | M5 Max |
+| Qwen4 abliterated Mix-33G (orcarouter) | llama.cpp b12974 | 123/128 | 38,1 min | 149k | 72 | M5 Max |
+| Qwen4 4bit (mlx-community) | Splash 1.7.6 | 117/128 | 21,8 min | 374k | 289 | M5 Max |
+| GPT-5.6-luna | OpenRouter | 116/128 | 10,0 min | 33k | 123 | 0,10 $ |
+| Inkling-2-Mini 4bit | Splash 1.7.5 | 110/128 | 24,8 min | 172k | 119 | M5 Max |
+| Claude Sonnet 4.6 | OpenRouter | 97/128 | 11,4 min | 47k | 75 | 2,04 $ |
+| Qwen4 4bit (mlx-community) | oMLX 0.8.5 | 95/128 | 85,1 min | 572k | 113 | M5 Max |
+
+## Einzelergebnisse
+
+| Modell | Engine | Einstellungen | A | B | C | D | nicht bestanden | Notiz |
+|---|---|---|---|---|---|---|---|---|
+| Qwen3.8-Flash-Next IQ3_S | Strata | Denkstufe Standard, 64k | 26/26 | 28/28 | 33/33 | 40/41 | board_drawn | D-Limit verlängert (29 min) |
+| Inkling-2-Mini (FP4/NVFP4) | OpenRouter | low | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
+| Qwen4 Q6_K (DevQuasar) | llama.cpp b12974 | low, 128k, Ausgabe 64k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
+| Qwen4 abliterated Mix-33G (orcarouter) | Splash 1.7.6 | low, 128k, KV int8 | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
+| Claude Sonnet 5 | OpenRouter | Standard | 26/26 | 28/28 | 32/33 | 39/41 | combo, board_drawn |  |
+| GLM-5.3-flash | OpenRouter | Standard | 22/26 | 28/28 | 33/33 | 41/41 | single_clear_score, tetris_score, level_up, level_multiplier |  |
+| Inkling-2-Mini 4bit | Splash 1.7.6 | low, 64k, **KV bf16**, cached-states exact | 26/26 | 28/28 | 32/33 | 37/41 | tspin_double, bot_tetris, bot_fit, autoplay | C/D-Limit 30 min, aber innerhalb der alten Limits fertig |
+| Qwen4 abliterated Mix-33G (orcarouter) | llama.cpp b12974 | low, 128k, Ausgabe 64k | 23/26 | 28/28 | 33/33 | 39/41 | tetris_score, level_up, level_multiplier, bot_tetris, bot_fit |  |
+| Qwen4 4bit (mlx-community) | Splash 1.7.6 | low, 128k, KV int8 | 26/26 | 28/28 | 29/33 | 34/41 | queue, combo, back_to_back, tspin_double, save_load, bot_tetris, bot_fit |  |
+| GPT-5.6-luna | OpenRouter | Standard | 25/26 | 27/28 | 28/33 | 36/41 | wall_kick, restart, pause, queue, tspin_double |  |
+| Inkling-2-Mini 4bit | Splash 1.7.5 | low, 64k, KV int8 | 24/26 | 26/28 | 26/33 | 34/41 | rotation, no_js_errors, tspin_double, animates, input, hard_drop, board_drawn |  |
+| Claude Sonnet 4.6 | OpenRouter | Standard | 21/26 | 22/28 | 24/33 | 30/41 | wall_kick, single_clear_score, tetris_score, level_up, level_multiplier, highscore, combo, back_to_back, tspin_double, undo, stats | +0,66 $ für einen verworfenen ersten Lauf |
+| Qwen4 4bit (mlx-community) | oMLX 0.8.5 | low, 128k, Ausgabe 64k | 22/26 | 25/28 | 24/33 | 24/41 | ghost, hold, seven_bag, size, level_multiplier, queue, combo, back_to_back, tspin_double, garbage, seed, undo, save_load, bot_tetris, bot_fit, autoplay, rot180, stats | früher Stand am Tag der Veröffentlichung; C/D ohne Limit |
+
+## Tuning: Qwen4 4bit auf Splash 1.7.6
+
+Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. Alle Läufe Runde 5, Limits A 30 / B 20 / C, D ohne.
+
+| # | Modell | Einstellung | Splash-Argumente | A | B | C | D | Punkte | Dauer | Tokens | Ø tok/s | Ergebnis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T1 | 4bit MLX | low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 25/26 | 27/28 | 29/33 | 38/41 | 119/128 | 47,5 min | 424k | 151 | komplett |
+| T2 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 29/33 | 36/41 | 119/128 | 13,4 min | 102k | 128 | komplett |
+| T3 | oQ4e MLX | oQ4e: low, KV bf16, presence 0, ohne Budget | `--default-reasoning-effort low --kv-format bf16 --cached-states exact` | – | – | – | – | 0/128 | 5,4 min | 66k | 204 | Abbruch (no_file) |
+| T4 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.5 --thinking-token-budget 16384` | 24/26 | 26/28 | 31/33 | 39/41 | 120/128 | 48,7 min | 59k | 197 | komplett |
+| T5 | oQ4e MLX | oQ4e: high, KV bf16, presence 1,0, Denk-Budget 32k | `--default-reasoning-effort high --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 26/28 | 33/33 | 33/41 | 118/128 | 15,2 min | 172k | 190 | komplett |
+| T6 | oQ4e MLX | oQ4e: low, KV bf16, presence 0,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 25/26 | 27/28 | 32/33 | 39/41 | 123/128 | 4,2 min | 51k | 210 | komplett |
+| T7 | oQ4e MLX | oQ4e: low, KV int8, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 6,5 min | 66k | 175 | komplett |
+
+### Zusammenfassung je Einstellung (alle Wiederholungen)
+
+„Durchgelaufen“ = alle vier Aufgaben mit Ergebnis, ohne Denkschleife. Punkte und Dauer als Median (kleinster–größter Wert) der durchgelaufenen Läufe.
+
+| Modell | Denkstufe | Splash-Argumente | Läufe | durchgelaufen | Punkte | Dauer (min) | Tokens |
+|---|---|---|---|---|---|---|---|
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 1 | 1/1 | 126 | 6,5 | 66k |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 1 | 1/1 | 123 | 4,2 | 51k |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.5 --thinking-token-budget 16384` | 1 | 1/1 | 120 | 48,7 | 59k |
+| `mlx-community/Qwen4-35B-A3B-4bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 1 | 1/1 | 119 | 47,5 | 424k |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 1 | 1/1 | 119 | 13,4 | 102k |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | high | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 118 | 15,2 | 172k |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact` | 1 | 0/1 | – | – | – |
+
+## Nicht lauffähig
+
+| Modell | Engine | Grund |
+|---|---|---|
+| Qwen4 4bit | LM Studio (mlx-llm 1.15.2) | lädt nicht: „Model type qwen4_moe not supported“ |
+| Qwen4 Q6_K (DevQuasar) | Splash 1.7.6 | lädt nicht: Q6_K-Tensoren `hc_*_inject` nicht unterstützt |
+| Qwen4 MXFP4 (Chungulus) | Splash 1.7.6 | Denkschleife in A (65.536 Tokens), keine Datei; tokenizer.json/-config aus mlx-community ergänzt (kein trust_remote_code) – Ursache noch offen |
+| Qwen4 4bit (mlx-community), Denkstufe **high**, presence 0 | Splash 1.7.6, KV int8 | Denkschleife in A: eine Antwort mit 131.072 Tokens (441 tok/s, 8,3 Tokens/Zyklus = sich wiederholender Text), keine Datei |
+| Qwen4 4bit (mlx-community), Denkstufe **high**, presence 0 | Splash 1.7.6, KV bf16 | A: erster Entwurf (21.611 Tokens), danach Denkschleife mit 131.072 Tokens (518 tok/s, 8,9 Tokens/Zyklus), keine Datei |
+| Qwen4 4bit (mlx-community), Denkstufe low | Splash 1.7.6, KV bf16 | Denkschleife gleich in der ersten Antwort von A (65.536 Tokens, 278 tok/s), keine Datei. Derselbe Aufbau mit KV int8 lief vorher sauber (117/128): Qwen4 4bit gerät zufällig in Schleifen |
+
+## Laufende Erkenntnisse
+
+- **KV-Cache-Genauigkeit in Splash ist entscheidend:** Inkling-2-Mini 4bit lokal kam mit KV int8 auf 110/128, mit `--kv-format bf16 --cached-states exact` auf 123/128 bei gleichem Tempo. Die Cloud-Version (FP4) erreichte 126.
+- **Engine vor Quantisierung:** Qwen4 erreichte je nach Engine 95 (oMLX 0.8.5), 117 (Splash, low, int8) oder 126 (llama.cpp Q6_K).
+- **Splash-Standard für Claude Code:** `--default-reasoning-effort` gilt nur für Chat/Responses, nicht für die Anthropic-Messages-API. Für Claude Code `--reasoning-effort` setzen, sonst läuft Qwen4 mit high.
+- **Qwen4-Modellkarte:** Standard ist Denkstufe high mit `presence_penalty=0`; Qwen rät bei Agenten von low ab und sieht bis 256k Denk-Tokens vor. Unsere frühen Qwen4-Läufe nutzten low und 64k.
+- **Qwen4 mit Denkstufe high läuft lokal weg:** Mit der Qwen-Empfehlung (high, presence 0, 128k Ausgabe) erzeugte Qwen4 4bit auf Splash in A Antworten mit 131.072 Tokens, sowohl mit KV int8 als auch bf16. Das Denken prüft dieselben SRS-Tabellen immer wieder. Mit low lief derselbe Aufbau einmal sauber (117/128), ein zweiter Versuch mit KV bf16 hing aber ebenfalls in einer Schleife – Qwen4 4bit auf Splash ist nicht stabil.
+- **oQ4e (oMLX-Mischquantisierung, Ø 4,8 Bit) ist schnell und stabil:** Mit low, KV bf16, presence 1,0, Budget 16k 119/128 in 13,5 min und 102k Tokens – gleiche Punkte wie 4bit (T1), aber 3,5× schneller und mit einem Viertel der Tokens. Benötigt die chat_template.jinja und den Tokenizer aus dem 4bit-Modell (Original braucht trust_remote_code).
+- **Ohne presence_penalty geraten alle Qwen4-MLX-Varianten in Denkschleifen:** oQ4e mit presence 0 und ohne Budget (T9) erzeugte in A eine Antwort mit 65.536 Tokens. Mit presence 1,0 + Budget 16k lief dasselbe Modell sauber (T8). Der Schleifenschutz ist für Qwen4 auf Splash Pflicht.
+- **presence 1,5 macht oQ4e wortkarg und stört Tool-Aufrufe:** T10 (presence 1,5) kam auf 120/128 mit nur 59k Tokens (A in 2 Schritten), aber 49 min Laufzeit: Dreimal kam ein `write`-Aufruf ohne Inhalt an, opencode wartete jeweils ~15 min und brach dann ab ("Tool execution aborted"). Reine Rechenzeit unter 10 min. Vermutung: die starke Penalty verzerrt die JSON-Argumente großer Tool-Aufrufe.
+- **high bei oQ4e: beste Logik, aber stille Abbrüche:** T11 (high, presence 1,0, Budget 32k) schaffte als erster Qwen4-Lauf C mit 33/33. In B und D dachte das Modell aber 21k bzw. 27k Tokens lang und beendete den Schritt dann ohne Antwort und ohne Edit (finish=stop, Ausgabe 0) – D blieb dadurch auf dem Stand von C (33/41). Ergebnis 118/128 in 15 min, ~190 tok/s.
+- **presence 0,5 ist bisher der beste Wert für oQ4e:** T12 (low, KV bf16, presence 0,5, Budget 16k) kam auf 123/128 in 4,2 min mit 51k Tokens (~230 tok/s) – ohne Schleife, ohne leere Tool-Aufrufe. Fehler nur wall_kick und autoplay. Schnellster lokaler Lauf der ganzen Runde 5.
+- **KV int8 schadet oQ4e nicht – bisher bester Lauf:** T13 (low, KV int8, presence 1,0, Budget 16k) kam auf 126/128 in 6,5 min mit 66k Tokens; nur tspin_double fehlt. Gleichauf mit llama.cpp Q6_K (126 in 49 min). Anders als bei Inkling ist der genaue KV-Cache bei Qwen4 oQ4e also nicht nötig – wegen Einzelläufen aber erst nach den Wiederholungen gesichert.
+- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
+- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.

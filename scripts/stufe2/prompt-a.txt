@@ -1,0 +1,35 @@
+Erstelle in diesem Verzeichnis eine einzelne Datei index.html (HTML, CSS und JavaScript in einer Datei, keine externen Abhängigkeiten, kein CDN).
+
+Inhalt: ein Puzzlespiel mit fallenden Blöcken im Stil eines klassischen Handhelds der frühen 90er.
+
+Optik:
+- 4-Farben-Grünpalette (#0f380f, #306230, #8bac0f, #9bbc0f), pixelige Optik, gezeichnet auf einem <canvas>
+- Spielfeld 10 Spalten x 18 Zeilen, daneben Punkte, Level, Reihen, Vorschau des nächsten Steins und der gehaltene Stein (Hold)
+- ein Schattenstein (Ghost) zeigt, wo der fallende Stein landen würde
+
+Regeln:
+- die 7 Standard-Steine I, O, T, S, Z, J, L; Zufall per 7-Bag (jeder der 7 Steine genau einmal pro Beutel, Beutel gemischt; ein neues Spiel beginnt mit einem neuen Beutel)
+- Drehen nach dem Super Rotation System (SRS) inklusive Wall Kicks
+- volle Reihen werden gelöscht
+- Punkte für 1/2/3/4 gleichzeitig gelöschte Reihen: 40/100/300/1200, multipliziert mit (Level + 1). Keine Punkte für Soft- oder Hard-Drop.
+- Level startet bei 0 und steigt alle 10 gelöschten Reihen um 1; die Fallgeschwindigkeit steigt mit dem Level
+- Hold: Taste C tauscht den aktuellen Stein mit dem gehaltenen (ist Hold leer, kommt der nächste Stein); pro abgelegtem Stein nur einmal erlaubt
+- Game Over, wenn ein neuer Stein nicht mehr ins Feld passt; Neustart mit Enter
+- das Spiel startet sofort nach dem Laden der Seite
+
+Steuerung: Pfeil links/rechts = bewegen, Pfeil hoch oder X = im Uhrzeigersinn drehen, Z = gegen den Uhrzeigersinn drehen, Pfeil runter = schneller fallen, Leertaste = Hard Drop, C = Hold, Enter = Neustart.
+
+Test-Schnittstelle (wird automatisch geprüft, muss exakt so heißen):
+window.game = { board, score, lines, level, gameOver, hold, next }
+- board: Array aus 18 Zeilen mit je 10 Zahlen (0 = leer, sonst belegt); Zeile 0 ist oben; nur abgelegte Blöcke, nicht der fallende Stein
+- hold und next: Buchstabe des Steins ('I','O','T','S','Z','J','L') oder null
+- muss nach jeder Änderung aktuell sein
+window.gameTest = {
+  reset(),      // neues Spiel (Punkte 0, Level 0, Reihen 0, Hold leer, neuer Beutel); danach ist die automatische Schwerkraft AUS, Steine bewegen sich nur noch per Taste
+  setBoard(b),  // ersetzt die abgelegten Blöcke durch b (18x10), ohne den fallenden Stein zu ändern
+  spawn(t),     // ersetzt den fallenden Stein durch einen neuen Stein vom Typ t an der Startposition (Rotation 0)
+  current(),    // { type, cells: [[zeile, spalte], ...] } die 4 Blöcke des fallenden Steins in Spielfeld-Koordinaten
+  ghost()       // { cells: [[zeile, spalte], ...] } die 4 Blöcke des Schattensteins
+}
+
+Schreibe die Datei mit deinem Datei-Werkzeug. Antworte am Ende kurz mit einer Zusammenfassung.

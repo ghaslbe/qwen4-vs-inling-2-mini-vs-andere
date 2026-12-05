@@ -1,0 +1,4 @@
+1 models to run
+[1/1] qwen/qwen3.8-27b ...
+   -> no_file steps=2 tps=32.57 agent_tps=25.8 test=None/None wall=547.2s
+DONE

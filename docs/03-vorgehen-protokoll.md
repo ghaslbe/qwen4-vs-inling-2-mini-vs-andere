@@ -1,0 +1,113 @@
+# Vorgehen: Protokoll in zeitlicher Reihenfolge
+
+Dieses Protokoll beschreibt, was wann getestet wurde, welche Entscheidungen gefallen sind und was schiefging. Zahlen zu jedem Lauf stehen in `05-ergebnisse-stufe1-bis-runde5.md` und `06-runde5-alle-laeufe.md`, die Rohdaten in `data/` und `runs/`.
+
+## Grundprinzip
+
+- Jedes Modell arbeitet als **Agent in opencode** (`opencode run --auto --format json`). Es bekommt einen Auftrag in deutscher Sprache und baut ein Spiel als einzelne Datei `index.html`.
+- Der Agent darf **nur Dateien lesen und schreiben**. Bash, Webzugriff und fremde Verzeichnisse sind gesperrt. Das Modell kann seinen Code also nicht selbst ausführen oder testen.
+- Das Ergebnis wird **automatisch** geprüft: Playwright startet das Spiel in Chromium und ruft eine vorgeschriebene Test-Schnittstelle auf (`window.game`, `window.gameTest`). Jede Prüfung ist bestanden oder nicht bestanden, es gibt keine Bewertung nach Gefühl. Ausnahme: In Stufe 1 wurde die Optik zusätzlich von Hand am Screenshot beurteilt.
+- Aufgaben bauen aufeinander auf und laufen **in derselben Sitzung** (A, dann B, C, D). So wird auch geprüft, ob ein Modell eigenen, älteren Code weiterentwickeln kann.
+- Pro Lauf werden Punkte, Dauer, Schritte, Tokens (Ausgabe + Denken), Kontextspitze und tok/s festgehalten.
+
+Aufgaben, Prompts im Wortlaut und alle Prüfkriterien: `04-tests-und-prompts.md`.
+
+## 02.12.2026 – Stufe 1: alle LM-Studio-Modelle, einfaches Spiel
+
+- **Ziel:** herausfinden, welche der rund 100 in LM Studio vorhandenen Modelle als Programmier-Agent überhaupt taugen.
+- **Aufgabe:** Fallblock-Spiel im Gameboy-Stil, 11 Prüfungen, Zeitlimit 20 Minuten, Kontext 64k.
+- **Ablauf je Modell** (`scripts/stufe1/bench.py`): alle anderen Modelle entladen, Modell laden, Generierungstempo messen (300 Tokens), opencode-Lauf, Spiel prüfen, Screenshot.
+- **Ergebnis:** 44 Modelle getestet. 11 erreichten 11/11. Alle Modelle bis 9B und die meisten stark gestauchten fielen durch. Mehrere Modelle ließen sich nicht laden.
+- **Aufräumen:** 53 Modelle (501 GB), die nicht luden oder durchfielen, wurden nach `/Volumes/T7minimac/non-working/` verschoben (Listen in `data/lmstudio/`).
+
+## 03.12.2026 – Stufe 2: Regeln, Folgeaufgabe, K.-o.-Runden
+
+- **Aufgabe A** (26 Punkte): echtes Regelwerk mit 7er-Beutel, SRS-Drehung mit Wall Kicks, Geisterstein, Hold, Punkte- und Levelsystem.
+- **Aufgabe B** (28 Punkte), gleiche Sitzung: Pause, Blinken gelöschter Reihen, Highscore.
+- **Regel:** Wer kein Spiel liefert, zu lange braucht oder in B unter 80 % liegt, scheidet aus. Wer besteht, muss in Runde 2 und 3 wiederholen, um Glückstreffer auszuschließen.
+- **Runde 1 in LM Studio:** Nur `qwen3.8-flash-next-gsq-rco-coder` (IQ1_M) bestand, brauchte aber 24 Minuten. Die Qwen3.8-27B-Varianten lieferten nach 25 Minuten kein Spiel.
+- **Wechsel der Engine:** Dieselben Modellfamilien wurden auf **Splash** (mit DFlash2-Draft) und **Strata** getestet. Das brachte den entscheidenden Sprung: Qwen3.8-Flash-Next IQ3_S auf Strata schaffte A+B in 5 Minuten fehlerfrei.
+- **Denkstufe:** Inkling-2-Mini geriet mit Standard-Denkstufe in eine Denkschleife (30 Minuten, 206k Tokens). Mit `--default-reasoning-effort low` dasselbe Ergebnis in 5 Minuten. Ab hier liefen lokale Modelle mit Denkstufe low.
+- **Runden 2 und 3:** Qwen3.8-Flash-Next auf Strata dreimal fehlerfrei. Inkling-2-Mini dreimal bestanden mit kleinen Fehlern. Qwen3.8-27B (Syntaxfehler) und Ternary Bonsai 2.5 (zu langsam) schieden aus.
+
+## 03.12.2026 – Runde 4 und 5: harte Erweiterungen und Fehlersuche
+
+- **Aufgabe C** (33 Punkte): 5er-Vorschau, T-Spin nach 3-Ecken-Regel, Back-to-Back, Kombo, Lock Delay, Müllreihen.
+- **Aufgabe D** (41 Punkte): Zufall mit Seed, Undo, Speichern/Laden, Bot mit Autoplay, 180°-Drehung, Statistik.
+- **Runde 5** = A+B+C+D in einer Sitzung, maximal **128 Punkte**. Das ist seitdem der Standardtest.
+- **Fehlersuche:** Beide Finalisten bekamen denselben Fehler (TypeError beim Drehen) mit der Fehlermeldung als einzigem Hinweis.
+- **Korrekturen an den Tests:** Der Müllreihen-Test hatte einen Zeilenbereichsfehler und wurde korrigiert, das betroffene Ergebnis neu bewertet. Neue Tests werden seitdem von Hand gegengeprüft, wenn ein Modell daran scheitert.
+- **Zwischenstand:** Qwen3.8-Flash-Next IQ3_S auf Strata 127/128, Inkling-2-Mini auf Splash 110/128.
+
+## 04.12.2026 – Qwen4 erscheint: derselbe Test auf vier Engines
+
+Qwen4-35B-A3B wurde an diesem Tag veröffentlicht. Getestet wurde in der Reihenfolge, in der die Engines das Modell unterstützten.
+
+| Schritt | Was | Ergebnis |
+|---|---|---|
+| 1 | LM Studio | lädt nicht: „Model type qwen4_moe not supported“ |
+| 2 | oMLX 0.8.5, `mlx-community/Qwen4-35B-A3B-4bit` | 95/128, Aufgabe C überschritt das Zeitlimit. Auf Wunsch wurde das Limit für C und D aufgehoben und der Lauf zu Ende geführt (85 min) |
+| 3 | llama.cpp b12974, DevQuasar Q6_K | 126/128 in 49 min |
+| 4 | llama.cpp, orcarouter abliterated Mix-33G | 123/128 in 38 min |
+| 5 | llama.cpp, unsloth UD-Q4_K_XL | Denkschleife, abgebrochen und ausgelassen |
+| 6 | Splash 1.7.6 (Update wegen Qwen4-Unterstützung), 4bit MLX, low | 117/128 in 22 min |
+| 7 | Splash, abliterated GGUF | 126/128 in 55 min |
+| 8 | Splash, DevQuasar Q6_K | lädt nicht (Q6_K für `hc_*_inject`-Tensoren nicht unterstützt) |
+
+**Zeitlimits für Qwen4:** A 30 min, B 20 min, C und D praktisch ohne Limit (6 Stunden). Kontext 128k, Ausgabelimit 64k.
+
+**Beobachtung zur Arbeitsweise:** Gute Läufe ändern die Datei in vielen kleinen Edits und lesen zwischendurch nach. Schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
+
+## 04.12.2026 – Cloud-Vergleich über OpenRouter
+
+- Gleicher Test, gleiche Prompts, gleiche Werkzeuge. Kontext 128k, Ausgabelimit 64k.
+- Die Kosten wurden je Aufgabe aus dem Verbrauch des OpenRouter-Schlüssels abgelesen (`scripts/stufe2/stepwise.py`).
+- Zuerst mit Halt nach jeder Aufgabe (Zwischenergebnis und Kosten), später ohne Halt.
+- **Panne:** Beim ersten Lauf von Claude Sonnet 4.6 liefen die Aufgaben in getrennten Prozessen. Diagnose-Aufrufe in derselben Sitzung haben den Lauf verfälscht. Er wurde verworfen (0,66 $) und sauber in einem Prozess wiederholt.
+- **Ergebnisse:** Inkling-2-Mini 126/128 für 0,07 $ in 5,8 min; GLM-5.3-flash 124 für 0,27 $; Claude Sonnet 5 125 für 6,30 $; GPT-5.6-luna 116 für 0,10 $; Claude Sonnet 4.6 97 für 2,04 $.
+
+## 05.12.2026 – Warum war Inkling in der Cloud besser? KV-Cache
+
+- **Frage:** Lokal 110/128, in der Cloud 126/128, bei ähnlicher Quantisierung (4 Bit lokal, FP4 in der Cloud).
+- **Vermutung:** Splash speichert den Kontext (KV-Cache) standardmäßig in int8.
+- **Test:** Derselbe Lauf mit `--kv-format bf16 --cached-states exact`.
+- **Ergebnis:** 123/128 statt 110/128 bei gleichem Tempo. Die Genauigkeit des Kontextspeichers ist bei Inkling entscheidend.
+
+## 05.12.2026 – Qwen4 nach Modellkarte und Tuning
+
+- **Modellkarte von Qwen:** Standard ist Denkstufe high mit `presence_penalty=0`, sehr lange Ausgaben, low wird für Agenten nicht empfohlen.
+- **Test der Empfehlung** (high, presence 0, Kontext 256k, Ausgabe 128k): zweimal Denkschleife bis 131.072 Tokens, keine Datei, mit KV int8 wie mit bf16.
+- **Gegenprobe** (low, KV bf16, presence 0): ebenfalls Denkschleife. Der frühere Lauf mit 117 Punkten war also teilweise Glück.
+- **MXFP4-Variante:** Denkschleife in A.
+- **Folge:** systematisches Tuning (`scripts/stufe2/tune_run.py`, Läufe T1 bis T14). Jeder Lauf startet Splash mit eigenen Argumenten und trägt Einstellungen und Ergebnis automatisch in die Ergebnisdatei ein.
+- **Neues Modell:** `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` (gemischte Quantisierung, Ø 4,8 Bit). Es lädt erst, nachdem Tokenizer und Chat-Vorlage aus dem 4-Bit-Modell ergänzt wurden.
+
+Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die wichtigsten Befunde bisher:
+
+- Ohne `presence_penalty` gerät jede Qwen4-MLX-Variante auf Splash in Denkschleifen.
+- Mit presence 1,0 und Denk-Budget 16k läuft das 4-Bit-Modell stabil (119/128), braucht aber 47 Minuten.
+- oQ4e erreicht dieselben 119 Punkte in 13,5 Minuten.
+- presence 1,5 macht das Modell wortkarg und führte dreimal zu leeren `write`-Aufrufen.
+- Denkstufe high löst Aufgabe C erstmals fehlerfrei, bricht aber in B und D nach langem Denken ohne Änderung ab.
+- presence 0,5 ist bisher am besten: 123/128 in 4,2 Minuten.
+
+## Pannen und Korrekturen im Überblick
+
+| Problem | Ursache | Lösung |
+|---|---|---|
+| Splash lässt sich nicht beenden | reagiert nur auf SIGINT, Prozess heißt `server.server` | `kill -INT`, Suchmuster angepasst |
+| Datei wird abgeschnitten, Modell fängt neu an | Ausgabelimit 32k in opencode | `OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX` erhöht |
+| Müllreihen-Test schlägt fälschlich fehl | Zeilenbereichsfehler im Test | Test korrigiert, neu bewertet |
+| Draft-Download hängt | Hugging-Face-Download blieb stehen | Download mit `curl` und Fortsetzen |
+| Verfälschter Cloud-Lauf | Diagnose-Aufrufe in derselben Sitzung | Lauf verworfen, Ablauf in einem Prozess |
+| Claude Code erzeugt 128k Tokens am Stück | Splash nutzt für die Anthropic-Schnittstelle Denkstufe high | `--reasoning-effort low`, presence 1,5, Denk-Budget 16k |
+| MXFP4 und oQ4e laden nicht | fehlender Tokenizer bzw. fehlende Chat-Vorlage, Original verlangt eigenen Code | Standarddateien aus dem 4-Bit-Modell ergänzt |
+| Lauf dauert 49 statt 10 Minuten | leere `write`-Aufrufe, opencode wartet je ~15 min | als Befund festgehalten (presence 1,5) |
+
+## Grenzen der Aussagekraft
+
+- Die meisten Einstellungen wurden **einmal** getestet. Qwen4 schwankt stark zwischen Läufen. Eine Einstellung gilt erst als gesichert, wenn sie mehrfach hintereinander gut abschneidet.
+- Getestet wurde **eine** Aufgabenfamilie (ein Spiel in einer HTML-Datei) in deutscher Sprache.
+- Die Agenten konnten ihren Code **nicht ausführen**. Mit Testmöglichkeit wären die Ergebnisse vermutlich besser.
+- Zeitlimits wurden im Verlauf angepasst (siehe oben). Sie sind bei jedem Lauf angegeben.
+- Cloud-Preise und -Anbieter gelten für den 04.12.2026.

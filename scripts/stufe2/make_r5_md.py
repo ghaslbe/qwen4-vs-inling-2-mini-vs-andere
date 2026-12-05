@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Erzeugt ~/lmstudio-bench/RUNDE5.md aus results-r5.jsonl und den Ereignisprotokollen. Nach jedem Lauf neu ausführen."""
+import json, os, glob, time
+H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(os.path.dirname(H), 'RUNDE5.md')
+L = 'M5 Max'
+# key -> (Anzeigename, Engine, Einstellungen, Preis-Platzhalter, Notiz)
+META = {
+ 'strata/qwen3.8-flash-next-iq3_s': ('Qwen3.8-Flash-Next IQ3_S', 'Strata', 'Denkstufe Standard, 64k', L, 'D-Limit verlängert (29 min)'),
+ 'splash/inkling-2-mini-4bit-low': ('Inkling-2-Mini 4bit', 'Splash 1.7.5', 'low, 64k, KV int8', L, ''),
+ 'splash/inkling-2-mini-4bit-low-kvbf16': ('Inkling-2-Mini 4bit', 'Splash 1.7.6', 'low, 64k, **KV bf16**, cached-states exact', L, 'C/D-Limit 30 min, aber innerhalb der alten Limits fertig'),
+ 'omlx/qwen4-35b-a3b-4bit': ('Qwen4 4bit (mlx-community)', 'oMLX 0.8.5', 'low, 128k, Ausgabe 64k', L, 'früher Stand am Tag der Veröffentlichung; C/D ohne Limit'),
+ 'llamacpp/qwen4-35b-a3b-q6_k': ('Qwen4 Q6_K (DevQuasar)', 'llama.cpp b12974', 'low, 128k, Ausgabe 64k', L, ''),
+ 'llamacpp/qwen4-35b-a3b-abliterated-mix33g': ('Qwen4 abliterated Mix-33G (orcarouter)', 'llama.cpp b12974', 'low, 128k, Ausgabe 64k', L, ''),
+ 'splash/qwen4-35b-a3b-4bit-low': ('Qwen4 4bit (mlx-community)', 'Splash 1.7.6', 'low, 128k, KV int8', L, ''),
+ 'splash/qwen4-35b-a3b-abliterated': ('Qwen4 abliterated Mix-33G (orcarouter)', 'Splash 1.7.6', 'low, 128k, KV int8', L, ''),
+ 'splash/qwen4-35b-a3b-4bit-high': ('Qwen4 4bit (mlx-community)', 'Splash 1.7.6', '**high**, presence 0, 256k, Ausgabe 128k, KV int8', L, 'Qwen-Empfehlung'),
+ 'splash/qwen4-35b-a3b-4bit-high-kvbf16': ('Qwen4 4bit (mlx-community)', 'Splash 1.7.6', '**high**, presence 0, 256k, Ausgabe 128k, **KV bf16**', L, 'Qwen-Empfehlung + genauer KV-Cache'),
+ 'splash/qwen4-35b-a3b-4bit-low-kvbf16': ('Qwen4 4bit (mlx-community)', 'Splash 1.7.6', 'low, 128k, **KV bf16**, cached-states exact', L, ''),
+ 'openrouter/claude-sonnet-4.6': ('Claude Sonnet 4.6', 'OpenRouter', 'Standard', None, '+0,66 $ für einen verworfenen ersten Lauf'),
+ 'openrouter/claude-sonnet-5': ('Claude Sonnet 5', 'OpenRouter', 'Standard', None, ''),
+ 'openrouter/gpt-5.6-luna': ('GPT-5.6-luna', 'OpenRouter', 'Standard', None, ''),
+ 'openrouter/glm-5.3-flash': ('GLM-5.3-flash', 'OpenRouter', 'Standard', None, ''),
+ 'openrouter/inkling-2-mini-low': ('Inkling-2-Mini (FP4/NVFP4)', 'OpenRouter', 'low', None, ''),
+}
+NOT_RUN = [
+ ('Qwen4 4bit', 'LM Studio (mlx-llm 1.15.2)', 'lädt nicht: „Model type qwen4_moe not supported“'),
+ ('Qwen4 Q6_K (DevQuasar)', 'Splash 1.7.6', 'lädt nicht: Q6_K-Tensoren `hc_*_inject` nicht unterstützt'),
+ ('Qwen4 MXFP4 (Chungulus)', 'Splash 1.7.6', 'Denkschleife in A (65.536 Tokens), keine Datei; tokenizer.json/-config aus mlx-community ergänzt (kein trust_remote_code) – Ursache noch offen'),
+ ('Qwen4 4bit (mlx-community), Denkstufe **high**, presence 0', 'Splash 1.7.6, KV int8', 'Denkschleife in A: eine Antwort mit 131.072 Tokens (441 tok/s, 8,3 Tokens/Zyklus = sich wiederholender Text), keine Datei'),
+ ('Qwen4 4bit (mlx-community), Denkstufe **high**, presence 0', 'Splash 1.7.6, KV bf16', 'A: erster Entwurf (21.611 Tokens), danach Denkschleife mit 131.072 Tokens (518 tok/s, 8,9 Tokens/Zyklus), keine Datei'),
+ ('Qwen4 4bit (mlx-community), Denkstufe low', 'Splash 1.7.6, KV bf16', 'Denkschleife gleich in der ersten Antwort von A (65.536 Tokens, 278 tok/s), keine Datei. Derselbe Aufbau mit KV int8 lief vorher sauber (117/128): Qwen4 4bit gerät zufällig in Schleifen'),
+]
+def tps(model):
+    d = os.path.join(H, 'runs-r5', model.replace('/', '_'), 'r5'); tot = dur = 0
+    for f in glob.glob(os.path.join(d, 'events-[abcd].jsonl')):
+        st = None
+        for l in open(f):
+            try: e = json.loads(l)
+            except Exception: continue
+            if e.get('type') == 'step_start': st = e['timestamp']
+            elif e.get('type') == 'step_finish' and st:
+                tk = e['part'].get('tokens', {}); tot += tk.get('output', 0) + tk.get('reasoning', 0); dur += (e['timestamp'] - st) / 1000
+    return round(tot / dur) if dur else None
+def sc(x): return int(x.split('/')[0]) if x else 0
+sc_ = sc
+rows = []
+for l in open(os.path.join(H, 'results-r5.jsonl')):
+    r = json.loads(l); m = r['model']
+    if m not in META or not all((r.get(p) or {}).get('test') for p in 'abcd'): continue
+    rows.append(r)
+rows = {r['model']: r for r in rows}.values()  # letzter Eintrag pro Modell
+tab = []
+for r in rows:
+    name, eng, cfg, price, note = META[r['model']]
+    pts = sum(sc(r[p]['test']['score']) for p in 'abcd'); wall = sum(r[p].get('wall_s') or 0 for p in 'abcd'); tok = sum(r[p].get('tokens') or 0 for p in 'abcd')
+    cost = price or (f"{r['cost_total']:.2f} $".replace('.', ',') if r.get('cost_total') is not None else '?')
+    tab.append(dict(m=r['model'], name=name, eng=eng, cfg=cfg, pts=pts, wall=wall, tok=tok, tps=tps(r['model']), price=cost, note=note, r=r))
+tab.sort(key=lambda x: (-x['pts'], x['wall']))
+o = [f"# Runde 5: alle Läufe\n\nAutomatisch erzeugt von `stage2/make_r5_md.py`, Stand {time.strftime('%d.%m.%Y %H:%M')}. Aufgaben und Prüfkriterien: `TESTS.md`.\n",
+     "Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).\n",
+     "## Gesamttabelle\n", "| Modell | Engine | Punkte | Dauer | Tokens | Ø tok/s | Preis |", "|---|---|---|---|---|---|---|"]
+for t in tab:
+    o.append(f"| {t['name']} | {t['eng']} | {t['pts']}/128 | {str(round(t['wall']/60, 1)).replace('.', ',')} min | {t['tok']/1000:.0f}k | {t['tps'] or '–'} | {t['price']} |")
+o += ["\n## Einzelergebnisse\n", "| Modell | Engine | Einstellungen | A | B | C | D | nicht bestanden | Notiz |", "|---|---|---|---|---|---|---|---|---|"]
+for t in tab:
+    r = t['r']; fails = []
+    for p in 'abcd':
+        for n in ('logic', 'basic'):
+            for k, v in ((r[p]['test'].get(n) or {}).get('checks') or {}).items():
+                if not v and k not in fails: fails.append(k)
+    o.append(f"| {t['name']} | {t['eng']} | {t['cfg']} | " + ' | '.join(r[p]['test']['score'] for p in 'abcd') + f" | {', '.join(fails) or '–'} | {t['note']} |")
+tun = [json.loads(l) for l in open(os.path.join(H, 'results-r5.jsonl')) if '"tune"' in l]
+if tun:
+    o += ["\n## Tuning: Qwen4 4bit auf Splash 1.7.6\n", "Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. Alle Läufe Runde 5, Limits A 30 / B 20 / C, D ohne.\n",
+          "| # | Modell | Einstellung | Splash-Argumente | A | B | C | D | Punkte | Dauer | Tokens | Ø tok/s | Ergebnis |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for i, r in enumerate(tun, 1):
+        t = r['tune']; sc = [((r.get(p) or {}).get('test') or {}).get('score') or '–' for p in 'abcd']
+        pts = sum(sc_(x) for x in sc if x != '–'); wall = sum((r.get(p) or {}).get('wall_s') or 0 for p in 'abcd'); tok = sum((r.get(p) or {}).get('tokens') or 0 for p in 'abcd')
+        ok = 'komplett' if r.get('status') == 'ok' and '–' not in sc else 'Abbruch (' + (r.get('status') or '?') + ')'
+        o.append(f"| T{i} | {'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {ok} |")
+    import statistics as st
+    grp = {}
+    for r in tun:
+        t = r['tune']; grp.setdefault((t.get('model', 'mlx-community/Qwen4-35B-A3B-4bit'), t['effort'], t['splash_args']), []).append(r)
+    o += ["\n### Zusammenfassung je Einstellung (alle Wiederholungen)\n", "„Durchgelaufen“ = alle vier Aufgaben mit Ergebnis, ohne Denkschleife. Punkte und Dauer als Median (kleinster–größter Wert) der durchgelaufenen Läufe.\n",
+          "| Modell | Denkstufe | Splash-Argumente | Läufe | durchgelaufen | Punkte | Dauer (min) | Tokens |", "|---|---|---|---|---|---|---|---|"]
+    def stat(v, f): return '–' if not v else f(st.median(v)) + (f" ({f(min(v))}–{f(max(v))})" if len(v) > 1 else '')
+    for (m, e, a), rs in sorted(grp.items(), key=lambda kv: -max([sum(sc_(((r.get(p) or {}).get('test') or {}).get('score')) for p in 'abcd') for r in kv[1]])):
+        ok = [r for r in rs if r.get('status') == 'ok' and all(((r.get(p) or {}).get('test') or {}).get('score') for p in 'abcd')]
+        pts = [sum(sc_(r[p]['test']['score']) for p in 'abcd') for r in ok]; wl = [sum(r[p].get('wall_s') or 0 for p in 'abcd') / 60 for r in ok]; tk = [sum(r[p].get('tokens') or 0 for p in 'abcd') / 1000 for r in ok]
+        o.append(f"| `{m}` | {e} | `{a.replace('--default-reasoning-effort ' + e, '').strip() or '(Standard)'}` | {len(rs)} | {len(ok)}/{len(rs)} | {stat(pts, lambda x: f'{x:.0f}')} | {stat(wl, lambda x: f'{x:.1f}'.replace('.', ','))} | {stat(tk, lambda x: f'{x:.0f}k')} |")
+o += ["\n## Nicht lauffähig\n", "| Modell | Engine | Grund |", "|---|---|---|"] + [f"| {a} | {b} | {c} |" for a, b, c in NOT_RUN]
+o += ["\n## Laufende Erkenntnisse\n",
+ "- **KV-Cache-Genauigkeit in Splash ist entscheidend:** Inkling-2-Mini 4bit lokal kam mit KV int8 auf 110/128, mit `--kv-format bf16 --cached-states exact` auf 123/128 bei gleichem Tempo. Die Cloud-Version (FP4) erreichte 126.",
+ "- **Engine vor Quantisierung:** Qwen4 erreichte je nach Engine 95 (oMLX 0.8.5), 117 (Splash, low, int8) oder 126 (llama.cpp Q6_K).",
+ "- **Splash-Standard für Claude Code:** `--default-reasoning-effort` gilt nur für Chat/Responses, nicht für die Anthropic-Messages-API. Für Claude Code `--reasoning-effort` setzen, sonst läuft Qwen4 mit high.",
+ "- **Qwen4-Modellkarte:** Standard ist Denkstufe high mit `presence_penalty=0`; Qwen rät bei Agenten von low ab und sieht bis 256k Denk-Tokens vor. Unsere frühen Qwen4-Läufe nutzten low und 64k.",
+ "- **Qwen4 mit Denkstufe high läuft lokal weg:** Mit der Qwen-Empfehlung (high, presence 0, 128k Ausgabe) erzeugte Qwen4 4bit auf Splash in A Antworten mit 131.072 Tokens, sowohl mit KV int8 als auch bf16. Das Denken prüft dieselben SRS-Tabellen immer wieder. Mit low lief derselbe Aufbau einmal sauber (117/128), ein zweiter Versuch mit KV bf16 hing aber ebenfalls in einer Schleife – Qwen4 4bit auf Splash ist nicht stabil.",
+ "- **oQ4e (oMLX-Mischquantisierung, Ø 4,8 Bit) ist schnell und stabil:** Mit low, KV bf16, presence 1,0, Budget 16k 119/128 in 13,5 min und 102k Tokens – gleiche Punkte wie 4bit (T1), aber 3,5× schneller und mit einem Viertel der Tokens. Benötigt die chat_template.jinja und den Tokenizer aus dem 4bit-Modell (Original braucht trust_remote_code).",
+ "- **Ohne presence_penalty geraten alle Qwen4-MLX-Varianten in Denkschleifen:** oQ4e mit presence 0 und ohne Budget (T9) erzeugte in A eine Antwort mit 65.536 Tokens. Mit presence 1,0 + Budget 16k lief dasselbe Modell sauber (T8). Der Schleifenschutz ist für Qwen4 auf Splash Pflicht.",
+ "- **presence 1,5 macht oQ4e wortkarg und stört Tool-Aufrufe:** T10 (presence 1,5) kam auf 120/128 mit nur 59k Tokens (A in 2 Schritten), aber 49 min Laufzeit: Dreimal kam ein `write`-Aufruf ohne Inhalt an, opencode wartete jeweils ~15 min und brach dann ab (\"Tool execution aborted\"). Reine Rechenzeit unter 10 min. Vermutung: die starke Penalty verzerrt die JSON-Argumente großer Tool-Aufrufe.",
+ "- **high bei oQ4e: beste Logik, aber stille Abbrüche:** T11 (high, presence 1,0, Budget 32k) schaffte als erster Qwen4-Lauf C mit 33/33. In B und D dachte das Modell aber 21k bzw. 27k Tokens lang und beendete den Schritt dann ohne Antwort und ohne Edit (finish=stop, Ausgabe 0) – D blieb dadurch auf dem Stand von C (33/41). Ergebnis 118/128 in 15 min, ~190 tok/s.",
+ "- **presence 0,5 ist bisher der beste Wert für oQ4e:** T12 (low, KV bf16, presence 0,5, Budget 16k) kam auf 123/128 in 4,2 min mit 51k Tokens (~230 tok/s) – ohne Schleife, ohne leere Tool-Aufrufe. Fehler nur wall_kick und autoplay. Schnellster lokaler Lauf der ganzen Runde 5.",
+ "- **KV int8 schadet oQ4e nicht – bisher bester Lauf:** T13 (low, KV int8, presence 1,0, Budget 16k) kam auf 126/128 in 6,5 min mit 66k Tokens; nur tspin_double fehlt. Gleichauf mit llama.cpp Q6_K (126 in 49 min). Anders als bei Inkling ist der genaue KV-Cache bei Qwen4 oQ4e also nicht nötig – wegen Einzelläufen aber erst nach den Wiederholungen gesichert.",
+ "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
+ "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
+open(OUT, 'w').write('\n'.join(o) + '\n'); print(OUT, len(tab), 'Läufe')

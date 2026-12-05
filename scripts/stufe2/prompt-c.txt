@@ -1,0 +1,22 @@
+Erweitere das Spiel in index.html um ein modernes Wertungs- und Spielsystem. Alles Bisherige (Steuerung, Pause, Blinken, Highscore, window.game, window.gameTest) muss unverändert weiter funktionieren.
+
+1. Vorschau von 5 Steinen: window.game.queue ist ein Array mit den nächsten 5 Steinen (Buchstaben), window.game.next ist immer gleich queue[0]. Alle 5 werden angezeigt. Der 7-Bag bleibt.
+
+2. T-Spin (3-Ecken-Regel): Ein T-Stein zählt als T-Spin, wenn seine letzte erfolgreiche Aktion vor dem Ablegen eine Drehung war (ein Hard Drop, der den Stein nicht bewegt, zählt nicht als Bewegung) und mindestens 3 der 4 diagonalen Ecken um den Mittelpunkt des T (Wand/Boden zählen als belegt) belegt sind.
+   Punkte: T-Spin ohne Reihe 400, T-Spin Single 800, T-Spin Double 1200, T-Spin Triple 1600.
+
+3. Back-to-Back: Folgt ein Tetris (4 Reihen) oder ein T-Spin mit Reihen direkt auf einen vorherigen Tetris oder T-Spin mit Reihen, wird dessen Grundwert mit 1,5 multipliziert. Ablagen ohne Reihe unterbrechen die Kette nicht, normale 1-, 2- oder 3-Reihen-Löschungen schon. window.game.b2b = true, solange die Kette aktiv ist (also nach einem Tetris/T-Spin mit Reihen), sonst false.
+
+4. Kombo: window.game.combo beginnt bei -1. Jede Ablage, die mindestens eine Reihe löscht, erhöht combo um 1; jede Ablage ohne gelöschte Reihe setzt combo auf -1. Ist combo danach >= 1, gibt es zusätzlich 50 × combo × (Level + 1) Punkte.
+
+5. Punkteformel pro Ablage: Grundwert (40/100/300/1200 bzw. T-Spin-Werte) × (1,5 bei Back-to-Back) × (Level + 1) + Kombo-Bonus. Level ist dabei das Level vor dem Löschen. Soft- und Hard-Drop geben weiterhin keine Punkte.
+
+6. window.game.lastClear beschreibt die letzte Ablage: 'single', 'double', 'triple', 'tetris', 'tspin', 'tspin-single', 'tspin-double', 'tspin-triple' oder null (Ablage ohne Reihe und ohne T-Spin).
+
+7. Lock Delay: Liegt ein Stein auf, wird er erst nach 500 ms ohne Bewegung/Drehung abgelegt; jede erfolgreiche Bewegung oder Drehung setzt die Zeit zurück (höchstens 15 Mal pro Stein). Pfeil runter legt nie sofort ab. Nach gameTest.reset() (Schwerkraft aus) wird nur per Hard Drop abgelegt.
+
+8. Garbage: window.gameTest.addGarbage(n) schiebt n Müllreihen von unten ins Feld. Jede Müllreihe hat 9 belegte Felder und genau ein Loch an zufälliger Spalte; alles darüber rutscht um n Zeilen nach oben. Ab Level 3 kommt im echten Spiel alle 20 Sekunden eine Müllreihe dazu.
+
+9. Kurze Einblendungen über dem Spielfeld für T-SPIN, TETRIS, BACK-TO-BACK und COMBO n.
+
+Schreibe die Änderungen mit deinen Datei-Werkzeugen. Antworte am Ende kurz mit einer Zusammenfassung.

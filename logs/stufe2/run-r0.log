@@ -1,0 +1,6 @@
+[R0 1/1] qwen3.6-35b-moe ...
+   -> ok A=13/26 B=13/28 tps=104.29 steps=6+15 wall=449.6+118.6s
+DONE
+[R0 1/1] qwen3.8-flash-next-gsq-rco-coder ...
+   -> ok A=26/26 B=28/28 tps=52.468741139384775 steps=11+20 wall=781.9+682.2s
+DONE

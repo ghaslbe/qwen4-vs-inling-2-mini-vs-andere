@@ -1,0 +1,19 @@
+Erweitere das Spiel in index.html noch einmal deutlich. Alles Bisherige (Steuerung, Pause, Blinken, Highscore, Vorschau, T-Spin, Back-to-Back, Kombo, Lock Delay, Garbage, window.game, window.gameTest) muss unverändert weiter funktionieren.
+
+1. Zufall mit Seed: window.gameTest.seed(n) startet ein neues Spiel wie reset() (Schwerkraft aus), aber die Steinfolge ist vollständig durch die Zahl n bestimmt (eigener Pseudo-Zufallsgenerator, nicht Math.random). Gleicher Seed = exakt gleiche Steinfolge, unterschiedlicher Seed = andere Folge. Der 7-Bag bleibt.
+
+2. Undo: Taste U bzw. window.gameTest.undo() macht die letzte Ablage rückgängig (bis zu 10 Ablagen zurück). Wiederhergestellt wird der komplette Zustand vor dieser Ablage: board, score, lines, level, combo, b2b, hold, queue, Zufallsgenerator-Zustand und der fallende Stein (gleicher Typ, an der Startposition).
+
+3. Speichern/Laden: window.gameTest.save() liefert den kompletten Spielzustand als JSON-String (board, score, lines, level, combo, b2b, hold, queue, fallender Stein, Zufallsgenerator-Zustand). window.gameTest.load(s) stellt genau diesen Zustand wieder her. Taste S speichert in localStorage unter "savegame", Taste L lädt von dort.
+
+4. Bot:
+   - window.gameTest.bestMove() liefert { rotation, x, lines } für den aktuellen Stein: rotation 0-3, x = linkeste belegte Spalte des Steins nach dem Ablegen, lines = Anzahl Reihen, die diese Ablage löschen würde. Bewertung: zuerst möglichst viele gelöschte Reihen, dann möglichst wenige Löcher (leere Felder mit Block darüber), dann möglichst geringe Gesamthöhe, dann möglichst wenig Unebenheit. Hold wird vom Bot nicht benutzt.
+   - window.gameTest.playBest() führt diesen Zug aus (drehen, verschieben, Hard Drop – mit normaler Wertung).
+   - window.gameTest.autoplay(n) lässt den Bot n Steine nacheinander synchron spielen (die Funktion kehrt erst danach zurück; Reihen werden dabei sofort ohne Blinken gelöscht; Wertung wie normal).
+   - Taste B schaltet einen sichtbaren Bot-Modus an/aus, in dem der Bot im laufenden Spiel alle 200 ms einen Stein spielt.
+
+5. 180°-Drehung mit Taste A (entspricht zwei Drehungen im Uhrzeigersinn; ist das blockiert, gelten dieselben Wall-Kick-Versuche wie bei zwei Einzeldrehungen nacheinander).
+
+6. Statistik: window.game.stats = { placed, tetrises, tspins, maxCombo } – placed = Zahl der abgelegten Steine seit Spielbeginn, tetrises = Zahl der Tetris, tspins = Zahl der T-Spins (mit und ohne Reihe), maxCombo = höchster combo-Wert. Wird bei reset()/seed() auf 0 gesetzt und rechts neben dem Feld angezeigt.
+
+Schreibe die Änderungen mit deinen Datei-Werkzeugen. Antworte am Ende kurz mit einer Zusammenfassung.
