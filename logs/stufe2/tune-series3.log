@@ -16,3 +16,4 @@ DONE
 [TUNE] splash/tune-t6-abl-low-kv16: abliterated: low, KV bf16 (sonst wie gestern, 126/128)
    -> ok A=25/26 B=27/28 C=32/33 D=41/41
 DONE
+[TUNE] splash/tune-t7-abl-low-kv16-pp10-b16k: abliterated: low, KV bf16, presence 1,0, Denk-Budget 16k
