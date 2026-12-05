@@ -1,6 +1,0 @@
-READY
-[R5 1/1] splash/inkling-2-mini-4bit-low-kvbf16 ...
-./run_inkling_exact.sh: line 9: 67992 Killed: 9               BENCH_SERIES=r5 BENCH_URL=http://m5max.local:8013/v1 BENCH_MODEL_ID=mlx-community/Inkling-2-Mini-4bit BENCH_EFFORT=low BENCH_TA=1500 BENCH_TB=900 BENCH_TC=720 BENCH_TD=1500 python3 -u bench2.py 5 splash/inkling-2-mini-4bit-low-kvbf16
-C 32/33 
-   -> ok A=26/26 B=28/28 C=32/33 D=37/41
-DONE

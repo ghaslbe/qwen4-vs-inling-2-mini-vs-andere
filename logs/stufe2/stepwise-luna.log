@@ -1,8 +1,0 @@
-PHASE A: 25/26 | 1.4 min | 12 Schritte | 7072 Tokens | Kosten $0.0 gesamt $0.0 | Fehler ['wall_kick']
-WAIT B
-PHASE B: 27/28 | 0.7 min | 7 Schritte | 4509 Tokens | Kosten $0.022 gesamt $0.022 | Fehler ['wall_kick']
-WAIT C
-PHASE C: 28/33 | 5.8 min | 9 Schritte | 8066 Tokens | Kosten $0.031 gesamt $0.053 | Fehler ['wall_kick', 'restart', 'pause', 'queue', 'tspin_double']
-WAIT D
-PHASE D: 36/41 | 2.2 min | 15 Schritte | 12965 Tokens | Kosten $0.05 gesamt $0.102 | Fehler ['wall_kick', 'restart', 'pause', 'queue', 'tspin_double']
-DONE

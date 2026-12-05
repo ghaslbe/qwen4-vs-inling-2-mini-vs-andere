@@ -19,6 +19,7 @@ Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Eng
 
 | Modell | Engine | Punkte | Dauer | Tokens | Preis |
 |---|---|---|---|---|---|
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, Denk-Budget 16k | Splash 1.7.6 | **128** (andere Läufe: 0 und 119) | 8,0 min | 58k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** (Wiederholung: 122) | 13,7 min (38,1) | 129k (149k) | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** | 7,4 min | 71k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Denk-Budget 16k | Splash 1.7.6 | **128** (Wiederholung: 120) | 23,8 min (19,3) | 106k (115k) | M5 Max |

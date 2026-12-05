@@ -1,8 +1,0 @@
-PHASE A: 21/26 | 1.8 min | 4 Schritte | 7989 Tokens | Kosten $0.242 gesamt $0.242 | Fehler ['wall_kick', 'single_clear_score', 'tetris_score', 'level_up', 'level_multiplier']
-WAIT B
-PHASE B: 22/28 | 1.8 min | 16 Schritte | 7071 Tokens | Kosten $0.464 gesamt $0.706 | Fehler ['wall_kick', 'single_clear_score', 'tetris_score', 'level_up', 'level_multiplier', 'highscore']
-WAIT C
-PHASE C: 24/33 | 3.5 min | 10 Schritte | 13882 Tokens | Kosten $0.707 gesamt $1.413 | Fehler ['wall_kick', 'single_clear_score', 'tetris_score', 'level_up', 'level_multiplier', 'highscore', 'combo', 'back_to_back', 'tspin_double']
-WAIT D
-PHASE D: 30/41 | 4.3 min | 8 Schritte | 18456 Tokens | Kosten $0.622 gesamt $2.036 | Fehler ['wall_kick', 'single_clear_score', 'tetris_score', 'level_up', 'level_multiplier', 'highscore', 'combo', 'back_to_back', 'tspin_double', 'undo', 'stats']
-DONE

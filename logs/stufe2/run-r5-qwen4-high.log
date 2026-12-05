@@ -1,5 +1,0 @@
-READY
-09:32:56 Runtime precision on GPU family 10 with 40 cores: weights original, as their files store them (--weights), KV cache int8 (--kv-format), cached states int8 (--cached-states), activations bf16 (--activations).
-[R5 1/1] splash/qwen4-35b-a3b-4bit-high ...
-   -> no_file A=None B=None C=None D=None tps=90.6 steps=1+None wall=313.8+None+Nones
-DONE

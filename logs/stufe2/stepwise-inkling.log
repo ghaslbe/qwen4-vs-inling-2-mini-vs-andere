@@ -1,8 +1,0 @@
-PHASE A: 26/26 | 0.9 min | 3 Schritte | 12760 Tokens | Kosten $0.001 gesamt $0.001 | Fehler []
-WAIT B
-PHASE B: 28/28 | 1.1 min | 34 Schritte | 9228 Tokens | Kosten $0.013 gesamt $0.014 | Fehler []
-WAIT C
-PHASE C: 32/33 | 1.5 min | 5 Schritte | 27242 Tokens | Kosten $0.022 gesamt $0.036 | Fehler ['tspin_double']
-WAIT D
-PHASE D: 40/41 | 2.3 min | 34 Schritte | 35523 Tokens | Kosten $0.035 gesamt $0.071 | Fehler ['tspin_double']
-DONE
