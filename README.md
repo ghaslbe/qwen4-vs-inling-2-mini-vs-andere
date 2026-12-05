@@ -8,6 +8,7 @@ Zeitraum: 02.–05.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
 
 - **Das ist ein privater Test, keine wissenschaftliche Untersuchung.** Die Zahlen sind nicht statistisch abgesichert, die meisten Einstellungen liefen nur einmal, und es gibt nur eine Aufgabenfamilie.
 - **Die Modelle wurden anfangs danach ausgewählt, was am schnellsten heruntergeladen war**, nicht nach einem System. Welche Quantisierung oder welcher Ersteller getestet wurde, ist deshalb teilweise Zufall.
+- **Die Tests werden von Claude Code orchestriert und überwacht**, dem KI-Agenten von Anthropic. Claude Code hat die Testskripte und Prüfungen geschrieben, startet die Läufe, wertet sie aus und hat auch dieses Protokoll verfasst. Die Richtung (welche Modelle, welche Fragen) gibt ein Mensch vor. Zur Einordnung: Unter den getesteten Cloud-Modellen sind auch Claude-Modelle von Anthropic.
 - Die Ergebnisse zeigen, was auf diesem einen Rechner mit diesen Einstellungen passiert ist. Wer daraus allgemeine Aussagen ableitet, sollte selbst nachtesten.
 
 ## Ergebnis Runde 5 (A+B+C+D, maximal 128 Punkte)
