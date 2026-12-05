@@ -49,6 +49,7 @@ Bisherige Befunde:
 - presence 0,5 → bisher bester Lauf (123/128 in 4,2 min).
 - high → beste Logik in C, aber stille Abbrüche.
 - Denk-Budget 32k statt 16k (bei presence 1,0, KV bf16) → 128/128 in 13,7 min, erster fehlerfreier Lauf.
+- oQ6e mit derselben Einstellung (Phase 2, erster Lauf) → ebenfalls 128/128 in 14,7 min.
 - KV int8 statt bf16 (bei presence 1,0) → 126/128 in 6,5 min, bisher bester Lauf. Der genaue Kontextspeicher scheint bei oQ4e nicht nötig; beide Varianten gehen in Phase 2.
 
 Ein einzelner Lauf beweist wenig: Dasselbe Modell mit denselben Einstellungen hat einmal 117 Punkte geliefert und einmal eine Denkschleife.

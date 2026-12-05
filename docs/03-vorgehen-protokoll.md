@@ -94,6 +94,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - **Denk-Budget 32k statt 16k bei oQ4e (presence 1,0, KV bf16): 128/128 in 13,7 Minuten, der erste fehlerfreie Lauf.**
 - abliterated GGUF auf Splash mit KV bf16: 125/128 in 8,6 Minuten ohne jeden Schleifenschutz, mit presence 1,0 und Budget 16k 126/128 in 5,6 Minuten. Gestern mit KV int8 brauchte dasselbe Modell 55 Minuten.
 - Alle diese Werte sind Einzelläufe. Seit dem Nachmittag des 05.12. läuft deshalb Phase 2 der Testreihe: zehn Einstellungen je dreimal, darunter die neuen Modelle `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` und `mlx-community/Qwen4-35B-A3B-6bit` (`10-testreihe-parametervariation.md`).
+- Erster Lauf der Phase 2: `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` mit den T14-Einstellungen kam ebenfalls auf 128/128 (14,7 min, 41 GB). Für oQ6e wurden wie bei oQ4e Tokenizer und Chat-Vorlage ergänzt.
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
 ## Pannen und Korrekturen im Überblick
