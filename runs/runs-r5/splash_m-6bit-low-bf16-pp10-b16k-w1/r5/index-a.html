@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLOCKFALL</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: #0f380f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: monospace;
+  }
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #hint {
+    color: #9bbc0f;
+    font-size: 12px;
+    margin-top: 12px;
+    text-align: center;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="280" height="316"></canvas>
+<div id="hint">&#8592;&#8594; bewegen &middot; &#8593;/X drehen &middot; Z drehen gegen den Uhrzeigersinn<br>&#8595; schneller fallen &middot; Leertaste hard drop &middot; C hold &middot; Enter neustart</div>
+<script>
+(function () {
+"use strict";
+
+/* ---------- Konstanten ---------- */
+var COLS = 10, ROWS = 18, CELL = 16;
+var C0 = "#0f380f", C1 = "#306230", C2 = "#8bac0f", C3 = "#9bbc0f";
+var W = 280, H = 316;
+var FX = 8, FY = 20;          // Feld-Origin
+var PX = 182;                 // Panel-X
+var LOCK_DELAY = 500, MAX_RESETS = 15;
+
+var cv = document.getElementById("c");
+var ctx = cv.getContext("2d");
+
+/* ---------- Steindefinitionen (SRS-Rotationen, [Zeile,Spalte] in der Box) ---------- */
+var SHAPES = {
+  I: [[[1,0],[1,1],[1,2],[1,3]], [[0,2],[1,2],[2,2],[3,2]], [[2,0],[2,1],[2,2],[2,3]], [[0,1],[1,1],[2,1],[3,1]]],
+  O: [[[0,0],[0,1],[1,0],[1,1]], [[0,0],[0,1],[1,0],[1,1]], [[0,0],[0,1],[1,0],[1,1]], [[0,0],[0,1],[1,0],[1,1]]],
+  T: [[[0,1],[1,0],[1,1],[1,2]], [[0,1],[1,1],[1,2],[2,1]], [[1,0],[1,1],[1,2],[2,1]], [[0,1],[1,0],[1,1],[2,1]]],
+  S: [[[0,1],[0,2],[1,0],[1,1]], [[0,1],[1,1],[1,2],[2,2]], [[1,1],[1,2],[2,0],[2,1]], [[0,0],[1,0],[1,1],[2,1]]],
+  Z: [[[0,0],[0,1],[1,1],[1,2]], [[0,2],[1,1],[1,2],[2,1]], [[1,0],[1,1],[2,1],[2,2]], [[0,1],[1,0],[1,1],[2,0]]],
+  J: [[[0,0],[1,0],[1,1],[1,2]], [[0,1],[0,2],[1,1],[2,1]], [[1,0],[1,1],[1,2],[2,2]], [[0,1],[1,1],[2,0],[2,1]]],
+  L: [[[0,2],[1,0],[1,1],[1,2]], [[0,1],[1,1],[2,1],[2,2]], [[1,0],[1,1],[1,2],[2,0]], [[0,0],[0,1],[1,1],[2,1]]]
+};
+var SPAWN = {
+  I: {x:3, y:-1}, O: {x:4, y:0}, T: {x:3, y:0}, S: {x:3, y:0},
+  Z: {x:3, y:0},  J: {x:3, y:0}, L: {x:3, y:0}
+};
+
+/* Wall Kicks, y nach unten (SRS, Vorzeichen konvertiert) */
+var K_JLSTZ = {
+  "0-1": [[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+  "1-0": [[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+  "1-2": [[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+  "2-1": [[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+  "2-3": [[0,0],[1,0],[1,-1],[0,2],[1,2]],
+  "3-2": [[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+  "3-0": [[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+  "0-3": [[0,0],[1,0],[1,-1],[0,2],[1,2]]
+};
+var K_I = {
+  "0-1": [[0,0],[-2,0],[1,0],[-2,1],[1,-2]],
+  "1-0": [[0,0],[2,0],[-1,0],[2,-1],[-1,2]],
+  "1-2": [[0,0],[-1,0],[2,0],[-1,-2],[2,1]],
+  "2-1": [[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+  "2-3": [[0,0],[2,0],[-1,0],[2,-1],[-1,2]],
+  "3-2": [[0,0],[-2,0],[1,0],[-2,1],[1,-2]],
+  "3-0": [[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+  "0-3": [[0,0],[-1,0],[2,0],[-1,-2],[2,1]]
+};
+
+/* ---------- Zustand ---------- */
+var board, cur, score, lines, level, gameOver, hold, holdUsed;
+var bag, queue;
+var autoGravity = true, gravAcc = 0, lockAcc = 0, lockResets = 0;
+
+function emptyBoard() {
+  var b = [], r, c, row;
+  for (r = 0; r < ROWS; r++) { row = []; for (c = 0; c < COLS; c++) row.push(0); b.push(row); }
+  return b;
+}
+
+function shuffledBag() {
+  var b = ["I","O","T","S","Z","J","L"], i, j, t;
+  for (i = b.length - 1; i > 0; i--) {
+    j = (Math.random() * (i + 1)) | 0;
+    t = b[i]; b[i] = b[j]; b[j] = t;
+  }
+  return b;
+}
+
+function bagPull() {
+  if (!bag.length) bag = shuffledBag();
+  return bag.pop();
+}
+
+function ensureQueue() { while (queue.length < 1) queue.push(bagPull()); }
+
+function makePiece(t) { return { type: t, rot: 0, x: SPAWN[t].x, y: SPAWN[t].y }; }
+
+function collides(t, rot, x, y) {
+  var cells = SHAPES[t][rot], i, rr, cc;
+  for (i = 0; i < cells.length; i++) {
+    rr = y + cells[i][0]; cc = x + cells[i][1];
+    if (cc < 0 || cc >= COLS || rr >= ROWS) return true;
+    if (rr >= 0 && board[rr][cc]) return true;
+  }
+  return false;
+}
+
+function grounded() { return cur && collides(cur.type, cur.rot, cur.x, cur.y + 1); }
+
+function ghostY() {
+  var y = cur.y;
+  while (!collides(cur.type, cur.rot, cur.x, y + 1)) y++;
+  return y;
+}
+
+function resetLock() { lockAcc = 0; lockResets = 0; }
+
+function onPieceMoved() {
+  if (grounded() && lockResets < MAX_RESETS) { lockAcc = 0; lockResets++; }
+}
+
+function spawnFromQueue() {
+  ensureQueue();
+  var t = queue.shift();
+  ensureQueue();
+  cur = makePiece(t);
+  resetLock();
+  if (collides(cur.type, cur.rot, cur.x, cur.y)) gameOver = true;
+}
+
+function initGame() {
+  board = emptyBoard();
+  score = 0; lines = 0; level = 0;
+  gameOver = false; hold = null; holdUsed = false;
+  bag = []; queue = [];
+  gravAcc = 0;
+  spawnFromQueue();
+}
+
+/* ---------- Aktionen ---------- */
+function move(dx) {
+  if (gameOver || !cur) return;
+  if (!collides(cur.type, cur.rot, cur.x + dx, cur.y)) { cur.x += dx; onPieceMoved(); }
+}
+
+function softDrop() {
+  if (gameOver || !cur) return;
+  if (!collides(cur.type, cur.rot, cur.x, cur.y + 1)) { cur.y++; gravAcc = 0; onPieceMoved(); }
+}
+
+function hardDrop() {
+  if (gameOver || !cur) return;
+  cur.y = ghostY();
+  lockPiece();
+}
+
+function rotate(dir) {
+  if (gameOver || !cur) return;
+  if (cur.type === "O") { onPieceMoved(); return; }
+  var from = cur.rot, to = (from + dir + 4) % 4;
+  var table = (cur.type === "I") ? K_I : K_JLSTZ;
+  var kicks = table[from + "-" + to] || [[0,0]];
+  for (var i = 0; i < kicks.length; i++) {
+    var nx = cur.x + kicks[i][0], ny = cur.y + kicks[i][1];
+    if (!collides(cur.type, to, nx, ny)) {
+      cur.rot = to; cur.x = nx; cur.y = ny;
+      onPieceMoved();
+      return;
+    }
+  }
+}
+
+function holdSwap() {
+  if (gameOver || !cur || holdUsed) return;
+  holdUsed = true;
+  var t = cur.type;
+  if (hold === null) {
+    hold = t;
+    spawnFromQueue();
+  } else {
+    var h = hold;
+    hold = t;
+    cur = makePiece(h);
+    resetLock();
+    if (collides(cur.type, cur.rot, cur.x, cur.y)) gameOver = true;
+  }
+}
+
+function lockPiece() {
+  var cells = SHAPES[cur.type][cur.rot], i, rr, cc, out = false;
+  for (i = 0; i < cells.length; i++) {
+    rr = cur.y + cells[i][0]; cc = cur.x + cells[i][1];
+    if (rr < 0) { out = true; continue; }
+    board[rr][cc] = 1;
+  }
+  if (out) { gameOver = true; return; }
+
+  var n = 0, kept = [], r;
+  for (r = 0; r < ROWS; r++) {
+    var full = true;
+    for (cc = 0; cc < COLS; cc++) if (!board[r][cc]) { full = false; break; }
+    if (full) n++; else kept.push(board[r]);
+  }
+  if (n) {
+    while (kept.length < ROWS) kept.unshift([0,0,0,0,0,0,0,0,0,0]);
+    board = kept;
+    score += [0,40,100,300,1200][n] * (level + 1);
+    lines += n;
+    level = Math.floor(lines / 10);
+  }
+  holdUsed = false;
+  spawnFromQueue();
+}
+
+/* ---------- Schleife ---------- */
+function interval() { return Math.max(50, Math.floor(800 * Math.pow(0.85, level))); }
+
+var last = performance.now();
+function frame(now) {
+  var dt = Math.min(now - last, 100); last = now;
+  if (autoGravity && !gameOver && cur) {
+    gravAcc += dt;
+    if (gravAcc >= interval()) {
+      gravAcc = 0;
+      if (!collides(cur.type, cur.rot, cur.x, cur.y + 1)) cur.y++;
+    }
+    if (grounded()) {
+      lockAcc += dt;
+      if (lockAcc >= LOCK_DELAY || lockResets >= MAX_RESETS) lockPiece();
+    } else lockAcc = 0;
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Zeichnen ---------- */
+function drawBlock(x, y, s) {
+  ctx.fillStyle = C1; ctx.fillRect(x, y, s, s);
+  ctx.fillStyle = C0;
+  ctx.fillRect(x, y, s, 1); ctx.fillRect(x, y + s - 1, s, 1);
+  ctx.fillRect(x, y, 1, s); ctx.fillRect(x + s - 1, y, 1, s);
+  ctx.fillStyle = C2;
+  ctx.fillRect(x + 1, y + 1, s - 2, 1);
+  ctx.fillRect(x + 1, y + 1, 1, s - 2);
+}
+
+function drawFrame(x, y, w, h, col, t) {
+  ctx.fillStyle = col;
+  ctx.fillRect(x, y, w, t); ctx.fillRect(x, y + h - t, w, t);
+  ctx.fillRect(x, y, t, h); ctx.fillRect(x + w - t, y, t, h);
+}
+
+function drawPreview(t, bx, by, bw, bh) {
+  drawFrame(bx, by, bw, bh, C0, 1);
+  if (!t) return;
+  var ps = 10, cells = SHAPES[t][0], i;
+  var minR = 9, maxR = -1, minC = 9, maxC = -1;
+  for (i = 0; i < cells.length; i++) {
+    if (cells[i][0] < minR) minR = cells[i][0];
+    if (cells[i][0] > maxR) maxR = cells[i][0];
+    if (cells[i][1] < minC) minC = cells[i][1];
+    if (cells[i][1] > maxC) maxC = cells[i][1];
+  }
+  var w = (maxC - minC + 1) * ps, h = (maxR - minR + 1) * ps;
+  var ox = bx + ((bw - w) >> 1) - minC * ps;
+  var oy = by + ((bh - h) >> 1) - minR * ps;
+  for (i = 0; i < cells.length; i++) drawBlock(ox + cells[i][1] * ps, oy + cells[i][0] * ps, ps);
+}
+
+function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+
+function draw() {
+  ctx.fillStyle = C3; ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = C0;
+  ctx.font = "bold 9px monospace";
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+  ctx.fillText("BLOCKFALL", FX, 6);
+
+  ctx.fillStyle = C3;
+  ctx.fillRect(FX, FY, COLS * CELL, ROWS * CELL);
+
+  var r, c;
+  for (r = 0; r < ROWS; r++)
+    for (c = 0; c < COLS; c++)
+      if (board[r][c]) drawBlock(FX + c * CELL, FY + r * CELL, CELL);
+
+  drawFrame(FX - 2, FY - 2, COLS * CELL + 4, ROWS * CELL + 4, C0, 2);
+
+  if (cur && !gameOver) {
+    var gy = ghostY(), cells = SHAPES[cur.type][cur.rot], i, rr, cc;
+    for (i = 0; i < cells.length; i++) {
+      rr = gy + cells[i][0]; cc = cur.x + cells[i][1];
+      if (rr >= 0) drawFrame(FX + cc * CELL + 2, FY + rr * CELL + 2, CELL - 4, CELL - 4, C1, 1);
+    }
+    for (i = 0; i < cells.length; i++) {
+      rr = cur.y + cells[i][0]; cc = cur.x + cells[i][1];
+      if (rr >= 0) drawBlock(FX + cc * CELL, FY + rr * CELL, CELL);
+    }
+  }
+
+  /* Panel */
+  ctx.fillStyle = C0;
+  ctx.font = "bold 8px monospace";
+  ctx.fillText("PUNKTE", PX, 26);  ctx.fillText(pad(score, 6), PX, 36);
+  ctx.fillText("LEVEL", PX, 58);   ctx.fillText(pad(level, 2), PX, 68);
+  ctx.fillText("REIHEN", PX, 90);  ctx.fillText(pad(lines, 3), PX, 100);
+  ctx.fillText("WEITER", PX, 122); drawPreview(queue.length ? queue[0] : null, PX, 132, 64, 40);
+  ctx.fillText("HALTUNG", PX, 192); drawPreview(hold, PX, 202, 64, 40);
+
+  if (gameOver) {
+    var top = FY + (ROWS * CELL) / 2 - 24;
+    ctx.fillStyle = C3;
+    ctx.fillRect(FX + 8, top, COLS * CELL - 16, 48);
+    drawFrame(FX + 8, top, COLS * CELL - 16, 48, C0, 2);
+    ctx.fillStyle = C0;
+    ctx.font = "bold 10px monospace";
+    var t1 = "GAME OVER", t2 = "ENTER = NEUSTART";
+    ctx.fillText(t1, FX + ((COLS * CELL - ctx.measureText(t1).width) >> 1), top + 10);
+    ctx.font = "bold 8px monospace";
+    ctx.fillText(t2, FX + ((COLS * CELL - ctx.measureText(t2).width) >> 1), top + 28);
+  }
+}
+
+/* ---------- Steuerung ---------- */
+var REPEATABLE = { ArrowLeft: 1, ArrowRight: 1, ArrowDown: 1 };
+var ACTIONS = {
+  ArrowLeft:  function () { move(-1); },
+  ArrowRight: function () { move(1); },
+  ArrowDown:  softDrop,
+  ArrowUp:    function () { rotate(1); },
+  KeyX:       function () { rotate(1); },
+  KeyZ:       function () { rotate(-1); },
+  Space:      hardDrop,
+  KeyC:       holdSwap,
+  Enter:      function () { initGame(); autoGravity = true; }
+};
+
+window.addEventListener("keydown", function (e) {
+  var f = ACTIONS[e.code];
+  if (!f) return;
+  e.preventDefault();
+  if (e.repeat && !REPEATABLE[e.code]) return;
+  f();
+});
+
+/* ---------- Test-Schnittstelle ---------- */
+Object.defineProperties(window, {
+  game: {
+    configurable: true,
+    get: function () {
+      return {
+        board: board.map(function (row) { return row.slice(); }),
+        score: score,
+        lines: lines,
+        level: level,
+        gameOver: gameOver,
+        hold: hold,
+        next: queue.length ? queue[0] : null
+      };
+    }
+  },
+  gameTest: {
+    configurable: true,
+    get: function () {
+      return {
+        reset: function () { initGame(); autoGravity = false; },
+        setBoard: function (b) {
+          for (var r = 0; r < ROWS; r++)
+            for (var c = 0; c < COLS; c++)
+              board[r][c] = b[r][c] ? 1 : 0;
+        },
+        spawn: function (t) {
+          cur = makePiece(t);
+          resetLock();
+        },
+        current: function () {
+          if (!cur) return null;
+          var cells = SHAPES[cur.type][cur.rot], out = [];
+          for (var i = 0; i < cells.length; i++)
+            out.push([cur.y + cells[i][0], cur.x + cells[i][1]]);
+          return { type: cur.type, cells: out };
+        },
+        ghost: function () {
+          if (!cur) return null;
+          var gy = ghostY();
+          var cells = SHAPES[cur.type][cur.rot], out = [];
+          for (var i = 0; i < cells.length; i++)
+            out.push([gy + cells[i][0], cur.x + cells[i][1]]);
+          return { cells: out };
+        }
+      };
+    }
+  }
+});
+
+/* ---------- Start ---------- */
+function fit() {
+  var s = Math.max(1, Math.min(Math.floor(window.innerWidth / W), Math.floor((window.innerHeight - 60) / H)));
+  cv.style.width = (W * s) + "px";
+  cv.style.height = (H * s) + "px";
+}
+window.addEventListener("resize", fit);
+fit();
+
+initGame();
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
