@@ -127,6 +127,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - 6bit mit Budget 24k, Wiederholung 2: 126/128 in 7,6 Minuten.
 - `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit` mit T14-Einstellung: 126/128 in 11,4 Minuten, RAM-Spitze 46 GB.
 - 6bit ohne Unteragenten, Wiederholung 2: 106/128 in 10,4 Minuten; Punkte- und Levelsystem fehlt von Anfang an.
+- `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0), Wiederholung 3: 122/128 in 13,4 Minuten. Drei Läufe: 116, 126, 122.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

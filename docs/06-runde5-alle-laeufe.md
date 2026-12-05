@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 00:05. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 00:06. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -351,5 +351,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **6bit mit Budget 24k, Wiederholung 2: 126/128 in 7,6 min**, 58k Tokens. Budget nicht erreicht. Zusammen mit Lauf 1 (124 in 16,5 min): 24k liegt zwischen 16k und 32k.
 - **`Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit` (T14-Einstellung): 126/128 in 11,4 min**, 60k Tokens, RAM-Spitze 46 GB. Lädt in Splash ohne Probleme (Standard-Tokenizer ergänzt). Kurze Denkblöcke (max. 9k), nur T-Spin Double fehlt. Bestes unzensiertes MLX-Modell bisher.
 - **6bit ohne Unteragenten, Wiederholung 2: 106/128** in 10,4 min. Punkte- und Levelsystem fehlt seit A (tetris_score, level_up, level_multiplier, highscore). Zusammen mit Lauf 1 (81): die Sperre der Unteragenten hilft nicht – eher im Gegenteil.
+- **dealignai Q8_0, Wiederholung 3: 122/128** in 13,4 min, 106k Tokens. A ohne Punkte-/Levelsystem (in B nachgeholt), in D fehlen Bot-Funktionen. Drei Läufe: 116, 126, 122 – Median 122, gleichmäßig, aber nicht ganz auf 6bit-Niveau.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
