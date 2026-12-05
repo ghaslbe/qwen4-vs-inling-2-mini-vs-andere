@@ -5,31 +5,31 @@ H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(os.path.dirna
 L = 'M5 Max'
 # key -> (Anzeigename, Engine, Einstellungen, Preis-Platzhalter, Notiz)
 META = {
- 'strata/qwen3.8-flash-next-iq3_s': ('Qwen3.8-Flash-Next IQ3_S', 'Strata', 'Denkstufe Standard, 64k', L, 'D-Limit verlängert (29 min)'),
- 'splash/inkling-2-mini-4bit-low': ('Inkling-2-Mini 4bit', 'Splash 1.7.5', 'low, 64k, KV int8', L, ''),
- 'splash/inkling-2-mini-4bit-low-kvbf16': ('Inkling-2-Mini 4bit', 'Splash 1.7.6', 'low, 64k, **KV bf16**, cached-states exact', L, 'C/D-Limit 30 min, aber innerhalb der alten Limits fertig'),
- 'omlx/qwen4-35b-a3b-4bit': ('Qwen4 4bit (mlx-community)', 'oMLX 0.8.5', 'low, 128k, Ausgabe 64k', L, 'früher Stand am Tag der Veröffentlichung; C/D ohne Limit'),
- 'llamacpp/qwen4-35b-a3b-q6_k': ('Qwen4 Q6_K (DevQuasar)', 'llama.cpp b12974', 'low, 128k, Ausgabe 64k', L, ''),
- 'llamacpp/qwen4-35b-a3b-abliterated-mix33g': ('Qwen4 abliterated Mix-33G (orcarouter)', 'llama.cpp b12974', 'low, 128k, Ausgabe 64k', L, ''),
- 'splash/qwen4-35b-a3b-4bit-low': ('Qwen4 4bit (mlx-community)', 'Splash 1.7.6', 'low, 128k, KV int8', L, ''),
- 'splash/qwen4-35b-a3b-abliterated': ('Qwen4 abliterated Mix-33G (orcarouter)', 'Splash 1.7.6', 'low, 128k, KV int8', L, ''),
- 'splash/qwen4-35b-a3b-4bit-high': ('Qwen4 4bit (mlx-community)', 'Splash 1.7.6', '**high**, presence 0, 256k, Ausgabe 128k, KV int8', L, 'Qwen-Empfehlung'),
- 'splash/qwen4-35b-a3b-4bit-high-kvbf16': ('Qwen4 4bit (mlx-community)', 'Splash 1.7.6', '**high**, presence 0, 256k, Ausgabe 128k, **KV bf16**', L, 'Qwen-Empfehlung + genauer KV-Cache'),
- 'splash/qwen4-35b-a3b-4bit-low-kvbf16': ('Qwen4 4bit (mlx-community)', 'Splash 1.7.6', 'low, 128k, **KV bf16**, cached-states exact', L, ''),
+ 'strata/qwen3.8-flash-next-iq3_s': ('Qwen3.8-Flash-Next IQ3_S [ISTA-DASLab, Strata]', 'Strata', 'Denkstufe Standard, 64k', L, 'D-Limit verlängert (29 min)'),
+ 'splash/inkling-2-mini-4bit-low': ('Inkling-2-Mini 4bit [mlx-community]', 'Splash 1.7.5', 'low, 64k, KV int8', L, ''),
+ 'splash/inkling-2-mini-4bit-low-kvbf16': ('Inkling-2-Mini 4bit [mlx-community]', 'Splash 1.7.6', 'low, 64k, **KV bf16**, cached-states exact', L, 'C/D-Limit 30 min, aber innerhalb der alten Limits fertig'),
+ 'omlx/qwen4-35b-a3b-4bit': ('Qwen4 4bit [mlx-community]', 'oMLX 0.8.5', 'low, 128k, Ausgabe 64k', L, 'früher Stand am Tag der Veröffentlichung; C/D ohne Limit'),
+ 'llamacpp/qwen4-35b-a3b-q6_k': ('Qwen4 Q6_K GGUF [DevQuasar]', 'llama.cpp b12974', 'low, 128k, Ausgabe 64k', L, ''),
+ 'llamacpp/qwen4-35b-a3b-abliterated-mix33g': ('Qwen4 abliterated Mix-33G GGUF [orcarouter]', 'llama.cpp b12974', 'low, 128k, Ausgabe 64k', L, ''),
+ 'splash/qwen4-35b-a3b-4bit-low': ('Qwen4 4bit [mlx-community]', 'Splash 1.7.6', 'low, 128k, KV int8', L, ''),
+ 'splash/qwen4-35b-a3b-abliterated': ('Qwen4 abliterated Mix-33G GGUF [orcarouter]', 'Splash 1.7.6', 'low, 128k, KV int8', L, ''),
+ 'splash/qwen4-35b-a3b-4bit-high': ('Qwen4 4bit [mlx-community]', 'Splash 1.7.6', '**high**, presence 0, 256k, Ausgabe 128k, KV int8', L, 'Qwen-Empfehlung'),
+ 'splash/qwen4-35b-a3b-4bit-high-kvbf16': ('Qwen4 4bit [mlx-community]', 'Splash 1.7.6', '**high**, presence 0, 256k, Ausgabe 128k, **KV bf16**', L, 'Qwen-Empfehlung + genauer KV-Cache'),
+ 'splash/qwen4-35b-a3b-4bit-low-kvbf16': ('Qwen4 4bit [mlx-community]', 'Splash 1.7.6', 'low, 128k, **KV bf16**, cached-states exact', L, ''),
  'openrouter/claude-sonnet-4.6': ('Claude Sonnet 4.6', 'OpenRouter', 'Standard', None, '+0,66 $ für einen verworfenen ersten Lauf'),
  'openrouter/claude-sonnet-5': ('Claude Sonnet 5', 'OpenRouter', 'Standard', None, ''),
  'openrouter/gpt-5.6-luna': ('GPT-5.6-luna', 'OpenRouter', 'Standard', None, ''),
  'openrouter/glm-5.3-flash': ('GLM-5.3-flash', 'OpenRouter', 'Standard', None, ''),
- 'openrouter/inkling-2-mini-low': ('Inkling-2-Mini (FP4/NVFP4)', 'OpenRouter', 'low', None, ''),
+ 'openrouter/inkling-2-mini-low': ('Inkling-2-Mini FP4/NVFP4 [OpenRouter]', 'OpenRouter', 'low', None, ''),
 }
 NOT_RUN = [
- ('`dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit`', 'Splash 1.7.6', 'lädt nicht: „missing source tensor: language_model.model.layers.1.ple.conv1d.weight“. Das Modell ist für vMLX gebaut (eigener Modelltyp `qwen4_exp`, Tensornamen wie `ple.conv1d_weight`, N-Gramm-Tabelle in `ple-*.safetensors`). Nicht umgebaut, da dafür 47 GB Gewichte umgeschrieben werden müssten.'),
- ('Qwen4 4bit', 'LM Studio (mlx-llm 1.15.2)', 'lädt nicht: „Model type qwen4_moe not supported“'),
- ('Qwen4 Q6_K (DevQuasar)', 'Splash 1.7.6', 'lädt nicht: Q6_K-Tensoren `hc_*_inject` nicht unterstützt'),
- ('Qwen4 MXFP4 (Chungulus)', 'Splash 1.7.6', 'ohne presence-Strafe: Denkschleife in A (65.536 Tokens), keine Datei; mit der T14-Einstellung (presence 1,0, Budget 32k) läuft es durch: 107/128'),
- ('Qwen4 4bit (mlx-community), Denkstufe **high**, presence 0', 'Splash 1.7.6, KV int8', 'Denkschleife in A: eine Antwort mit 131.072 Tokens (441 tok/s, 8,3 Tokens/Zyklus = sich wiederholender Text), keine Datei'),
- ('Qwen4 4bit (mlx-community), Denkstufe **high**, presence 0', 'Splash 1.7.6, KV bf16', 'A: erster Entwurf (21.611 Tokens), danach Denkschleife mit 131.072 Tokens (518 tok/s, 8,9 Tokens/Zyklus), keine Datei'),
- ('Qwen4 4bit (mlx-community), Denkstufe low', 'Splash 1.7.6, KV bf16', 'Denkschleife gleich in der ersten Antwort von A (65.536 Tokens, 278 tok/s), keine Datei. Derselbe Aufbau mit KV int8 lief vorher sauber (117/128): Qwen4 4bit gerät zufällig in Schleifen'),
+ ('Qwen4 Uncensored MLX-6bit [dealign]', 'Splash 1.7.6', 'lädt nicht: „missing source tensor: language_model.model.layers.1.ple.conv1d.weight“. Das Modell ist für vMLX gebaut (eigener Modelltyp `qwen4_exp`, Tensornamen wie `ple.conv1d_weight`, N-Gramm-Tabelle in `ple-*.safetensors`). Nicht umgebaut, da dafür 47 GB Gewichte umgeschrieben werden müssten.'),
+ ('Qwen4 4bit [mlx-community]', 'LM Studio (mlx-llm 1.15.2)', 'lädt nicht: „Model type qwen4_moe not supported“'),
+ ('Qwen4 Q6_K GGUF [DevQuasar]', 'Splash 1.7.6', 'lädt nicht: Q6_K-Tensoren `hc_*_inject` nicht unterstützt'),
+ ('Qwen4 MXFP4 [Chungulus]', 'Splash 1.7.6', 'ohne presence-Strafe: Denkschleife in A (65.536 Tokens), keine Datei; mit der T14-Einstellung (presence 1,0, Budget 32k) läuft es durch: 107/128'),
+ ('Qwen4 4bit [mlx-community], Denkstufe **high**, presence 0', 'Splash 1.7.6, KV int8', 'Denkschleife in A: eine Antwort mit 131.072 Tokens (441 tok/s, 8,3 Tokens/Zyklus = sich wiederholender Text), keine Datei'),
+ ('Qwen4 4bit [mlx-community], Denkstufe **high**, presence 0', 'Splash 1.7.6, KV bf16', 'A: erster Entwurf (21.611 Tokens), danach Denkschleife mit 131.072 Tokens (518 tok/s, 8,9 Tokens/Zyklus), keine Datei'),
+ ('Qwen4 4bit [mlx-community], Denkstufe low', 'Splash 1.7.6, KV bf16', 'Denkschleife gleich in der ersten Antwort von A (65.536 Tokens, 278 tok/s), keine Datei. Derselbe Aufbau mit KV int8 lief vorher sauber (117/128): Qwen4 4bit gerät zufällig in Schleifen'),
 ]
 def tps(model):
     d = os.path.join(H, 'runs-r5', model.replace('/', '_'), 'r5'); tot = dur = 0
@@ -42,25 +42,33 @@ def tps(model):
             elif e.get('type') == 'step_finish' and st:
                 tk = e['part'].get('tokens', {}); tot += tk.get('output', 0) + tk.get('reasoning', 0); dur += (e['timestamp'] - st) / 1000
     return round(tot / dur) if dur else None
+SHORT = {'mlx-community/Qwen4-35B-A3B-4bit': 'Qwen4 4bit [mlx-community]', 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp': 'Qwen4 oQ4e [mlx-community]',
+         'mlx-community/Qwen4-35B-A3B-oQ6e-mtp': 'Qwen4 oQ6e [mlx-community]', 'mlx-community/Qwen4-35B-A3B-6bit': 'Qwen4 6bit [mlx-community]',
+         'local/qwen4-35b-a3b-abliterated': 'Qwen4 abliterated Mix-33G GGUF [orcarouter]', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB': 'Qwen4 abliterated MLX-43GB [orcarouter]',
+         'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4': 'Qwen4 Uncensored MXFP4 [Chungulus]', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4': 'Qwen4 MXFP4 [Chungulus]',
+         'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit': 'Qwen4 Uncensored MLX-6bit [dealign]', 'local/qwen4-35b-a3b-uncensored-dealignai-q8_0': 'Qwen4 Uncensored Q8_0 GGUF [dealignai]'}
+def sname(mid):  # eindeutiger Kurzname; unbekannte Modelle erscheinen mit vollem Namen
+    return SHORT.get(mid) or mid
+
 # Kurzname -> vollständiger Name / Link (für die Liste am Ende)
 HF = 'https://huggingface.co/'
 FULLNAMES = [
- ('Qwen4 6bit', 'mlx-community/Qwen4-35B-A3B-6bit', 'MLX, 6 Bit', HF + 'mlx-community/Qwen4-35B-A3B-6bit'),
- ('Qwen4 oQ4e', 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp', 'MLX, oQ4e (gemischt, Ø 4,8 Bit)', HF + 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp'),
- ('Qwen4 oQ6e', 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp', 'MLX, oQ6e (gemischt)', HF + 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp'),
- ('Qwen4 4bit', 'mlx-community/Qwen4-35B-A3B-4bit', 'MLX, 4 Bit', HF + 'mlx-community/Qwen4-35B-A3B-4bit'),
- ('Qwen4 MXFP4', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4', 'MLX, MXFP4', HF + 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4'),
- ('Qwen4 Uncensored MXFP4', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4', 'MLX, MXFP4', HF + 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4'),
- ('Qwen4 abliterated MLX-43GB', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB', 'MLX, gemischt', HF + 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB'),
- ('Qwen4 abliterated Mix-33G', 'orcarouter/Qwen4-35B-A3B-abliterated-GGUF, Datei Qwen4-35B-A3B-abliterated-Mix-33G.gguf', 'GGUF, gemischt', HF + 'orcarouter/Qwen4-35B-A3B-abliterated-GGUF'),
- ('Qwen4 Uncensored Q8_0', 'dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF, Datei Qwen4-35B-A3B-Q8_0.gguf', 'GGUF, Q8_0 (kritische Tensoren BF16)', HF + 'dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF'),
- ('Qwen4 Uncensored 6bit (dealign)', 'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit', 'MLX für vMLX, lädt in Splash nicht', HF + 'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit'),
- ('Qwen4 Q6_K', 'DevQuasar/Qwen.Qwen4-35B-A3B-GGUF, Datei Qwen.Qwen4-35B-A3B.f16.gguf.Q6_K.gguf', 'GGUF, Q6_K', HF + 'DevQuasar/Qwen.Qwen4-35B-A3B-GGUF'),
- ('Qwen4 UD-Q4_K_XL', 'unsloth/Qwen4-35B-A3B-GGUF, Datei Qwen4-35B-A3B-UD-Q4_K_XL', 'GGUF, UD-Q4_K_XL', HF + 'unsloth/Qwen4-35B-A3B-GGUF'),
+ ('Qwen4 6bit [mlx-community]', 'mlx-community/Qwen4-35B-A3B-6bit', 'MLX, 6 Bit', HF + 'mlx-community/Qwen4-35B-A3B-6bit'),
+ ('Qwen4 oQ4e [mlx-community]', 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp', 'MLX, oQ4e (gemischt, Ø 4,8 Bit)', HF + 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp'),
+ ('Qwen4 oQ6e [mlx-community]', 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp', 'MLX, oQ6e (gemischt)', HF + 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp'),
+ ('Qwen4 4bit [mlx-community]', 'mlx-community/Qwen4-35B-A3B-4bit', 'MLX, 4 Bit', HF + 'mlx-community/Qwen4-35B-A3B-4bit'),
+ ('Qwen4 MXFP4 [Chungulus]', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4', 'MLX, MXFP4', HF + 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4'),
+ ('Qwen4 Uncensored MXFP4 [Chungulus]', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4', 'MLX, MXFP4', HF + 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4'),
+ ('Qwen4 abliterated MLX-43GB [orcarouter]', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB', 'MLX, gemischt', HF + 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB'),
+ ('Qwen4 abliterated Mix-33G GGUF [orcarouter]', 'orcarouter/Qwen4-35B-A3B-abliterated-GGUF, Datei Qwen4-35B-A3B-abliterated-Mix-33G.gguf', 'GGUF, gemischt', HF + 'orcarouter/Qwen4-35B-A3B-abliterated-GGUF'),
+ ('Qwen4 Uncensored Q8_0 GGUF [dealignai]', 'dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF, Datei Qwen4-35B-A3B-Q8_0.gguf', 'GGUF, Q8_0 (kritische Tensoren BF16)', HF + 'dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF'),
+ ('Qwen4 Uncensored MLX-6bit [dealign]', 'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit', 'MLX für vMLX, lädt in Splash nicht', HF + 'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit'),
+ ('Qwen4 Q6_K GGUF [DevQuasar]', 'DevQuasar/Qwen.Qwen4-35B-A3B-GGUF, Datei Qwen.Qwen4-35B-A3B.f16.gguf.Q6_K.gguf', 'GGUF, Q6_K', HF + 'DevQuasar/Qwen.Qwen4-35B-A3B-GGUF'),
+ ('Qwen4 UD-Q4_K_XL GGUF [unsloth]', 'unsloth/Qwen4-35B-A3B-GGUF, Datei Qwen4-35B-A3B-UD-Q4_K_XL', 'GGUF, UD-Q4_K_XL', HF + 'unsloth/Qwen4-35B-A3B-GGUF'),
  ('DFlash2-Draft (alle Qwen4-Läufe in Splash)', 'RadixArk/Qwen4-35B-A3B-Dflash2', 'MLX, Draft-Modell für spekulatives Dekodieren', HF + 'RadixArk/Qwen4-35B-A3B-Dflash2'),
- ('Inkling-2-Mini 4bit', 'mlx-community/Inkling-2-Mini-4bit', 'MLX, 4 Bit', HF + 'mlx-community/Inkling-2-Mini-4bit'),
- ('Qwen3.8-Flash-Next IQ3_S', 'Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (GSQ-RCO-Reihe von ISTA-DASLab, über die Strata-App geladen)', 'GGUF, IQ3_S', HF + 'ISTA-DASLab'),
- ('Inkling-2-Mini (OpenRouter)', 'thinkingmachines/inkling-2-mini', 'Cloud, FP4/NVFP4', 'https://openrouter.ai/thinkingmachines/inkling-2-mini'),
+ ('Inkling-2-Mini 4bit [mlx-community]', 'mlx-community/Inkling-2-Mini-4bit', 'MLX, 4 Bit', HF + 'mlx-community/Inkling-2-Mini-4bit'),
+ ('Qwen3.8-Flash-Next IQ3_S [ISTA-DASLab, Strata]', 'Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (GSQ-RCO-Reihe von ISTA-DASLab, über die Strata-App geladen)', 'GGUF, IQ3_S', HF + 'ISTA-DASLab'),
+ ('Inkling-2-Mini FP4/NVFP4 [OpenRouter]', 'thinkingmachines/inkling-2-mini', 'Cloud, FP4/NVFP4', 'https://openrouter.ai/thinkingmachines/inkling-2-mini'),
  ('Claude Sonnet 4.6', 'anthropic/claude-sonnet-4.6', 'Cloud', 'https://openrouter.ai/anthropic/claude-sonnet-4.6'),
  ('Claude Sonnet 5', 'anthropic/claude-sonnet-5', 'Cloud', 'https://openrouter.ai/anthropic/claude-sonnet-5'),
  ('GPT-5.6-luna', 'openai/gpt-5.6-luna', 'Cloud', 'https://openrouter.ai/openai/gpt-5.6-luna'),
@@ -78,15 +86,13 @@ for l in open(os.path.join(H, 'results-r5.jsonl')):
     if not all((r.get(p) or {}).get('test') for p in 'abcd'): continue
     if m not in META and 'tune' in r:
         t = r['tune']; mid = t.get('model', 'mlx-community/Qwen4-35B-A3B-4bit')
-        short = {'mlx-community/Qwen4-35B-A3B-4bit': 'Qwen4 4bit', 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp': 'Qwen4 oQ4e', 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp': 'Qwen4 oQ6e',
-                 'mlx-community/Qwen4-35B-A3B-6bit': 'Qwen4 6bit', 'local/qwen4-35b-a3b-abliterated': 'Qwen4 abliterated Mix-33G', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB': 'Qwen4 abliterated MLX-43GB', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4': 'Qwen4 Uncensored MXFP4', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4': 'Qwen4 MXFP4', 'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit': 'Qwen4 Uncensored 6bit (dealign)', 'local/qwen4-35b-a3b-uncensored-dealignai-q8_0': 'Qwen4 Uncensored Q8_0 (dealignai, GGUF)'}.get(mid, mid)
         a = t['splash_args']; kv = 'KV bf16' if 'bf16' in a else 'KV int8'
         import re as _re
         pp = _re.search(r'presence_penalty=([0-9.]+)', a); bd = _re.search(r'budget (\d+)', a)
         tp = _re.search(r'temperature=([0-9.]+)', a)
         cfg = f"{t['effort']}, {kv}, presence {pp.group(1).replace('.', ',') if pp else '0'}" + (f", Budget {int(bd.group(1))//1024}k" if bd else '') + (f", Temp {tp.group(1).replace('.', ',')}" if tp else '') + (', ohne Unteragenten' if t.get('deny_task') else '')
         lab = m.split('/', 1)[1]; tag = runlab(m)
-        META[m] = (f"{short} ({cfg}){' · ' + tag if tag else ''}", 'Splash 1.7.6', cfg, L, t.get('desc', ''))
+        META[m] = (f"{sname(mid)} ({cfg}){' · ' + tag if tag else ''}", 'Splash 1.7.6', cfg, L, t.get('desc', ''))
     if m not in META: continue
     rows.append(r)
 rows = {r['model']: r for r in rows}.values()  # letzter Eintrag pro Modell
@@ -118,7 +124,7 @@ if tun:
         t = r['tune']; sc = [((r.get(p) or {}).get('test') or {}).get('score') or '–' for p in 'abcd']
         pts = sum(sc_(x) for x in sc if x != '–'); wall = sum((r.get(p) or {}).get('wall_s') or 0 for p in 'abcd'); tok = sum((r.get(p) or {}).get('tokens') or 0 for p in 'abcd')
         ok = 'komplett' if r.get('status') == 'ok' and '–' not in sc else 'Abbruch (' + (r.get('status') or '?') + ')'
-        o.append(f"| {runlab(r['model'])} | {'Chungulus 6bit' if 'Chungulus' in t.get('model', '') and '6bit' in t.get('model', '') else 'dealignai Q8_0' if 'dealignai' in t.get('model', '') else 'dealign 6bit' if 'dealign' in t.get('model', '') else 'abliterated MLX-43GB' if 'MLX-43GB' in t.get('model', '') else 'Uncensored MXFP4' if 'Uncensored-MLX-MXFP4' in t.get('model', '') else 'MXFP4' if 'MLX-MXFP4' in t.get('model', '') else 'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else 'oQ6e MLX' if 'oQ6e' in t.get('model', '') else '6bit MLX' if '6bit' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
+        o.append(f"| {runlab(r['model'])} | {sname(t.get('model', 'mlx-community/Qwen4-35B-A3B-4bit'))} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
     def phase_tok(model):
         d = os.path.join(H, 'runs-r5', model.replace('/', '_'), 'r5'); res = {}
         for ph in 'abcd':
@@ -138,7 +144,7 @@ if tun:
         t = r['tune']; pt = phase_tok(r['model'])
         if len(pt) < 4 or not all(((r.get(p) or {}).get('test') or {}).get('score') for p in 'abcd'): continue
         bd = _re2.search(r'budget (\d+)', t['splash_args']); bd = int(bd.group(1)) if bd else None; mx = max(v[2] for v in pt.values())
-        mdl = 'Chungulus 6bit' if 'Chungulus' in t.get('model', '') and '6bit' in t.get('model', '') else 'dealignai Q8_0' if 'dealignai' in t.get('model', '') else 'dealign 6bit' if 'dealign' in t.get('model', '') else 'abliterated MLX-43GB' if 'MLX-43GB' in t.get('model', '') else 'Uncensored MXFP4' if 'Uncensored-MLX-MXFP4' in t.get('model', '') else 'MXFP4' if 'MLX-MXFP4' in t.get('model', '') else 'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e' if 'oQ4e' in t.get('model', '') else 'oQ6e' if 'oQ6e' in t.get('model', '') else '6bit' if '6bit' in t.get('model', '') else '4bit'
+        mdl = sname(t.get('model', 'mlx-community/Qwen4-35B-A3B-4bit'))
         cells = ' | '.join(f"{r[p]['test']['score'].split('/')[0]} · {pt[p][0]/1000:.0f}k / {pt[p][1]/1000:.0f}k · {pt[p][3]}" for p in 'abcd')
         o.append(f"| {runlab(r['model'])} | {mdl} | {t['desc']} | {cells} | {sum(v[0] for v in pt.values())/1000:.0f}k | {sum(v[1] for v in pt.values())/1000:.0f}k | " + (f"**{mx/1000:.1f}k**" if bd and mx >= bd - 8 else f"{mx/1000:.1f}k").replace('.', ',') + " |")
     import statistics as st
