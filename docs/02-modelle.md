@@ -22,7 +22,7 @@ Speicherort auf dem Rechner: externe SSD, `/Volumes/T7minimac/lm-studio-models/<
 | Qwen4 oQ4e | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | MLX | oQ4e, gemischt, Ø 4,8 Bit | 35,2 GB | Splash |
 | Qwen4 oQ6e | `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | MLX | oQ6e, gemischt | 48,7 GB | Splash (128/128) |
 | Qwen4 6bit | `mlx-community/Qwen4-35B-A3B-6bit` | MLX | 6 Bit | 46,1 GB | Splash (128/128) |
-| Qwen4 MXFP4 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (Denkschleife) |
+| Qwen4 MXFP4 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (ohne presence Denkschleife, mit T14-Einstellung 107/128) |
 | Qwen4 abliterated MLX-43GB | `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` | MLX | gemischt (Basis 4 Bit, die meisten Tensoren 8 Bit, einige 6 und 5 Bit) | 43 GB | Splash (122/128) |
 | Qwen4 Uncensored 6bit (dealign) | `dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit` | MLX | 6 Bit (affine), N-Gramm-Tabelle in eigenen Dateien (`ple-*.safetensors`) | 47 GB | Splash: lädt nicht (für vMLX gebaut) |
 | Qwen4 Uncensored MXFP4 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (43/128) |
