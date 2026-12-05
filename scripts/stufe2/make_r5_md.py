@@ -42,6 +42,31 @@ def tps(model):
             elif e.get('type') == 'step_finish' and st:
                 tk = e['part'].get('tokens', {}); tot += tk.get('output', 0) + tk.get('reasoning', 0); dur += (e['timestamp'] - st) / 1000
     return round(tot / dur) if dur else None
+# Kurzname -> vollständiger Name / Link (für die Liste am Ende)
+HF = 'https://huggingface.co/'
+FULLNAMES = [
+ ('Qwen4 6bit', 'mlx-community/Qwen4-35B-A3B-6bit', 'MLX, 6 Bit', HF + 'mlx-community/Qwen4-35B-A3B-6bit'),
+ ('Qwen4 oQ4e', 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp', 'MLX, oQ4e (gemischt, Ø 4,8 Bit)', HF + 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp'),
+ ('Qwen4 oQ6e', 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp', 'MLX, oQ6e (gemischt)', HF + 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp'),
+ ('Qwen4 4bit', 'mlx-community/Qwen4-35B-A3B-4bit', 'MLX, 4 Bit', HF + 'mlx-community/Qwen4-35B-A3B-4bit'),
+ ('Qwen4 MXFP4', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4', 'MLX, MXFP4', HF + 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4'),
+ ('Qwen4 Uncensored MXFP4', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4', 'MLX, MXFP4', HF + 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4'),
+ ('Qwen4 abliterated MLX-43GB', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB', 'MLX, gemischt', HF + 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB'),
+ ('Qwen4 abliterated Mix-33G', 'orcarouter/Qwen4-35B-A3B-abliterated-GGUF, Datei Qwen4-35B-A3B-abliterated-Mix-33G.gguf', 'GGUF, gemischt', HF + 'orcarouter/Qwen4-35B-A3B-abliterated-GGUF'),
+ ('Qwen4 Uncensored Q8_0', 'dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF, Datei Qwen4-35B-A3B-Q8_0.gguf', 'GGUF, Q8_0 (kritische Tensoren BF16)', HF + 'dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF'),
+ ('Qwen4 Uncensored 6bit (dealign)', 'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit', 'MLX für vMLX, lädt in Splash nicht', HF + 'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit'),
+ ('Qwen4 Q6_K', 'DevQuasar/Qwen.Qwen4-35B-A3B-GGUF, Datei Qwen.Qwen4-35B-A3B.f16.gguf.Q6_K.gguf', 'GGUF, Q6_K', HF + 'DevQuasar/Qwen.Qwen4-35B-A3B-GGUF'),
+ ('Qwen4 UD-Q4_K_XL', 'unsloth/Qwen4-35B-A3B-GGUF, Datei Qwen4-35B-A3B-UD-Q4_K_XL', 'GGUF, UD-Q4_K_XL', HF + 'unsloth/Qwen4-35B-A3B-GGUF'),
+ ('DFlash2-Draft (alle Qwen4-Läufe in Splash)', 'RadixArk/Qwen4-35B-A3B-Dflash2', 'MLX, Draft-Modell für spekulatives Dekodieren', HF + 'RadixArk/Qwen4-35B-A3B-Dflash2'),
+ ('Inkling-2-Mini 4bit', 'mlx-community/Inkling-2-Mini-4bit', 'MLX, 4 Bit', HF + 'mlx-community/Inkling-2-Mini-4bit'),
+ ('Qwen3.8-Flash-Next IQ3_S', 'Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (GSQ-RCO-Reihe von ISTA-DASLab, über die Strata-App geladen)', 'GGUF, IQ3_S', HF + 'ISTA-DASLab'),
+ ('Inkling-2-Mini (OpenRouter)', 'thinkingmachines/inkling-2-mini', 'Cloud, FP4/NVFP4', 'https://openrouter.ai/thinkingmachines/inkling-2-mini'),
+ ('Claude Sonnet 4.6', 'anthropic/claude-sonnet-4.6', 'Cloud', 'https://openrouter.ai/anthropic/claude-sonnet-4.6'),
+ ('Claude Sonnet 5', 'anthropic/claude-sonnet-5', 'Cloud', 'https://openrouter.ai/anthropic/claude-sonnet-5'),
+ ('GPT-5.6-luna', 'openai/gpt-5.6-luna', 'Cloud', 'https://openrouter.ai/openai/gpt-5.6-luna'),
+ ('GLM-5.3-flash', 'z-ai/glm-5.3-flash', 'Cloud', 'https://openrouter.ai/z-ai/glm-5.3-flash'),
+]
+
 def runlab(model):
     lab = model.split('/', 1)[1]
     return ('T' + lab.split('-')[1][1:]) if lab.startswith('tune-') else ('Seed ' + lab.rsplit('-seed', 1)[1]) if '-seed' in lab else ('Wdh. ' + lab.rsplit('-w', 1)[1]) if lab.startswith('m-') else lab
@@ -74,7 +99,7 @@ for r in rows:
 tab.sort(key=lambda x: (-x['pts'], x['wall']))
 o = [f"# Runde 5: alle Läufe\n\nAutomatisch erzeugt von `stage2/make_r5_md.py`, Stand {time.strftime('%d.%m.%Y %H:%M')}. Aufgaben und Prüfkriterien: `TESTS.md`.\n",
      "Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).\n",
-     "## Gesamttabelle\n", "Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe tragen ihre Nummer (T…), Wiederholungen der Testreihe „Wdh. n“. Jede Zeile ist **ein** Lauf; wie stark dieselbe Einstellung streut, zeigt der Abschnitt „Zusammenfassung je Einstellung“ weiter unten.\n", "| Modell | Engine | Punkte | Dauer | Tokens | Ø tok/s | Preis |", "|---|---|---|---|---|---|---|"]
+     "## Gesamttabelle\n", "Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe tragen ihre Nummer (T…), Wiederholungen der Testreihe „Wdh. n“. Die vollständigen Modellnamen mit Link stehen unten unter „Modelle: Kurzname → vollständiger Name“. Jede Zeile ist **ein** Lauf; wie stark dieselbe Einstellung streut, zeigt der Abschnitt „Zusammenfassung je Einstellung“ weiter unten.\n", "| Modell | Engine | Punkte | Dauer | Tokens | Ø tok/s | Preis |", "|---|---|---|---|---|---|---|"]
 for t in tab:
     o.append(f"| {t['name']} | {t['eng']} | {t['pts']}/128 | {str(round(t['wall']/60, 1)).replace('.', ',')} min | {t['tok']/1000:.0f}k | {t['tps'] or '–'} | {t['price']} |")
 o += ["\n## Einzelergebnisse\n", "| Modell | Engine | Einstellungen | A | B | C | D | nicht bestanden | Notiz |", "|---|---|---|---|---|---|---|---|---|"]
@@ -127,6 +152,7 @@ if tun:
         ok = [r for r in rs if r.get('status') == 'ok' and all(((r.get(p) or {}).get('test') or {}).get('score') for p in 'abcd')]
         pts = [sum(sc_(r[p]['test']['score']) for p in 'abcd') for r in ok]; wl = [sum(r[p].get('wall_s') or 0 for p in 'abcd') / 60 for r in ok]; tk = [sum(r[p].get('tokens') or 0 for p in 'abcd') / 1000 for r in ok]
         o.append(f"| `{m}` | {e} | `{a.replace('--default-reasoning-effort ' + e, '').strip() or '(Standard)'}` | {len(rs)} | {len(ok)}/{len(rs)} | {stat(pts, lambda x: f'{x:.0f}')} | {stat(wl, lambda x: f'{x:.1f}'.replace('.', ','))} | {stat(tk, lambda x: f'{x:.0f}k')} |")
+o += ["\n## Modelle: Kurzname → vollständiger Name\n", "Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repository bzw. OpenRouter-Modell-ID) mit Link. Weitere Angaben aus LM Studio: [02-modelle.md](02-modelle.md).\n", "| Kurzname | vollständiger Name | Format | Link |", "|---|---|---|---|"] + [f"| {a} | `{b}` | {c} | [{d.replace('https://', '')}]({d}) |" for a, b, c, d in FULLNAMES]
 o += ["\n## Nicht lauffähig\n", "| Modell | Engine | Grund |", "|---|---|---|"] + [f"| {a} | {b} | {c} |" for a, b, c in NOT_RUN]
 o += ["\n## Laufende Erkenntnisse\n",
  "- **KV-Cache-Genauigkeit in Splash ist entscheidend:** Inkling-2-Mini 4bit lokal kam mit KV int8 auf 110/128, mit `--kv-format bf16 --cached-states exact` auf 123/128 bei gleichem Tempo. Die Cloud-Version (FP4) erreichte 126.",

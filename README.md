@@ -45,6 +45,8 @@ Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Eng
 
 „M5 Max“ = lokal gerechnet. Die meisten Zeilen sind Einzelläufe, siehe Abschnitt „Grenzen“ im Protokoll.
 
+Alle Modellnamen vollständig mit Link zu Hugging Face bzw. OpenRouter: [docs/06, Abschnitt „Modelle: Kurzname → vollständiger Name“](docs/06-runde5-alle-laeufe.md#modelle-kurzname--vollständiger-name).
+
 ## Die wichtigsten Erkenntnisse
 
 1. **Die Engine zählt so viel wie das Modell.** Dasselbe Qwen4 kam je nach Engine auf 95, 117 oder 126 Punkte.

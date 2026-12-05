@@ -1,12 +1,12 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 22:11. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 22:16. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
 ## Gesamttabelle
 
-Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe tragen ihre Nummer (T…), Wiederholungen der Testreihe „Wdh. n“. Jede Zeile ist **ein** Lauf; wie stark dieselbe Einstellung streut, zeigt der Abschnitt „Zusammenfassung je Einstellung“ weiter unten.
+Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe tragen ihre Nummer (T…), Wiederholungen der Testreihe „Wdh. n“. Die vollständigen Modellnamen mit Link stehen unten unter „Modelle: Kurzname → vollständiger Name“. Jede Zeile ist **ein** Lauf; wie stark dieselbe Einstellung streut, zeigt der Abschnitt „Zusammenfassung je Einstellung“ weiter unten.
 
 | Modell | Engine | Punkte | Dauer | Tokens | Ø tok/s | Preis |
 |---|---|---|---|---|---|---|
@@ -231,6 +231,33 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [task: deny]` | 1 | 1/1 | 81 | 15,5 | 120k |
 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 43 | 19,3 | 130k |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact` | 1 | 0/1 | – | – | – |
+
+## Modelle: Kurzname → vollständiger Name
+
+Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repository bzw. OpenRouter-Modell-ID) mit Link. Weitere Angaben aus LM Studio: [02-modelle.md](02-modelle.md).
+
+| Kurzname | vollständiger Name | Format | Link |
+|---|---|---|---|
+| Qwen4 6bit | `mlx-community/Qwen4-35B-A3B-6bit` | MLX, 6 Bit | [huggingface.co/mlx-community/Qwen4-35B-A3B-6bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-6bit) |
+| Qwen4 oQ4e | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | MLX, oQ4e (gemischt, Ø 4,8 Bit) | [huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) |
+| Qwen4 oQ6e | `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | MLX, oQ6e (gemischt) | [huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ6e-mtp) |
+| Qwen4 4bit | `mlx-community/Qwen4-35B-A3B-4bit` | MLX, 4 Bit | [huggingface.co/mlx-community/Qwen4-35B-A3B-4bit](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit) |
+| Qwen4 MXFP4 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | MLX, MXFP4 | [huggingface.co/Chungulus/Qwen4-35B-A3B-MLX-MXFP4](https://huggingface.co/Chungulus/Qwen4-35B-A3B-MLX-MXFP4) |
+| Qwen4 Uncensored MXFP4 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | MLX, MXFP4 | [huggingface.co/Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4](https://huggingface.co/Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4) |
+| Qwen4 abliterated MLX-43GB | `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` | MLX, gemischt | [huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB](https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB) |
+| Qwen4 abliterated Mix-33G | `orcarouter/Qwen4-35B-A3B-abliterated-GGUF, Datei Qwen4-35B-A3B-abliterated-Mix-33G.gguf` | GGUF, gemischt | [huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-GGUF](https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-GGUF) |
+| Qwen4 Uncensored Q8_0 | `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF, Datei Qwen4-35B-A3B-Q8_0.gguf` | GGUF, Q8_0 (kritische Tensoren BF16) | [huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF](https://huggingface.co/dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF) |
+| Qwen4 Uncensored 6bit (dealign) | `dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit` | MLX für vMLX, lädt in Splash nicht | [huggingface.co/dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit](https://huggingface.co/dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit) |
+| Qwen4 Q6_K | `DevQuasar/Qwen.Qwen4-35B-A3B-GGUF, Datei Qwen.Qwen4-35B-A3B.f16.gguf.Q6_K.gguf` | GGUF, Q6_K | [huggingface.co/DevQuasar/Qwen.Qwen4-35B-A3B-GGUF](https://huggingface.co/DevQuasar/Qwen.Qwen4-35B-A3B-GGUF) |
+| Qwen4 UD-Q4_K_XL | `unsloth/Qwen4-35B-A3B-GGUF, Datei Qwen4-35B-A3B-UD-Q4_K_XL` | GGUF, UD-Q4_K_XL | [huggingface.co/unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) |
+| DFlash2-Draft (alle Qwen4-Läufe in Splash) | `RadixArk/Qwen4-35B-A3B-Dflash2` | MLX, Draft-Modell für spekulatives Dekodieren | [huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) |
+| Inkling-2-Mini 4bit | `mlx-community/Inkling-2-Mini-4bit` | MLX, 4 Bit | [huggingface.co/mlx-community/Inkling-2-Mini-4bit](https://huggingface.co/mlx-community/Inkling-2-Mini-4bit) |
+| Qwen3.8-Flash-Next IQ3_S | `Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (GSQ-RCO-Reihe von ISTA-DASLab, über die Strata-App geladen)` | GGUF, IQ3_S | [huggingface.co/ISTA-DASLab](https://huggingface.co/ISTA-DASLab) |
+| Inkling-2-Mini (OpenRouter) | `thinkingmachines/inkling-2-mini` | Cloud, FP4/NVFP4 | [openrouter.ai/thinkingmachines/inkling-2-mini](https://openrouter.ai/thinkingmachines/inkling-2-mini) |
+| Claude Sonnet 4.6 | `anthropic/claude-sonnet-4.6` | Cloud | [openrouter.ai/anthropic/claude-sonnet-4.6](https://openrouter.ai/anthropic/claude-sonnet-4.6) |
+| Claude Sonnet 5 | `anthropic/claude-sonnet-5` | Cloud | [openrouter.ai/anthropic/claude-sonnet-5](https://openrouter.ai/anthropic/claude-sonnet-5) |
+| GPT-5.6-luna | `openai/gpt-5.6-luna` | Cloud | [openrouter.ai/openai/gpt-5.6-luna](https://openrouter.ai/openai/gpt-5.6-luna) |
+| GLM-5.3-flash | `z-ai/glm-5.3-flash` | Cloud | [openrouter.ai/z-ai/glm-5.3-flash](https://openrouter.ai/z-ai/glm-5.3-flash) |
 
 ## Nicht lauffähig
 
