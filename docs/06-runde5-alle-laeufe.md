@@ -356,5 +356,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **`Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit` (T14-Einstellung): 126/128 in 11,4 min**, 60k Tokens, RAM-Spitze 46 GB. Lädt in Splash ohne Probleme (Standard-Tokenizer ergänzt). Kurze Denkblöcke (max. 9k), nur T-Spin Double fehlt. Bestes unzensiertes MLX-Modell bisher.
 - **6bit ohne Unteragenten, Wiederholung 2: 106/128** in 10,4 min. Punkte- und Levelsystem fehlt seit A (tetris_score, level_up, level_multiplier, highscore). Zusammen mit Lauf 1 (81): die Sperre der Unteragenten hilft nicht – eher im Gegenteil.
 - **dealignai Q8_0, Wiederholung 3: 122/128** in 13,4 min, 106k Tokens. A ohne Punkte-/Levelsystem (in B nachgeholt), in D fehlen Bot-Funktionen. Drei Läufe: 116, 126, 122 – Median 122, gleichmäßig, aber nicht ganz auf 6bit-Niveau.
+- **6bit mit Temperatur 0,6, Wiederholung 3: 128/128 in 12,4 min.** Drei Läufe: 124, 124, 128 – Median 124, Spanne nur 4 Punkte, Dauer 7,3–12,4 min, kein Ausreißer, keine Unteragenten. Gleichmäßigste 6bit-Einstellung.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
