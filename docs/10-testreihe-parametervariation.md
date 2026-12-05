@@ -104,7 +104,7 @@ Offene Punkte zur Methode:
 ## Phase 3: Übertragen
 
 - Beste Einstellung auf die anderen Quantisierungen (oQ6e, 6bit, abliterated GGUF), je 3 Läufe.
-- Neu dazugekommene Modelle mit derselben Einstellung: `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB`, `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4`, und `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` noch einmal (ohne Wiederholungsstrafe war es in eine Denkschleife geraten).
+- Neu dazugekommene Modelle mit derselben Einstellung: `dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit`, `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB`, `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4`, und `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` noch einmal (ohne Wiederholungsstrafe war es in eine Denkschleife geraten).
 - Beste Einstellung auf llama.cpp und eine neuere oMLX-Version, soweit die Engine die Stellgrößen anbietet.
 - Gegenprobe mit einem zweiten Agenten (Claude Code über `/v1/messages`) und, wenn möglich, einer zweiten Aufgabe.
 
