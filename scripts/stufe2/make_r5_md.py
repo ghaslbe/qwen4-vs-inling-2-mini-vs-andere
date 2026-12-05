@@ -46,7 +46,7 @@ SHORT = {'mlx-community/Qwen4-35B-A3B-4bit': 'Qwen4 4bit [mlx-community]', 'mlx-
          'mlx-community/Qwen4-35B-A3B-oQ6e-mtp': 'Qwen4 oQ6e [mlx-community]', 'mlx-community/Qwen4-35B-A3B-6bit': 'Qwen4 6bit [mlx-community]',
          'local/qwen4-35b-a3b-abliterated': 'Qwen4 abliterated Mix-33G GGUF [orcarouter]', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB': 'Qwen4 abliterated MLX-43GB [orcarouter]',
          'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4': 'Qwen4 Uncensored MXFP4 [Chungulus]', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4': 'Qwen4 MXFP4 [Chungulus]',
-         'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit': 'Qwen4 Uncensored MLX-6bit [dealign]', 'local/qwen4-35b-a3b-uncensored-dealignai-q8_0': 'Qwen4 Uncensored Q8_0 GGUF [dealignai]'}
+         'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit': 'Qwen4 Uncensored MLX-6bit [dealign]', 'local/qwen4-35b-a3b-uncensored-dealignai-q8_0': 'Qwen4 Uncensored Q8_0 GGUF [dealignai]', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit': 'Qwen4 Uncensored 6bit [Chungulus]'}
 def sname(mid):  # eindeutiger Kurzname; unbekannte Modelle erscheinen mit vollem Namen
     return SHORT.get(mid) or mid
 
@@ -58,6 +58,7 @@ FULLNAMES = [
  ('Qwen4 oQ6e [mlx-community]', 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp', 'MLX, oQ6e (gemischt)', HF + 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp'),
  ('Qwen4 4bit [mlx-community]', 'mlx-community/Qwen4-35B-A3B-4bit', 'MLX, 4 Bit', HF + 'mlx-community/Qwen4-35B-A3B-4bit'),
  ('Qwen4 MXFP4 [Chungulus]', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4', 'MLX, MXFP4', HF + 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4'),
+ ('Qwen4 Uncensored 6bit [Chungulus]', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit', 'MLX, 6 Bit', HF + 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit'),
  ('Qwen4 Uncensored MXFP4 [Chungulus]', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4', 'MLX, MXFP4', HF + 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4'),
  ('Qwen4 abliterated MLX-43GB [orcarouter]', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB', 'MLX, gemischt', HF + 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB'),
  ('Qwen4 abliterated Mix-33G GGUF [orcarouter]', 'orcarouter/Qwen4-35B-A3B-abliterated-GGUF, Datei Qwen4-35B-A3B-abliterated-Mix-33G.gguf', 'GGUF, gemischt', HF + 'orcarouter/Qwen4-35B-A3B-abliterated-GGUF'),
@@ -206,6 +207,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **6bit mit Temperatur 0,6, Wiederholung 2: 124/128 in 8,0 min**, 62k Tokens. Zwei Läufe, beide 124 in 7–8 min, kein Ausreißer, keine Unteragenten. Fehlen jeweils nur zwei Wertungsdetails.",
  "- **oQ4e, KV int8, presence 0,5, Budget 16k, Wiederholung 2: 19/128.** Das Spiel stürzt seit A beim Start ab (`TypeError: Cannot read properties of undefined (reading 'fill')`), der Fehler blieb bis D unbemerkt. Erster Lauf derselben Einstellung: 127. Wieder ein unbemerkter Absturz – das häufigste Ausfallmuster des Tages.",
  "- **oQ4e, presence 0,25, Budget 16k, Wiederholung 2: 120/128 in 28,1 min**, 188k Tokens. C und D brauchten je über 11 min (mehrere Denkblöcke am Budget, Unteragenten). Erster Lauf: 128 in 8,7 min. Auch hier riesige Streuung.",
+ "- **6bit mit Budget 24k, Wiederholung 2: 126/128 in 7,6 min**, 58k Tokens. Budget nicht erreicht. Zusammen mit Lauf 1 (124 in 16,5 min): 24k liegt zwischen 16k und 32k.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 # Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten
