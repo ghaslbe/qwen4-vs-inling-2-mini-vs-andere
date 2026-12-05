@@ -19,3 +19,6 @@ DONE
 [TUNE] splash/m-6bit-low-bf16-pp10-b16k-w3: 6bit: low, KV bf16, presence 1.0, Budget 16384 (Wdh. 3)
    -> ok A=25/26 B=27/28 C=28/33 D=31/41
 DONE
+[TUNE] splash/m-oq4e-low-bf16-pp10-b16k-w3: oQ4e: low, KV bf16, presence 1.0, Budget 16384 (Wdh. 3)
+   -> ok A=25/26 B=27/28 C=31/33 D=39/41
+DONE
