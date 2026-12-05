@@ -102,7 +102,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - 2×2, zweiter Lauf (oQ4e, Budget 16k): 0/128. Das Denken in A wurde am Budget abgeschnitten, das danach geschriebene Spiel blockiert beim Start den Browser; alle Prüfungen brechen ab (Neubewertung bestätigt). Das Modell hat den Fehler in B bis D nicht bemerkt. Daraus entstand die Idee für Phase 4 mit Selbsttest.
 - 2×2, dritter Lauf (6bit, Budget 16k, Wiederholung 2): 120/128 in 19,3 Minuten. Das Budget griff in A und C; Fehler nur in C und D. Erster 6bit-Lauf unter 128.
 - 2×2, vierter Lauf (oQ4e, Budget 16k, Wiederholung 2): 128/128 in 8,0 Minuten mit 58k Tokens. Dieselbe Einstellung lieferte vorher 0 und 119 Punkte. Entscheidend war, dass das Modell kurz nachdachte (längster Denkblock 12,3k) und das Budget gar nicht erreichte.
-- 2×2, fünfter Lauf (6bit, Budget 32k, Wiederholung 2): 115/128 in 9,1 Minuten. A bis C stürzten beim Start mit einem TypeError ab, in D behob das Modell den Fehler nebenbei.
+- 2×2, fünfter Lauf (6bit, Budget 32k, Wiederholung 2): 39/128 in 9,1 Minuten. A bis C stürzten beim Start mit einem TypeError ab, in D behob das Modell den Fehler nebenbei.
 - 2×2, sechster Lauf (oQ4e, Budget 32k, Wiederholung 2): 123/128 in 12,4 Minuten.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
