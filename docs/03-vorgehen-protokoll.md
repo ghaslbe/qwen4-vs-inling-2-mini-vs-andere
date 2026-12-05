@@ -111,6 +111,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Feinschliff, erster Lauf (6bit, Budget 32k, ohne Unteragenten): 81/128 in 15,5 Minuten. Erster 6bit-Lauf, der das Budget von 32k erreichte; danach war die Tastatursteuerung kaputt, über alle vier Aufgaben.
 - Feinschliff, zweiter Lauf (6bit, Budget 32k, Temperatur 0,6): 124/128 in 7,3 Minuten mit 63k Tokens, längster Denkblock 14k.
 - Feinschliff, dritter Lauf (6bit, Budget 24k): 124/128 in 16,5 Minuten; in D wurde das Denken am Budget abgeschnitten, danach zähe Nacharbeit.
+- `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` mit T14-Einstellung: 122/128 in 14,2 Minuten, RAM-Spitze 44 GB.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
