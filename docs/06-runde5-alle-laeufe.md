@@ -1,21 +1,35 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 14:37. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 14:38. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
 ## Gesamttabelle
 
+Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe tragen ihre Nummer (T…), Wiederholungen der Testreihe „Wdh. n“. Jede Zeile ist **ein** Lauf; wie stark dieselbe Einstellung streut, zeigt der Abschnitt „Zusammenfassung je Einstellung“ weiter unten.
+
 | Modell | Engine | Punkte | Dauer | Tokens | Ø tok/s | Preis |
 |---|---|---|---|---|---|---|
+| Qwen4 6bit (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | 128/128 | 7,5 min | 71k | 161 | M5 Max |
+| Qwen4 oQ4e (low, KV bf16, presence 1,0, Budget 32k) · T14 | Splash 1.7.6 | 128/128 | 13,7 min | 129k | 159 | M5 Max |
+| Qwen4 oQ6e (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | 128/128 | 14,8 min | 123k | 140 | M5 Max |
 | Qwen3.8-Flash-Next IQ3_S | Strata | 127/128 | 41,4 min | 184k | 83 | M5 Max |
+| Qwen4 abliterated Mix-33G (low, KV bf16, presence 1,0, Budget 16k) · T7 | Splash 1.7.6 | 126/128 | 5,6 min | 48k | 146 | M5 Max |
 | Inkling-2-Mini (FP4/NVFP4) | OpenRouter | 126/128 | 5,8 min | 85k | 298 | 0,07 $ |
+| Qwen4 oQ4e (low, KV int8, presence 1,0, Budget 16k) · T13 | Splash 1.7.6 | 126/128 | 6,5 min | 66k | 175 | M5 Max |
 | Qwen4 Q6_K (DevQuasar) | llama.cpp b12974 | 126/128 | 49,3 min | 174k | 64 | M5 Max |
 | Qwen4 abliterated Mix-33G (orcarouter) | Splash 1.7.6 | 126/128 | 55,5 min | 270k | 82 | M5 Max |
+| Qwen4 abliterated Mix-33G (low, KV bf16, presence 0) · T6 | Splash 1.7.6 | 125/128 | 8,5 min | 77k | 154 | M5 Max |
 | Claude Sonnet 5 | OpenRouter | 125/128 | 68,7 min | 368k | 98 | 6,30 $ |
 | GLM-5.3-flash | OpenRouter | 124/128 | 19,9 min | 124k | 181 | 0,27 $ |
+| Qwen4 oQ4e (low, KV bf16, presence 0,5, Budget 16k) · T12 | Splash 1.7.6 | 123/128 | 4,2 min | 51k | 210 | M5 Max |
 | Inkling-2-Mini 4bit | Splash 1.7.6 | 123/128 | 24,0 min | 195k | 139 | M5 Max |
 | Qwen4 abliterated Mix-33G (orcarouter) | llama.cpp b12974 | 123/128 | 38,1 min | 149k | 72 | M5 Max |
+| Qwen4 oQ4e (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | 122/128 | 38,2 min | 149k | 66 | M5 Max |
+| Qwen4 oQ4e (low, KV bf16, presence 1,5, Budget 16k) · T10 | Splash 1.7.6 | 120/128 | 48,7 min | 59k | 197 | M5 Max |
+| Qwen4 oQ4e (low, KV bf16, presence 1,0, Budget 16k) · T8 | Splash 1.7.6 | 119/128 | 13,4 min | 102k | 128 | M5 Max |
+| Qwen4 4bit (low, KV bf16, presence 1,0, Budget 16k) · T1 | Splash 1.7.6 | 119/128 | 47,5 min | 424k | 151 | M5 Max |
+| Qwen4 oQ4e (high, KV bf16, presence 1,0, Budget 32k) · T11 | Splash 1.7.6 | 118/128 | 15,2 min | 172k | 190 | M5 Max |
 | Qwen4 4bit (mlx-community) | Splash 1.7.6 | 117/128 | 21,8 min | 374k | 289 | M5 Max |
 | GPT-5.6-luna | OpenRouter | 116/128 | 10,0 min | 33k | 123 | 0,10 $ |
 | Inkling-2-Mini 4bit | Splash 1.7.5 | 110/128 | 24,8 min | 172k | 119 | M5 Max |
@@ -26,14 +40,26 @@ Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.l
 
 | Modell | Engine | Einstellungen | A | B | C | D | nicht bestanden | Notiz |
 |---|---|---|---|---|---|---|---|---|
+| Qwen4 6bit (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k | 26/26 | 28/28 | 33/33 | 41/41 | – | 6bit: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) |
+| Qwen4 oQ4e (low, KV bf16, presence 1,0, Budget 32k) · T14 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k | 26/26 | 28/28 | 33/33 | 41/41 | – | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 32k |
+| Qwen4 oQ6e (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k | 26/26 | 28/28 | 33/33 | 41/41 | – | oQ6e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) |
 | Qwen3.8-Flash-Next IQ3_S | Strata | Denkstufe Standard, 64k | 26/26 | 28/28 | 33/33 | 40/41 | board_drawn | D-Limit verlängert (29 min) |
+| Qwen4 abliterated Mix-33G (low, KV bf16, presence 1,0, Budget 16k) · T7 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 16k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double | abliterated: low, KV bf16, presence 1,0, Denk-Budget 16k |
 | Inkling-2-Mini (FP4/NVFP4) | OpenRouter | low | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
+| Qwen4 oQ4e (low, KV int8, presence 1,0, Budget 16k) · T13 | Splash 1.7.6 | low, KV int8, presence 1,0, Budget 16k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double | oQ4e: low, KV int8, presence 1,0, Denk-Budget 16k |
 | Qwen4 Q6_K (DevQuasar) | llama.cpp b12974 | low, 128k, Ausgabe 64k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
 | Qwen4 abliterated Mix-33G (orcarouter) | Splash 1.7.6 | low, 128k, KV int8 | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
+| Qwen4 abliterated Mix-33G (low, KV bf16, presence 0) · T6 | Splash 1.7.6 | low, KV bf16, presence 0 | 25/26 | 27/28 | 32/33 | 41/41 | hold | abliterated: low, KV bf16 (sonst wie gestern, 126/128) |
 | Claude Sonnet 5 | OpenRouter | Standard | 26/26 | 28/28 | 32/33 | 39/41 | combo, board_drawn |  |
 | GLM-5.3-flash | OpenRouter | Standard | 22/26 | 28/28 | 33/33 | 41/41 | single_clear_score, tetris_score, level_up, level_multiplier |  |
+| Qwen4 oQ4e (low, KV bf16, presence 0,5, Budget 16k) · T12 | Splash 1.7.6 | low, KV bf16, presence 0,5, Budget 16k | 25/26 | 27/28 | 32/33 | 39/41 | wall_kick, autoplay | oQ4e: low, KV bf16, presence 0,5, Denk-Budget 16k |
 | Inkling-2-Mini 4bit | Splash 1.7.6 | low, 64k, **KV bf16**, cached-states exact | 26/26 | 28/28 | 32/33 | 37/41 | tspin_double, bot_tetris, bot_fit, autoplay | C/D-Limit 30 min, aber innerhalb der alten Limits fertig |
 | Qwen4 abliterated Mix-33G (orcarouter) | llama.cpp b12974 | low, 128k, Ausgabe 64k | 23/26 | 28/28 | 33/33 | 39/41 | tetris_score, level_up, level_multiplier, bot_tetris, bot_fit |  |
+| Qwen4 oQ4e (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k | 25/26 | 27/28 | 32/33 | 38/41 | board_drawn, save_load, bot_tetris | oQ4e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) |
+| Qwen4 oQ4e (low, KV bf16, presence 1,5, Budget 16k) · T10 | Splash 1.7.6 | low, KV bf16, presence 1,5, Budget 16k | 24/26 | 26/28 | 31/33 | 39/41 | wall_kick, seven_bag, tspin_double | oQ4e: low, KV bf16, presence 1,5, Denk-Budget 16k |
+| Qwen4 oQ4e (low, KV bf16, presence 1,0, Budget 16k) · T8 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 16k | 26/26 | 28/28 | 29/33 | 36/41 | level_multiplier, combo, back_to_back, tspin_double, stats | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 16k |
+| Qwen4 4bit (low, KV bf16, presence 1,0, Budget 16k) · T1 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 16k | 25/26 | 27/28 | 29/33 | 38/41 | size, combo, back_to_back, tspin_double, save_load | low, KV bf16, presence 1,0, Denk-Budget 16k |
+| Qwen4 oQ4e (high, KV bf16, presence 1,0, Budget 32k) · T11 | Splash 1.7.6 | high, KV bf16, presence 1,0, Budget 32k | 26/26 | 26/28 | 33/33 | 33/41 | pause, highscore, seed, undo, save_load, bot_tetris, bot_fit, autoplay, rot180, stats | oQ4e: high, KV bf16, presence 1,0, Denk-Budget 32k |
 | Qwen4 4bit (mlx-community) | Splash 1.7.6 | low, 128k, KV int8 | 26/26 | 28/28 | 29/33 | 34/41 | queue, combo, back_to_back, tspin_double, save_load, bot_tetris, bot_fit |  |
 | GPT-5.6-luna | OpenRouter | Standard | 25/26 | 27/28 | 28/33 | 36/41 | wall_kick, restart, pause, queue, tspin_double |  |
 | Inkling-2-Mini 4bit | Splash 1.7.5 | low, 64k, KV int8 | 24/26 | 26/28 | 26/33 | 34/41 | rotation, no_js_errors, tspin_double, animates, input, hard_drop, board_drawn |  |

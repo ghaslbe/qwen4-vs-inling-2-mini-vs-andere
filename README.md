@@ -13,7 +13,7 @@ Zeitraum: 02.–05.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
 
 ## Ergebnis Runde 5 (A+B+C+D, maximal 128 Punkte)
 
-Der aktuelle Stand mit allen Läufen, auch den gescheiterten, steht in [`docs/06-runde5-alle-laeufe.md`](docs/06-runde5-alle-laeufe.md).
+Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Engine, Punkte, Dauer, Tokens, tok/s, Preis) steht in [`docs/06-runde5-alle-laeufe.md`](docs/06-runde5-alle-laeufe.md#gesamttabelle), dort auch die gescheiterten Läufe und die Streuung je Einstellung. Hier eine Auswahl:
 
 | Modell | Engine | Punkte | Dauer | Tokens | Preis |
 |---|---|---|---|---|---|

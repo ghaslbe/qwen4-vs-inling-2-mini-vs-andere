@@ -46,7 +46,18 @@ sc_ = sc
 rows = []
 for l in open(os.path.join(H, 'results-r5.jsonl')):
     r = json.loads(l); m = r['model']
-    if m not in META or not all((r.get(p) or {}).get('test') for p in 'abcd'): continue
+    if not all((r.get(p) or {}).get('test') for p in 'abcd'): continue
+    if m not in META and 'tune' in r:
+        t = r['tune']; mid = t.get('model', 'mlx-community/Qwen4-35B-A3B-4bit')
+        short = {'mlx-community/Qwen4-35B-A3B-4bit': 'Qwen4 4bit', 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp': 'Qwen4 oQ4e', 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp': 'Qwen4 oQ6e',
+                 'mlx-community/Qwen4-35B-A3B-6bit': 'Qwen4 6bit', 'local/qwen4-35b-a3b-abliterated': 'Qwen4 abliterated Mix-33G'}.get(mid, mid)
+        a = t['splash_args']; kv = 'KV bf16' if 'bf16' in a else 'KV int8'
+        import re as _re
+        pp = _re.search(r'presence_penalty=([0-9.]+)', a); bd = _re.search(r'budget (\d+)', a)
+        cfg = f"{t['effort']}, {kv}, presence {pp.group(1).replace('.', ',') if pp else '0'}" + (f", Budget {int(bd.group(1))//1024}k" if bd else '')
+        lab = m.split('/', 1)[1]; tag = ('T' + lab.split('-')[1][1:]) if lab.startswith('tune-') else ('Wdh. ' + lab.rsplit('-w', 1)[1]) if lab.startswith('m-') else ''
+        META[m] = (f"{short} ({cfg}){' · ' + tag if tag else ''}", 'Splash 1.7.6', cfg, L, t.get('desc', ''))
+    if m not in META: continue
     rows.append(r)
 rows = {r['model']: r for r in rows}.values()  # letzter Eintrag pro Modell
 tab = []
@@ -58,7 +69,7 @@ for r in rows:
 tab.sort(key=lambda x: (-x['pts'], x['wall']))
 o = [f"# Runde 5: alle Läufe\n\nAutomatisch erzeugt von `stage2/make_r5_md.py`, Stand {time.strftime('%d.%m.%Y %H:%M')}. Aufgaben und Prüfkriterien: `TESTS.md`.\n",
      "Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).\n",
-     "## Gesamttabelle\n", "| Modell | Engine | Punkte | Dauer | Tokens | Ø tok/s | Preis |", "|---|---|---|---|---|---|---|"]
+     "## Gesamttabelle\n", "Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe tragen ihre Nummer (T…), Wiederholungen der Testreihe „Wdh. n“. Jede Zeile ist **ein** Lauf; wie stark dieselbe Einstellung streut, zeigt der Abschnitt „Zusammenfassung je Einstellung“ weiter unten.\n", "| Modell | Engine | Punkte | Dauer | Tokens | Ø tok/s | Preis |", "|---|---|---|---|---|---|---|"]
 for t in tab:
     o.append(f"| {t['name']} | {t['eng']} | {t['pts']}/128 | {str(round(t['wall']/60, 1)).replace('.', ',')} min | {t['tok']/1000:.0f}k | {t['tps'] or '–'} | {t['price']} |")
 o += ["\n## Einzelergebnisse\n", "| Modell | Engine | Einstellungen | A | B | C | D | nicht bestanden | Notiz |", "|---|---|---|---|---|---|---|---|---|"]
