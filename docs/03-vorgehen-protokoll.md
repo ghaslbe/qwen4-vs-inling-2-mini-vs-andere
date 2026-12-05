@@ -130,6 +130,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0), Wiederholung 3: 122/128 in 13,4 Minuten. Drei Läufe: 116, 126, 122.
 - 6bit mit Temperatur 0,6, Wiederholung 3: 128/128 in 12,4 Minuten. Drei Läufe 124, 124, 128 – kein Ausreißer.
 - oQ4e mit KV int8, presence 0,5, Budget 16k, Wiederholung 3: 116/128 in 7,8 Minuten. Drei Läufe: 127, 19, 116.
+- oQ4e mit presence 0,25, Budget 16k, Wiederholung 3: 128/128 in 8,3 Minuten. Drei Läufe 128, 120, 128.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
