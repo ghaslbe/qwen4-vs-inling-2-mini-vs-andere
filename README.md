@@ -17,6 +17,7 @@ Der aktuelle Stand mit allen Läufen, auch den gescheiterten, steht in [`docs/06
 
 | Modell | Engine | Punkte | Dauer | Tokens | Preis |
 |---|---|---|---|---|---|
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** | 13,7 min | 129k | M5 Max |
 | Qwen3.8-Flash-Next IQ3_S | Strata | 127 | 41,4 min | 184k | M5 Max |
 | `thinkingmachines/inkling-2-mini` | OpenRouter | 126 | 5,8 min | 85k | 0,07 $ |
 | Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp b12974 | 126 | 49,3 min | 174k | M5 Max |

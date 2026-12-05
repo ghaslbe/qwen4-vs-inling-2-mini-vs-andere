@@ -72,12 +72,12 @@ for t in tab:
 tun = [json.loads(l) for l in open(os.path.join(H, 'results-r5.jsonl')) if '"tune"' in l]
 if tun:
     o += ["\n## Tuning: Qwen4 4bit auf Splash 1.7.6\n", "Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. Alle Läufe Runde 5, Limits A 30 / B 20 / C, D ohne.\n",
-          "| # | Modell | Einstellung | Splash-Argumente | A | B | C | D | Punkte | Dauer | Tokens | Ø tok/s | Ergebnis |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| # | Modell | Einstellung | Splash-Argumente | A | B | C | D | Punkte | Dauer | Tokens | Ø tok/s | RAM Spitze | Ergebnis |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, r in enumerate(tun, 1):
         t = r['tune']; sc = [((r.get(p) or {}).get('test') or {}).get('score') or '–' for p in 'abcd']
         pts = sum(sc_(x) for x in sc if x != '–'); wall = sum((r.get(p) or {}).get('wall_s') or 0 for p in 'abcd'); tok = sum((r.get(p) or {}).get('tokens') or 0 for p in 'abcd')
         ok = 'komplett' if r.get('status') == 'ok' and '–' not in sc else 'Abbruch (' + (r.get('status') or '?') + ')'
-        o.append(f"| T{i} | {'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {ok} |")
+        o.append(f"| T{i} | {'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
     import statistics as st
     grp = {}
     for r in tun:
@@ -102,6 +102,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **high bei oQ4e: beste Logik, aber stille Abbrüche:** T11 (high, presence 1,0, Budget 32k) schaffte als erster Qwen4-Lauf C mit 33/33. In B und D dachte das Modell aber 21k bzw. 27k Tokens lang und beendete den Schritt dann ohne Antwort und ohne Edit (finish=stop, Ausgabe 0) – D blieb dadurch auf dem Stand von C (33/41). Ergebnis 118/128 in 15 min, ~190 tok/s.",
  "- **presence 0,5 ist bisher der beste Wert für oQ4e:** T12 (low, KV bf16, presence 0,5, Budget 16k) kam auf 123/128 in 4,2 min mit 51k Tokens (~230 tok/s) – ohne Schleife, ohne leere Tool-Aufrufe. Fehler nur wall_kick und autoplay. Schnellster lokaler Lauf der ganzen Runde 5.",
  "- **KV int8 schadet oQ4e nicht – bisher bester Lauf:** T13 (low, KV int8, presence 1,0, Budget 16k) kam auf 126/128 in 6,5 min mit 66k Tokens; nur tspin_double fehlt. Gleichauf mit llama.cpp Q6_K (126 in 49 min). Anders als bei Inkling ist der genaue KV-Cache bei Qwen4 oQ4e also nicht nötig – wegen Einzelläufen aber erst nach den Wiederholungen gesichert.",
+ "- **Erster fehlerfreier Lauf: 128/128.** T14 (oQ4e, low, KV bf16, presence 1,0, Denk-Budget 32k) bestand alle Prüfungen in 13,7 min mit 129k Tokens (~160 tok/s), auch tspin_double, an dem fast alle anderen Läufe scheitern. Einziger Unterschied zu T8 (119): Denk-Budget 32k statt 16k. Einzellauf – Bestätigung durch Wiederholungen steht aus.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 open(OUT, 'w').write('\n'.join(o) + '\n'); print(OUT, len(tab), 'Läufe')

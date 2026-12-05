@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 12:50. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 13:10. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -44,15 +44,16 @@ Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.l
 
 Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. Alle Läufe Runde 5, Limits A 30 / B 20 / C, D ohne.
 
-| # | Modell | Einstellung | Splash-Argumente | A | B | C | D | Punkte | Dauer | Tokens | Ø tok/s | Ergebnis |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| T1 | 4bit MLX | low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 25/26 | 27/28 | 29/33 | 38/41 | 119/128 | 47,5 min | 424k | 151 | komplett |
-| T2 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 29/33 | 36/41 | 119/128 | 13,4 min | 102k | 128 | komplett |
-| T3 | oQ4e MLX | oQ4e: low, KV bf16, presence 0, ohne Budget | `--default-reasoning-effort low --kv-format bf16 --cached-states exact` | – | – | – | – | 0/128 | 5,4 min | 66k | 204 | Abbruch (no_file) |
-| T4 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.5 --thinking-token-budget 16384` | 24/26 | 26/28 | 31/33 | 39/41 | 120/128 | 48,7 min | 59k | 197 | komplett |
-| T5 | oQ4e MLX | oQ4e: high, KV bf16, presence 1,0, Denk-Budget 32k | `--default-reasoning-effort high --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 26/28 | 33/33 | 33/41 | 118/128 | 15,2 min | 172k | 190 | komplett |
-| T6 | oQ4e MLX | oQ4e: low, KV bf16, presence 0,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 25/26 | 27/28 | 32/33 | 39/41 | 123/128 | 4,2 min | 51k | 210 | komplett |
-| T7 | oQ4e MLX | oQ4e: low, KV int8, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 6,5 min | 66k | 175 | komplett |
+| # | Modell | Einstellung | Splash-Argumente | A | B | C | D | Punkte | Dauer | Tokens | Ø tok/s | RAM Spitze | Ergebnis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T1 | 4bit MLX | low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 25/26 | 27/28 | 29/33 | 38/41 | 119/128 | 47,5 min | 424k | 151 | – | komplett |
+| T2 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 29/33 | 36/41 | 119/128 | 13,4 min | 102k | 128 | – | komplett |
+| T3 | oQ4e MLX | oQ4e: low, KV bf16, presence 0, ohne Budget | `--default-reasoning-effort low --kv-format bf16 --cached-states exact` | – | – | – | – | 0/128 | 5,4 min | 66k | 204 | – | Abbruch (no_file) |
+| T4 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.5 --thinking-token-budget 16384` | 24/26 | 26/28 | 31/33 | 39/41 | 120/128 | 48,7 min | 59k | 197 | – | komplett |
+| T5 | oQ4e MLX | oQ4e: high, KV bf16, presence 1,0, Denk-Budget 32k | `--default-reasoning-effort high --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 26/28 | 33/33 | 33/41 | 118/128 | 15,2 min | 172k | 190 | – | komplett |
+| T6 | oQ4e MLX | oQ4e: low, KV bf16, presence 0,5, Denk-Budget 16k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 25/26 | 27/28 | 32/33 | 39/41 | 123/128 | 4,2 min | 51k | 210 | – | komplett |
+| T7 | oQ4e MLX | oQ4e: low, KV int8, presence 1,0, Denk-Budget 16k | `--default-reasoning-effort low --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 6,5 min | 66k | 175 | – | komplett |
+| T8 | oQ4e MLX | oQ4e: low, KV bf16, presence 1,0, Denk-Budget 32k | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 41/41 | 128/128 | 13,7 min | 129k | 159 | – | komplett |
 
 ### Zusammenfassung je Einstellung (alle Wiederholungen)
 
@@ -60,6 +61,7 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 
 | Modell | Denkstufe | Splash-Argumente | Läufe | durchgelaufen | Punkte | Dauer (min) | Tokens |
 |---|---|---|---|---|---|---|---|
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 128 | 13,7 | 129k |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 1 | 1/1 | 126 | 6,5 | 66k |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 1 | 1/1 | 123 | 4,2 | 51k |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.5 --thinking-token-budget 16384` | 1 | 1/1 | 120 | 48,7 | 59k |
@@ -92,5 +94,6 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 - **high bei oQ4e: beste Logik, aber stille Abbrüche:** T11 (high, presence 1,0, Budget 32k) schaffte als erster Qwen4-Lauf C mit 33/33. In B und D dachte das Modell aber 21k bzw. 27k Tokens lang und beendete den Schritt dann ohne Antwort und ohne Edit (finish=stop, Ausgabe 0) – D blieb dadurch auf dem Stand von C (33/41). Ergebnis 118/128 in 15 min, ~190 tok/s.
 - **presence 0,5 ist bisher der beste Wert für oQ4e:** T12 (low, KV bf16, presence 0,5, Budget 16k) kam auf 123/128 in 4,2 min mit 51k Tokens (~230 tok/s) – ohne Schleife, ohne leere Tool-Aufrufe. Fehler nur wall_kick und autoplay. Schnellster lokaler Lauf der ganzen Runde 5.
 - **KV int8 schadet oQ4e nicht – bisher bester Lauf:** T13 (low, KV int8, presence 1,0, Budget 16k) kam auf 126/128 in 6,5 min mit 66k Tokens; nur tspin_double fehlt. Gleichauf mit llama.cpp Q6_K (126 in 49 min). Anders als bei Inkling ist der genaue KV-Cache bei Qwen4 oQ4e also nicht nötig – wegen Einzelläufen aber erst nach den Wiederholungen gesichert.
+- **Erster fehlerfreier Lauf: 128/128.** T14 (oQ4e, low, KV bf16, presence 1,0, Denk-Budget 32k) bestand alle Prüfungen in 13,7 min mit 129k Tokens (~160 tok/s), auch tspin_double, an dem fast alle anderen Läufe scheitern. Einziger Unterschied zu T8 (119): Denk-Budget 32k statt 16k. Einzellauf – Bestätigung durch Wiederholungen steht aus.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.

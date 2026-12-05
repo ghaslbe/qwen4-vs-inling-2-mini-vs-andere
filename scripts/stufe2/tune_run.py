@@ -24,6 +24,10 @@ spec = importlib.util.spec_from_file_location('b2', os.path.join(H, 'bench2.py')
 model = 'splash/' + label
 print(f'[TUNE] {model}: {desc}', flush=True)
 r = b2.run(model, 5); r['tune'] = {'model': MID, 'desc': desc, 'effort': effort, 'splash_args': sargs, 'ctx': ctx, 'out': out}
+try:  # Speicherbedarf des Splash-Prozesses am Ende des Laufs (Spitzenwert seit Start)
+    fp = subprocess.run(SSH + ['footprint $(pgrep -x splash | head -1) | grep -i phys_footprint'], capture_output=True, text=True, timeout=60).stdout
+    r['tune']['mem'] = {l.split(':')[0].strip(): l.split(':')[1].strip() for l in fp.strip().splitlines() if ':' in l}
+except Exception as e: r['tune']['mem'] = {'error': str(e)}
 with open(b2.RES, 'a') as f: f.write(json.dumps(r, ensure_ascii=False) + '\n')
 sc = [((r.get(p) or {}).get('test') or {}).get('score') for p in 'abcd']
 print(f"   -> {r['status']} A={sc[0]} B={sc[1]} C={sc[2]} D={sc[3]}", flush=True)
