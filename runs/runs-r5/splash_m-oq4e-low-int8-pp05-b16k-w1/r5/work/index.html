@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockfall</title>
+<style>
+  body { margin:0; background:#2a2a2a; display:flex; justify-content:center; align-items:flex-start; min-height:100vh; }
+  canvas { image-rendering: pixelated; margin-top:20px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+  const COLS = 10, ROWS = 18, CELL = 16;
+  const SIDE_W = 72;
+  const CW = COLS * CELL + SIDE_W, CH = ROWS * CELL;
+
+  const PAL = ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'];
+
+  const SHAPES = {
+    I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+    O: [[1,1],[1,1]],
+    T: [[0,1,0],[1,1,1],[0,0,0]],
+    S: [[0,1,1],[1,1,0],[0,0,0]],
+    Z: [[1,1,0],[0,1,1],[0,0,0]],
+    J: [[1,0,0],[1,1,1],[0,0,0]],
+    L: [[0,0,1],[1,1,1],[0,0,0]]
+  };
+
+  const KICKS_JLSTZ = {
+    '0->1': [[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+    '1->0': [[0,0],[1,0],[1,-1],[0,2],[1,2]],
+    '1->2': [[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+    '2->1': [[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+    '2->3': [[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+    '3->2': [[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+    '3->0': [[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+    '0->3': [[0,0],[1,0],[1,-1],[0,2],[1,2]]
+  };
+  const KICKS_I = {
+    '0->1': [[0,0],[-2,0],[1,0],[-2,-1],[1,2]],
+    '1->0': [[0,0],[2,0],[-1,0],[2,1],[-1,-2]],
+    '1->2': [[0,0],[-1,0],[2,0],[-1,2],[2,-1]],
+    '2->1': [[0,0],[1,0],[-2,0],[1,-2],[-2,1]],
+    '2->3': [[0,0],[2,0],[-1,0],[2,1],[-1,-2]],
+    '3->2': [[0,0],[-1,0],[2,0],[-1,2],[2,-1]],
+    '3->0': [[0,0],[1,0],[-2,0],[1,-2],[-2,1]],
+    '0->3': [[0,0],[-1,0],[2,0],[-1,2],[2,-1]]
+  };
+
+  const canvas = document.getElementById('c');
+  canvas.width = CW; canvas.height = CH;
+  const ctx = canvas.getContext('2d');
+
+  function emptyBoard() {
+    const b = [];
+    for (let r = 0; r < ROWS; r++) b.push(new Array(COLS).fill(0));
+    return b;
+  }
+
+  let board, cur, holdType, canHold, bag, queue, score, lines, level, gameOver, gravityOn, dropTimer, lastTime;
+  let paused = false, clearing = null, highScore = 0;
+  let combo = -1, b2b = false, lastClear = null, lastAction = null;
+  let lockTimer = 0, lockResets = 0, garbageTimer = 0, messages = [];
+  let rngState = 1, seeded = false, undoStack = [];
+  let stats = { placed: 0, tetrises: 0, tspins: 0, maxCombo: 0 };
+  let botMode = false, botTimer = 0;
+  const CLEAR_MS = 300;
+  const LOCK_DELAY_MS = 500, MAX_LOCK_RESETS = 15;
+  const GARBAGE_MS = 20000, GARBAGE_LEVEL = 3, MSG_MS = 1000;
+  const BOT_MS = 200, UNDO_MAX = 10;
+  try { highScore = parseInt(localStorage.getItem('highscore'), 10) || 0; } catch (e) {}
+
+  function saveHigh() {
+    try { localStorage.setItem('highscore', String(highScore)); } catch (e) {}
+  }
+
+  function rand() {
+    if (seeded) {
+      rngState = (rngState + 0x6D2B79F5) >>> 0;
+      let t = rngState;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    return Math.random();
+  }
+
+  function newBag() {
+    const a = ['I','O','T','S','Z','J','L'];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function fillQueue() {
+    while (queue.length < 5) {
+      if (bag.length === 0) bag = newBag();
+      queue.push(bag.pop());
+    }
+  }
+
+  function rotateMatrix(m) {
+    const n = m.length;
+    const out = [];
+    for (let y = 0; y < n; y++) {
+      out.push([]);
+      for (let x = 0; x < n; x++) out[y][x] = m[n - 1 - x][y];
+    }
+    return out;
+  }
+
+  function spawnPiece(type) {
+    const m = SHAPES[type].map(r => r.slice());
+    cur = { type: type, matrix: m, rot: 0, row: -1, col: Math.floor((COLS - m.length) / 2) };
+    lastAction = null;
+    lockTimer = 0; lockResets = 0; dropTimer = 0;
+    if (!fits(cur.matrix, cur.row, cur.col)) {
+      gameOver = true;
+      gravityOn = false;
+    }
+  }
+
+  function fits(m, row, col) {
+    for (let y = 0; y < m.length; y++) {
+      for (let x = 0; x < m.length; x++) {
+        if (!m[y][x]) continue;
+        const r = row + y, c = col + x;
+        if (c < 0 || c >= COLS || r >= ROWS) return false;
+        if (r >= 0 && board[r][c]) return false;
+      }
+    }
+    return true;
+  }
+
+  function pieceCells(p) {
+    const cells = [];
+    const m = p.matrix;
+    for (let y = 0; y < m.length; y++)
+      for (let x = 0; x < m.length; x++)
+        if (m[y][x]) cells.push([p.row + y, p.col + x]);
+    return cells;
+  }
+
+  function ghostCells() {
+    const g = { type: cur.type, matrix: cur.matrix, row: cur.row, col: cur.col };
+    while (fits(g.matrix, g.row + 1, g.col)) g.row++;
+    return pieceCells(g);
+  }
+
+  function tSpinCorners() {
+    let n = 0;
+    const pts = [[cur.row, cur.col], [cur.row, cur.col + 2], [cur.row + 2, cur.col], [cur.row + 2, cur.col + 2]];
+    for (const p of pts) {
+      const r = p[0], c = p[1];
+      if (r >= ROWS || c < 0 || c >= COLS || (r >= 0 && board[r][c])) n++;
+    }
+    return n;
+  }
+
+  function noteAction() {
+    dropTimer = 0;
+    if (lockResets < MAX_LOCK_RESETS) { lockResets++; lockTimer = 0; }
+  }
+
+  function showMessage(text) {
+    messages.push({ text: text, t: 0 });
+    if (messages.length > 3) messages.shift();
+  }
+
+  function addGarbageRows(n) {
+    for (let i = 0; i < n; i++) {
+      const row = new Array(COLS).fill(1);
+      row[Math.floor(rand() * COLS)] = 0;
+      board.shift();
+      board.push(row);
+    }
+    syncGame();
+  }
+
+  function tryRotate(dir) {
+    const from = cur.rot;
+    const to = (from + dir + 4) % 4;
+    let m = cur.matrix;
+    for (let i = 0; i < (dir === 1 ? 1 : 3); i++) m = rotateMatrix(m);
+    const table = (cur.type === 'I') ? KICKS_I : KICKS_JLSTZ;
+    const kicks = table[from + '->' + to] || [[0,0]];
+    for (const k of kicks) {
+      if (fits(m, cur.row - k[1], cur.col + k[0])) {
+        cur.matrix = m;
+        cur.rot = to;
+        cur.row -= k[1];
+        cur.col += k[0];
+        lastAction = 'rotate';
+        noteAction();
+        syncGame();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function lockPiece() {
+    snapshot();
+    const m = cur.matrix;
+    for (let y = 0; y < m.length; y++)
+      for (let x = 0; x < m.length; x++) {
+        if (!m[y][x]) continue;
+        const r = cur.row + y, c = cur.col + x;
+        if (r >= 0 && r < ROWS && c >= 0 && c < COLS) board[r][c] = 1;
+      }
+    const isTSpin = cur.type === 'T' && lastAction === 'rotate' && tSpinCorners() >= 3;
+    const rows = [];
+    for (let r = ROWS - 1; r >= 0; r--)
+      if (board[r].every(v => v !== 0)) rows.push(r);
+    const n = rows.length;
+    const lvl = level;
+    let base = 0, label = null;
+    if (isTSpin) {
+      const i = Math.min(n, 3);
+      base = [400, 800, 1200, 1600][i];
+      label = ['tspin', 'tspin-single', 'tspin-double', 'tspin-triple'][i];
+    } else if (n > 0) {
+      base = [0, 40, 100, 300, 1200][n];
+      label = [null, 'single', 'double', 'triple', 'tetris'][n];
+    }
+    const difficult = n === 4 || (isTSpin && n > 0);
+    const mult = difficult && b2b ? 1.5 : 1;
+    if (n > 0) combo++; else combo = -1;
+    lastClear = label;
+    stats.placed++;
+    if (isTSpin) stats.tspins++;
+    if (n === 4) stats.tetrises++;
+    if (combo > stats.maxCombo) stats.maxCombo = combo;
+    let gained = Math.round(base * mult) * (lvl + 1);
+    if (combo >= 1) gained += 50 * combo * (lvl + 1);
+    score += gained;
+    if (score > highScore) { highScore = score; saveHigh(); }
+    if (difficult) b2b = true;
+    else if (n > 0) b2b = false;
+    if (n === 4 && !isTSpin) showMessage('TETRIS');
+    else if (isTSpin) showMessage('T-SPIN');
+    if (mult > 1) showMessage('BACK-TO-BACK');
+    if (combo >= 1) showMessage('COMBO ' + combo);
+    if (rows.length) {
+      lines += n;
+      level = Math.floor(lines / 10);
+      clearing = { rows: rows, t: 0 };
+    } else {
+      fillQueue();
+      spawnPiece(queue.shift());
+      fillQueue();
+      canHold = true;
+      dropTimer = 0;
+    }
+    syncGame();
+  }
+
+  function removeClearedRows() {
+    for (const r of clearing.rows) {
+      board.splice(r, 1);
+      board.unshift(new Array(COLS).fill(0));
+    }
+  }
+
+  function finishClear() {
+    removeClearedRows();
+    clearing = null;
+    fillQueue();
+    spawnPiece(queue.shift());
+    fillQueue();
+    canHold = true;
+    dropTimer = 0;
+    syncGame();
+  }
+
+  function moveH(d) {
+    if (gameOver) return;
+    if (fits(cur.matrix, cur.row, cur.col + d)) {
+      cur.col += d;
+      lastAction = 'move';
+      noteAction();
+      syncGame();
+    }
+  }
+
+  function softDrop() {
+    if (gameOver) return;
+    if (fits(cur.matrix, cur.row + 1, cur.col)) {
+      cur.row++;
+      lastAction = 'move';
+      noteAction();
+      syncGame();
+    }
+  }
+
+  function hardDrop() {
+    if (gameOver) return;
+    let moved = false;
+    while (fits(cur.matrix, cur.row + 1, cur.col)) { cur.row++; moved = true; }
+    if (moved) lastAction = 'move';
+    lockPiece();
+  }
+
+  function holdSwap() {
+    if (gameOver || !canHold) return;
+    const t = cur.type;
+    if (holdType === null) {
+      holdType = t;
+      fillQueue();
+      spawnPiece(queue.shift());
+      fillQueue();
+    } else {
+      const h = holdType;
+      holdType = t;
+      spawnPiece(h);
+    }
+    canHold = false;
+    dropTimer = 0;
+    syncGame();
+  }
+
+  function snapshot() {
+    undoStack.push({
+      board: board.map(r => r.slice()),
+      score: score, lines: lines, level: level,
+      combo: combo, b2b: b2b, lastClear: lastClear,
+      holdType: holdType, canHold: canHold,
+      queue: queue.slice(), bag: bag.slice(),
+      rngState: rngState, seeded: seeded,
+      stats: { placed: stats.placed, tetrises: stats.tetrises, tspins: stats.tspins, maxCombo: stats.maxCombo },
+      curType: cur.type
+    });
+    if (undoStack.length > UNDO_MAX) undoStack.shift();
+  }
+
+  function undo() {
+    if (!undoStack.length) return;
+    const s = undoStack.pop();
+    board = s.board;
+    score = s.score; lines = s.lines; level = s.level;
+    combo = s.combo; b2b = s.b2b; lastClear = s.lastClear;
+    holdType = s.holdType; canHold = s.canHold;
+    queue = s.queue; bag = s.bag;
+    rngState = s.rngState; seeded = s.seeded;
+    stats = s.stats;
+    clearing = null; messages = [];
+    lockTimer = 0; lockResets = 0; dropTimer = 0; garbageTimer = 0;
+    gameOver = false;
+    spawnPiece(s.curType);
+    syncGame();
+  }
+
+  function serialize() {
+    return JSON.stringify({
+      board: board, score: score, lines: lines, level: level,
+      combo: combo, b2b: b2b, lastClear: lastClear,
+      holdType: holdType, canHold: canHold,
+      queue: queue, bag: bag,
+      rngState: rngState, seeded: seeded,
+      stats: stats, gameOver: gameOver,
+      cur: { type: cur.type, matrix: cur.matrix, rot: cur.rot, row: cur.row, col: cur.col }
+    });
+  }
+
+  function applyState(s) {
+    board = s.board.map(r => r.slice());
+    score = s.score; lines = s.lines; level = s.level;
+    combo = s.combo; b2b = s.b2b; lastClear = s.lastClear;
+    holdType = s.holdType; canHold = s.canHold;
+    queue = s.queue.slice(); bag = s.bag ? s.bag.slice() : [];
+    rngState = s.rngState >>> 0; seeded = !!s.seeded;
+    stats = {
+      placed: s.stats.placed, tetrises: s.stats.tetrises,
+      tspins: s.stats.tspins, maxCombo: s.stats.maxCombo
+    };
+    clearing = null; messages = []; undoStack = [];
+    lockTimer = 0; lockResets = 0; dropTimer = 0; garbageTimer = 0;
+    gameOver = !!s.gameOver;
+    cur = { type: s.cur.type, matrix: s.cur.matrix, rot: s.cur.rot, row: s.cur.row, col: s.cur.col };
+    lastAction = null;
+    if (queue.length < 5) fillQueue();
+    syncGame();
+  }
+
+  function fitsB(b, m, row, col) {
+    for (let y = 0; y < m.length; y++)
+      for (let x = 0; x < m.length; x++) {
+        if (!m[y][x]) continue;
+        const r = row + y, c = col + x;
+        if (c < 0 || c >= COLS || r >= ROWS) return false;
+        if (r >= 0 && b[r][c]) return false;
+      }
+    return true;
+  }
+
+  function evalPlacement(b0, m, row, col) {
+    const b = b0.map(r => r.slice());
+    for (let y = 0; y < m.length; y++)
+      for (let x = 0; x < m.length; x++) {
+        if (!m[y][x]) continue;
+        const r = row + y, c = col + x;
+        if (r >= 0 && r < ROWS && c >= 0 && c < COLS) b[r][c] = 1;
+      }
+    let lines = 0;
+    const kept = [];
+    for (let r = 0; r < ROWS; r++) {
+      if (b[r].every(v => v !== 0)) lines++;
+      else kept.push(b[r]);
+    }
+    while (kept.length < ROWS) kept.unshift(new Array(COLS).fill(0));
+    let holes = 0, height = 0, bump = 0;
+    const tops = new Array(COLS).fill(ROWS);
+    for (let c = 0; c < COLS; c++) {
+      let seen = false;
+      for (let r = 0; r < ROWS; r++) {
+        if (kept[r][c]) {
+          if (!seen) { seen = true; tops[c] = r; height += ROWS - r; }
+        } else if (seen) holes++;
+      }
+    }
+    for (let c = 0; c < COLS - 1; c++) bump += Math.abs(tops[c] - tops[c + 1]);
+    return { lines: lines, holes: holes, height: height, bump: bump };
+  }
+
+  function moveBetter(a, b) {
+    if (a.lines !== b.lines) return a.lines > b.lines;
+    if (a.holes !== b.holes) return a.holes < b.holes;
+    if (a.height !== b.height) return a.height < b.height;
+    return a.bump < b.bump;
+  }
+
+  function bestMove() {
+    if (!cur) return null;
+    let best = null;
+    for (let rot = 0; rot < 4; rot++) {
+      let m = SHAPES[cur.type];
+      for (let i = 0; i < rot; i++) m = rotateMatrix(m);
+      let minX = 9;
+      for (let y = 0; y < m.length; y++)
+        for (let x = 0; x < m.length; x++)
+          if (m[y][x] && x < minX) minX = x;
+      for (let col = -2; col <= COLS; col++) {
+        if (!fitsB(board, m, -1, col)) continue;
+        let row = -1;
+        while (fitsB(board, m, row + 1, col)) row++;
+        const ev = evalPlacement(board, m, row, col);
+        const cand = { rotation: rot, x: col + minX, lines: ev.lines, holes: ev.holes, height: ev.height, bump: ev.bump };
+        if (!best || moveBetter(cand, best)) best = cand;
+      }
+    }
+    if (!best) return null;
+    return { rotation: best.rotation, x: best.x, lines: best.lines };
+  }
+
+  function playBest() {
+    if (gameOver || clearing || !cur) return false;
+    const mv = bestMove();
+    if (!mv) return false;
+    let guard = 0;
+    while (cur.rot !== mv.rotation && guard++ < 4) tryRotate(1);
+    let minX = 9;
+    for (let y = 0; y < cur.matrix.length; y++)
+      for (let x = 0; x < cur.matrix.length; x++)
+        if (cur.matrix[y][x] && x < minX) minX = x;
+    const target = mv.x - minX;
+    guard = 0;
+    while (cur.col < target && guard++ < COLS + 4) moveH(1);
+    while (cur.col > target && guard++ < COLS + 4) moveH(-1);
+    hardDrop();
+    return true;
+  }
+
+  function autoplay(n) {
+    for (let i = 0; i < n; i++) {
+      if (gameOver) break;
+      if (clearing) finishClear();
+      if (!playBest()) break;
+    }
+    syncGame();
+  }
+
+  function newGame() {
+    board = emptyBoard();
+    score = 0; lines = 0; level = 0;
+    holdType = null; canHold = true; gameOver = false;
+    paused = false; clearing = null;
+    combo = -1; b2b = false; lastClear = null; lastAction = null;
+    lockTimer = 0; lockResets = 0; garbageTimer = 0; messages = [];
+    stats = { placed: 0, tetrises: 0, tspins: 0, maxCombo: 0 };
+    undoStack = [];
+    botTimer = 0;
+    bag = newBag(); queue = [];
+    fillQueue();
+    spawnPiece(queue.shift());
+    fillQueue();
+    gravityOn = true;
+    dropTimer = 0;
+    lastTime = performance.now();
+    syncGame();
+  }
+
+  function syncGame() {
+    window.game = {
+      board: board,
+      score: score,
+      lines: lines,
+      level: level,
+      gameOver: gameOver,
+      paused: paused,
+      hold: holdType,
+      queue: queue.slice(),
+      next: queue[0] || null,
+      b2b: b2b,
+      combo: combo,
+      lastClear: lastClear,
+      stats: { placed: stats.placed, tetrises: stats.tetrises, tspins: stats.tspins, maxCombo: stats.maxCombo }
+    };
+  }
+
+  window.gameTest = {
+    reset: function () {
+      newGame();
+      gravityOn = false;
+      dropTimer = 0;
+    },
+    setBoard: function (b) {
+      if (clearing) { removeClearedRows(); clearing = null; }
+      for (let r = 0; r < ROWS; r++)
+        for (let c = 0; c < COLS; c++)
+          board[r][c] = b[r][c] ? 1 : 0;
+      syncGame();
+    },
+    spawn: function (t) {
+      if (clearing) { removeClearedRows(); clearing = null; }
+      spawnPiece(t);
+      syncGame();
+    },
+    addGarbage: function (n) {
+      if (clearing) { removeClearedRows(); clearing = null; }
+      addGarbageRows(n);
+    },
+    seed: function (n) {
+      seeded = true; rngState = n >>> 0;
+      newGame();
+      gravityOn = false; dropTimer = 0;
+    },
+    undo: undo,
+    save: serialize,
+    load: function (s) { applyState(typeof s === 'string' ? JSON.parse(s) : s); },
+    bestMove: bestMove,
+    playBest: playBest,
+    autoplay: autoplay,
+    current: function () {
+      return { type: cur.type, cells: pieceCells(cur) };
+    },
+    ghost: function () {
+      return { cells: ghostCells() };
+    }
+  };
+
+  function drawCell(x, y, fill, bevel, s) {
+    s = s || CELL;
+    ctx.fillStyle = PAL[0];
+    ctx.fillRect(x, y, s, s);
+    ctx.fillStyle = fill;
+    ctx.fillRect(x + 1, y + 1, s - 2, s - 2);
+    ctx.fillStyle = bevel;
+    ctx.fillRect(x + 1, y + 1, s - 2, 2);
+    ctx.fillRect(x + 1, y + 1, 2, s - 2);
+  }
+
+  function drawText(s, x, y, size, shade) {
+    ctx.fillStyle = PAL[shade];
+    ctx.font = 'bold ' + (size || 10) + 'px monospace';
+    ctx.fillText(s, x, y);
+  }
+
+  function drawMini(type, ox, boxY, mc, boxH) {
+    boxH = boxH || 26;
+    const m = SHAPES[type];
+    let minX = 9, maxX = -1, minY = 9, maxY = -1;
+    for (let y = 0; y < m.length; y++)
+      for (let x = 0; x < m.length; x++)
+        if (m[y][x]) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+    const w = (maxX - minX + 1) * mc;
+    const h = (maxY - minY + 1) * mc;
+    const bx = ox + Math.floor(((SIDE_W - 8) - w) / 2);
+    const by = boxY + Math.floor((boxH - h) / 2);
+    for (let y = minY; y <= maxY; y++)
+      for (let x = minX; x <= maxX; x++)
+        if (m[y][x]) drawCell(bx + (x - minX) * mc, by + (y - minY) * mc, PAL[2], PAL[3], mc);
+  }
+
+  function render() {
+    ctx.fillStyle = PAL[3];
+    ctx.fillRect(0, 0, CW, CH);
+
+    ctx.fillStyle = PAL[0];
+    ctx.fillRect(0, 0, COLS * CELL, CH);
+    ctx.fillStyle = PAL[1];
+    ctx.fillRect(COLS * CELL, 0, SIDE_W, CH);
+
+    const blinkOn = clearing && Math.floor(clearing.t / 75) % 2 === 0;
+    for (let r = 0; r < ROWS; r++) {
+      const isClearRow = clearing && clearing.rows.indexOf(r) !== -1;
+      for (let c = 0; c < COLS; c++) {
+        if (!board[r][c]) continue;
+        if (isClearRow) {
+          if (blinkOn) {
+            ctx.fillStyle = PAL[3];
+            ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+          }
+        } else {
+          drawCell(c * CELL, r * CELL, PAL[1], PAL[2]);
+        }
+      }
+    }
+
+    if (!gameOver && !clearing) {
+      for (const cell of ghostCells()) {
+        if (cell[0] < 0) continue;
+        ctx.strokeStyle = PAL[2];
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cell[1] * CELL + 1.5, cell[0] * CELL + 1.5, CELL - 3, CELL - 3);
+      }
+      const m = cur.matrix;
+      for (let y = 0; y < m.length; y++)
+        for (let x = 0; x < m.length; x++) {
+          if (!m[y][x]) continue;
+          const r = cur.row + y, c = cur.col + x;
+          if (r >= 0) drawCell(c * CELL, r * CELL, PAL[2], PAL[3]);
+        }
+    }
+
+    const sx = COLS * CELL + 8;
+    drawText('PUNKTE', sx, 9, 8, 3);
+    drawText(String(score), sx, 20, 10, 3);
+    drawText('HIGHSCORE', sx, 27, 8, 3);
+    drawText(String(highScore), sx, 38, 10, 3);
+    drawText('LEVEL', sx, 45, 8, 3);
+    drawText(String(level), sx, 56, 10, 3);
+    drawText('REIHEN', sx, 63, 8, 3);
+    drawText(String(lines), sx, 74, 10, 3);
+    drawText('ABLAGEN ' + stats.placed, sx, 86, 8, 3);
+    drawText('TETRIS ' + stats.tetrises, sx, 96, 8, 3);
+    drawText('T-SPINS ' + stats.tspins, sx, 106, 8, 3);
+    drawText('KOMBO MAX ' + stats.maxCombo, sx, 116, 8, 3);
+
+    drawText('HALTUNG', sx, 128, 8, 3);
+    ctx.fillStyle = PAL[0];
+    ctx.fillRect(sx - 4, 132, SIDE_W - 8, 22);
+    if (holdType) drawMini(holdType, sx - 4, 132, 9, 22);
+
+    drawText('NACHSTE', sx, 162, 8, 3);
+    for (let i = 0; i < 5; i++) {
+      const by = 166 + i * 23;
+      ctx.fillStyle = PAL[0];
+      ctx.fillRect(sx - 4, by, SIDE_W - 8, 22);
+      if (queue[i]) drawMini(queue[i], sx - 4, by, 9, 22);
+    }
+
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < messages.length; i++) {
+      const msg = messages[i];
+      const mw = ctx.measureText(msg.text).width + 10;
+      const my = 5 * CELL + i * 18;
+      ctx.fillStyle = PAL[0];
+      ctx.fillRect((COLS * CELL - mw) / 2, my, mw, 14);
+      ctx.fillStyle = PAL[3];
+      ctx.fillText(msg.text, COLS * CELL / 2, my + 10);
+    }
+    ctx.textAlign = 'left';
+
+    if (botMode && !gameOver) {
+      ctx.fillStyle = PAL[0];
+      ctx.fillRect(COLS * CELL / 2 - 30, 2, 60, 13);
+      ctx.fillStyle = PAL[3];
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('BOT', COLS * CELL / 2, 12);
+      ctx.textAlign = 'left';
+    }
+
+    if (paused) {
+      ctx.fillStyle = PAL[0];
+      ctx.fillRect(2 * CELL, 8 * CELL, COLS * CELL - 4 * CELL, 2 * CELL);
+      ctx.strokeStyle = PAL[3];
+      ctx.strokeRect(2 * CELL + 0.5, 8 * CELL + 0.5, COLS * CELL - 4 * CELL - 1, 2 * CELL - 1);
+      ctx.fillStyle = PAL[3];
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAUSE', COLS * CELL / 2, 9.35 * CELL);
+      ctx.textAlign = 'left';
+    }
+
+    if (gameOver) {
+      ctx.fillStyle = PAL[0];
+      ctx.fillRect(2 * CELL, 7 * CELL, COLS * CELL - 4 * CELL, 4 * CELL);
+      ctx.strokeStyle = PAL[3];
+      ctx.strokeRect(2 * CELL + 0.5, 7 * CELL + 0.5, COLS * CELL - 4 * CELL - 1, 4 * CELL - 1);
+      ctx.fillStyle = PAL[3];
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('GAME OVER', COLS * CELL / 2, 8.5 * CELL);
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText('ENTER = NEUSTART', COLS * CELL / 2, 9.8 * CELL);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  function gravityDelay() {
+    return Math.max(50, 800 * Math.pow(0.8, level));
+  }
+
+  function loop(now) {
+    const dt = now - lastTime;
+    lastTime = now;
+    if (!gameOver && !paused) {
+      if (messages.length) {
+        for (const msg of messages) msg.t += dt;
+        messages = messages.filter(msg => msg.t < MSG_MS);
+      }
+      if (clearing) {
+        clearing.t += dt;
+        if (clearing.t >= CLEAR_MS) finishClear();
+      } else if (gravityOn) {
+        if (level >= GARBAGE_LEVEL) {
+          garbageTimer += dt;
+          if (garbageTimer >= GARBAGE_MS) { garbageTimer = 0; addGarbageRows(1); }
+        }
+        if (!fits(cur.matrix, cur.row + 1, cur.col)) {
+          lockTimer += dt;
+          if (lockTimer >= LOCK_DELAY_MS) lockPiece();
+        } else {
+          lockTimer = 0;
+          dropTimer += dt;
+          if (dropTimer >= gravityDelay()) {
+            dropTimer = 0;
+            cur.row++;
+            syncGame();
+          }
+        }
+      }
+      if (botMode) {
+        botTimer += dt;
+        if (botTimer >= BOT_MS && !clearing && !gameOver) { botTimer = 0; playBest(); }
+      }
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    const code = e.code;
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].indexOf(code) !== -1) e.preventDefault();
+    if (code === 'Enter') { newGame(); return; }
+    if (code === 'KeyP') { if (!gameOver) { paused = !paused; syncGame(); } return; }
+    if (code === 'KeyU') { if (!e.repeat) undo(); return; }
+    if (code === 'KeyS') {
+      if (!e.repeat) { try { localStorage.setItem('savegame', serialize()); } catch (err) {} }
+      return;
+    }
+    if (code === 'KeyL') {
+      if (!e.repeat) {
+        try {
+          const sv = localStorage.getItem('savegame');
+          if (sv) applyState(JSON.parse(sv));
+        } catch (err) {}
+      }
+      return;
+    }
+    if (code === 'KeyB') { if (!e.repeat) { botMode = !botMode; botTimer = 0; } return; }
+    if (gameOver || paused || clearing) return;
+    switch (code) {
+      case 'ArrowLeft': moveH(-1); break;
+      case 'ArrowRight': moveH(1); break;
+      case 'ArrowDown': softDrop(); break;
+      case 'ArrowUp': case 'KeyX': if (!e.repeat) tryRotate(1); break;
+      case 'KeyA': if (!e.repeat) { tryRotate(1); tryRotate(1); } break;
+      case 'KeyZ': if (!e.repeat) tryRotate(-1); break;
+      case 'Space': if (!e.repeat) hardDrop(); break;
+      case 'KeyC': holdSwap(); break;
+    }
+  });
+
+  newGame();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 20:49. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 21:03. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -20,6 +20,7 @@ Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe trag
 | Qwen4 abliterated Mix-33G (low, KV bf16, presence 1,0, Budget 16k) · T7 | Splash 1.7.6 | 126/128 | 5,6 min | 48k | 146 | M5 Max |
 | Inkling-2-Mini (FP4/NVFP4) | OpenRouter | 126/128 | 5,8 min | 85k | 298 | 0,07 $ |
 | Qwen4 oQ4e (low, KV int8, presence 1,0, Budget 16k) · T13 | Splash 1.7.6 | 126/128 | 6,5 min | 66k | 175 | M5 Max |
+| Qwen4 oQ4e (low, KV int8, presence 0,5, Budget 16k) · Wdh. 1 | Splash 1.7.6 | 126/128 | 10,7 min | 102k | 161 | M5 Max |
 | Qwen4 Q6_K (DevQuasar) | llama.cpp b12974 | 126/128 | 49,3 min | 174k | 64 | M5 Max |
 | Qwen4 abliterated Mix-33G (orcarouter) | Splash 1.7.6 | 126/128 | 55,5 min | 270k | 82 | M5 Max |
 | Qwen4 abliterated Mix-33G (low, KV bf16, presence 0) · T6 | Splash 1.7.6 | 125/128 | 8,5 min | 77k | 154 | M5 Max |
@@ -68,6 +69,7 @@ Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe trag
 | Qwen4 abliterated Mix-33G (low, KV bf16, presence 1,0, Budget 16k) · T7 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 16k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double | abliterated: low, KV bf16, presence 1,0, Denk-Budget 16k |
 | Inkling-2-Mini (FP4/NVFP4) | OpenRouter | low | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
 | Qwen4 oQ4e (low, KV int8, presence 1,0, Budget 16k) · T13 | Splash 1.7.6 | low, KV int8, presence 1,0, Budget 16k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double | oQ4e: low, KV int8, presence 1,0, Denk-Budget 16k |
+| Qwen4 oQ4e (low, KV int8, presence 0,5, Budget 16k) · Wdh. 1 | Splash 1.7.6 | low, KV int8, presence 0,5, Budget 16k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double | oQ4e: low, KV int8, presence 0.5, Budget 16384 (Wdh. 1) |
 | Qwen4 Q6_K (DevQuasar) | llama.cpp b12974 | low, 128k, Ausgabe 64k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
 | Qwen4 abliterated Mix-33G (orcarouter) | Splash 1.7.6 | low, 128k, KV int8 | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
 | Qwen4 abliterated Mix-33G (low, KV bf16, presence 0) · T6 | Splash 1.7.6 | low, KV bf16, presence 0 | 25/26 | 27/28 | 32/33 | 41/41 | hold | abliterated: low, KV bf16 (sonst wie gestern, 126/128) |
@@ -139,6 +141,7 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 | Wdh. 1 | Uncensored MXFP4 | MXFP4-uncensored: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 20/26 | 21/28 | 1/33 | 1/41 | 43/128 | 19,3 min | 130k | 114 | 65 GB | komplett |
 | Wdh. 1 | MXFP4 | MXFP4: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 25/26 | 25/28 | 27/33 | 30/41 | 107/128 | 20,4 min | 193k | 160 | 36 GB | komplett |
 | Wdh. 1 | oQ4e MLX | oQ4e: low, KV int8, presence 1.0, Budget 16384 (Wdh. 1) | `--default-reasoning-effort low --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 25/26 | 27/28 | 30/33 | 38/41 | 120/128 | 17,8 min | 145k | 137 | 29 GB | komplett |
+| Wdh. 1 | oQ4e MLX | oQ4e: low, KV int8, presence 0.5, Budget 16384 (Wdh. 1) | `--default-reasoning-effort low --sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 10,7 min | 102k | 161 | 26 GB | komplett |
 
 ### Auswertung je Aufgabe: geschriebene Tokens und Denk-Tokens
 
@@ -176,6 +179,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | Wdh. 1 | Uncensored MXFP4 | MXFP4-uncensored: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | 20 · 8k / 67k · 15 | 21 · 5k / 6k · 24 | 1 · 9k / 10k · 10 | 1 · 11k / 13k · 39 | 34k | 96k | **32,8k** |
 | Wdh. 1 | MXFP4 | MXFP4: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | 25 · 11k / 66k · 7 | 25 · 4k / 10k · 11 | 27 · 10k / 32k · 24 | 30 · 13k / 47k · 25 | 37k | 155k | **32,8k** |
 | Wdh. 1 | oQ4e | oQ4e: low, KV int8, presence 1.0, Budget 16384 (Wdh. 1) | 25 · 12k / 17k · 4 | 27 · 4k / 10k · 11 | 30 · 13k / 58k · 15 | 38 · 10k / 21k · 10 | 39k | 106k | **16,4k** |
+| Wdh. 1 | oQ4e | oQ4e: low, KV int8, presence 0.5, Budget 16384 (Wdh. 1) | 26 · 8k / 28k · 10 | 28 · 5k / 10k · 5 | 32 · 6k / 18k · 6 | 40 · 9k / 17k · 7 | 29k | 73k | **16,4k** |
 
 ### Zusammenfassung je Einstellung (alle Wiederholungen)
 
@@ -190,6 +194,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 3 | 3/3 | 120 (111–128) | 19,3 (17,1–23,8) | 115k (106k–128k) |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 2 | 2/2 | 123 (120–126) | 12,2 (6,5–17,8) | 106k (66k–145k) |
 | `local/qwen4-35b-a3b-abliterated` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 1 | 1/1 | 126 | 5,6 | 48k |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 1 | 1/1 | 126 | 10,7 | 102k |
 | `local/qwen4-35b-a3b-abliterated` | low | `--kv-format bf16 --cached-states exact` | 1 | 1/1 | 125 | 8,5 | 77k |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 125 | 20,6 | 144k |
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 --sampling-default temperature=0.6` | 1 | 1/1 | 124 | 7,3 | 63k |
