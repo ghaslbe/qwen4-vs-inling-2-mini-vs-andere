@@ -205,6 +205,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **dealignai Q8_0, Wiederholung 2: 126/128 in 5,9 min** mit 56k Tokens und nur 2–5 Schritten je Aufgabe – schnellster Lauf mit mindestens 126 Punkten. Nur T-Spin Double fehlt. Die 116 aus Lauf 1 waren also ein Ausreißer.",
  "- **6bit mit Temperatur 0,6, Wiederholung 2: 124/128 in 8,0 min**, 62k Tokens. Zwei Läufe, beide 124 in 7–8 min, kein Ausreißer, keine Unteragenten. Fehlen jeweils nur zwei Wertungsdetails.",
  "- **oQ4e, KV int8, presence 0,5, Budget 16k, Wiederholung 2: 19/128.** Das Spiel stürzt seit A beim Start ab (`TypeError: Cannot read properties of undefined (reading 'fill')`), der Fehler blieb bis D unbemerkt. Erster Lauf derselben Einstellung: 127. Wieder ein unbemerkter Absturz – das häufigste Ausfallmuster des Tages.",
+ "- **oQ4e, presence 0,25, Budget 16k, Wiederholung 2: 120/128 in 28,1 min**, 188k Tokens. C und D brauchten je über 11 min (mehrere Denkblöcke am Budget, Unteragenten). Erster Lauf: 128 in 8,7 min. Auch hier riesige Streuung.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 # Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten
