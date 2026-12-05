@@ -1,5 +1,7 @@
 # Lokale LLMs als Programmier-Agent: Benchmark auf einem Mac Studio M5 Max
 
+> Mehr Content: [www.guentherhaslbeck.de](https://www.guentherhaslbeck.de)
+
 Lokale und Cloud-Sprachmodelle bauen als Agent (opencode) ein Fallblock-Spiel im Gameboy-Stil, in vier aufeinander aufbauenden Aufgaben. Jedes Ergebnis wird automatisch im Browser geprüft. Dieses Repository enthält das vollständige Protokoll: Aufgaben, Prüfungen, Skripte, alle Einstellungen, alle Rohdaten und jedes erzeugte Spiel.
 
 Zeitraum: 02.–05.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
