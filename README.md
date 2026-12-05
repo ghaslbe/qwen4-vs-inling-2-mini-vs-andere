@@ -21,7 +21,7 @@ Der aktuelle Stand mit allen Läufen, auch den gescheiterten, steht in [`docs/06
 | Qwen3.8-Flash-Next IQ3_S | Strata | 127 | 41,4 min | 184k | M5 Max |
 | `thinkingmachines/inkling-2-mini` | OpenRouter | 126 | 5,8 min | 85k | 0,07 $ |
 | Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp b12974 | 126 | 49,3 min | 174k | M5 Max |
-| Qwen4 abliterated (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`) | Splash 1.7.6 | 126 | 55,5 min | 270k | M5 Max |
+| Qwen4 abliterated (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`), KV bf16, presence 1,0 | Splash 1.7.6 | 126 | 5,6 min | 48k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, KV int8 | Splash 1.7.6 | 126 | 6,5 min | 66k | M5 Max |
 | `anthropic/claude-sonnet-5` | OpenRouter | 125 | 68,7 min | 368k | 6,30 $ |
 | `z-ai/glm-5.3-flash` | OpenRouter | 124 | 19,9 min | 124k | 0,27 $ |
@@ -75,8 +75,8 @@ Rechnung: **Speicher des Modellprozesses + 8 GB für macOS, opencode und Browser
 |---|---|---|---|---|---|
 | Qwen3.8-Flash-Next IQ3_S | Strata | 64k | 10,4 GB (Engine 9,4 + Zusatzprozess 1,0) | **≈ 21 GB** | gemessen (Spitzenwert); 78 GB Modelldateien bleiben auf der SSD |
 | `mlx-community/Inkling-2-Mini-4bit` | Splash + DFlash2 | 64k | 21,3 GB | **≈ 33 GB** | gemessen |
-| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | Splash + DFlash2 | 128k | ≈ 25 GB | **≈ 37 GB** | geschätzt aus dem Splash-Protokoll (17,3 GB Experten im Speicher, 12,2 GB N-Gramm-Tabelle bleibt auf der SSD); Messung folgt |
-| Qwen4 abliterated Mix-33G (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`) | Splash + DFlash2 | 128k | 25 GB | **≈ 37 GB** | gemessen (laufender Lauf, KV bf16) |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | Splash + DFlash2 | 128k | ≈ 27 GB | **≈ 39 GB** | geschätzt aus dem Splash-Protokoll (17,3 GB Experten im Speicher, 12,2 GB N-Gramm-Tabelle bleibt auf der SSD); Messung folgt |
+| Qwen4 abliterated Mix-33G (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`) | Splash + DFlash2 | 128k | 27 GB | **≈ 39 GB** | gemessen (Spitzenwert über einen ganzen Lauf, KV bf16) |
 | Qwen4 abliterated Mix-33G | llama.cpp | 128k | ≈ 37 GB | **≈ 50 GB** | geschätzt: Datei 33,1 GB vollständig im Speicher + Kontext |
 | Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp | 128k | ≈ 56 GB | **≈ 71 GB** | geschätzt: Datei 51,5 GB vollständig im Speicher + Kontext |
 
