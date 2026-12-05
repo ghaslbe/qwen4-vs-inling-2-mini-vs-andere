@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 19:07. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 19:08. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -224,5 +224,6 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 - **Fazit 2×2 (6bit/oQ4e × Budget 16k/32k):** Median 6bit 16k 120 (19,3 min), 6bit 32k 128 (7,5 min), oQ4e 16k 120 (13,1 min), oQ4e 32k 124 (13,9 min). Budget 16k schneidet das Denken fast immer ab und schadet beiden; mit 32k wurde das Budget nie erreicht. 6bit 32k ist am schnellsten (2× 128 in 7,4 min), oQ4e 32k am gleichmäßigsten. Restrisiko: unbemerkte Abstürze beim Start (je ein Lauf). Empfehlung: 6bit, low, KV bf16, presence 1,0, Budget 32k.
 - **`dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit` lädt in Splash nicht** (anderes Tensor-Layout für vMLX). Übersprungen; die Reihe geht mit dem Feinschliff weiter.
 - **Feinschliff, 6bit 32k ohne Unteragenten, Lauf 1: 81/128** in 15,5 min. Erstmals erreichte ein 6bit-Lauf das Budget von 32k (erster Denkblock in A, 32.768 Tokens, abgeschnitten). Danach funktionierte die Tastatursteuerung nicht (input, walls, rotation, wall_kick, restart, Punkte/Level fehlen) – der Fehler zog sich durch alle vier Aufgaben. Mit der Sperre der Unteragenten hat das nichts zu tun (Unteragenten tauchen erst nach dem Denken auf); es ist ein weiterer Ausreißer durch einen sehr langen Denkblock.
+- **Feinschliff, 6bit 32k mit Temperatur 0,6, Lauf 1: 124/128 in 7,3 min**, 63k Tokens, RAM-Spitze 34 GB. Längster Denkblock 14k, keine Unteragenten, nur je 2–4 Schritte pro Aufgabe. Es fehlen nur Kombo und Back-to-Back. (`--sampling-default` ist laut Splash-Hilfe wiederholbar; presence 1,0 und Temperatur 0,6 gelten beide.)
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
