@@ -77,7 +77,7 @@ if tun:
         t = r['tune']; sc = [((r.get(p) or {}).get('test') or {}).get('score') or '–' for p in 'abcd']
         pts = sum(sc_(x) for x in sc if x != '–'); wall = sum((r.get(p) or {}).get('wall_s') or 0 for p in 'abcd'); tok = sum((r.get(p) or {}).get('tokens') or 0 for p in 'abcd')
         ok = 'komplett' if r.get('status') == 'ok' and '–' not in sc else 'Abbruch (' + (r.get('status') or '?') + ')'
-        o.append(f"| T{i} | {'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
+        o.append(f"| T{i} | {'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else 'oQ6e MLX' if 'oQ6e' in t.get('model', '') else '6bit MLX' if '6bit' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
     import statistics as st
     grp = {}
     for r in tun:

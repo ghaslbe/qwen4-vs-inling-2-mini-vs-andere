@@ -14,3 +14,5 @@ DONE
    -> ok A=26/26 B=28/28 C=33/33 D=41/41
 DONE
 [TUNE] splash/tune-t6-abl-low-kv16: abliterated: low, KV bf16 (sonst wie gestern, 126/128)
+   -> ok A=25/26 B=27/28 C=32/33 D=41/41
+DONE
