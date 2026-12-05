@@ -17,7 +17,7 @@ Der aktuelle Stand mit allen Läufen, auch den gescheiterten, steht in [`docs/06
 
 | Modell | Engine | Punkte | Dauer | Tokens | Preis |
 |---|---|---|---|---|---|
-| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** | 13,7 min | 129k | M5 Max |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** (Wiederholung: 122) | 13,7 min (38,1) | 129k (149k) | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** | 7,4 min | 71k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ6e-mtp`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** | 14,7 min | 123k | M5 Max |
 | Qwen3.8-Flash-Next IQ3_S | Strata | 127 | 41,4 min | 184k | M5 Max |
@@ -77,7 +77,7 @@ Rechnung: **Speicher des Modellprozesses + 8 GB für macOS, opencode und Browser
 |---|---|---|---|---|---|
 | Qwen3.8-Flash-Next IQ3_S | Strata | 64k | 10,4 GB (Engine 9,4 + Zusatzprozess 1,0) | **≈ 21 GB** | gemessen (Spitzenwert); 78 GB Modelldateien bleiben auf der SSD |
 | `mlx-community/Inkling-2-Mini-4bit` | Splash + DFlash2 | 64k | 21,3 GB | **≈ 33 GB** | gemessen |
-| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | Splash + DFlash2 | 128k | ≈ 27 GB | **≈ 39 GB** | geschätzt aus dem Splash-Protokoll (17,3 GB Experten im Speicher, 12,2 GB N-Gramm-Tabelle bleibt auf der SSD); Messung folgt |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | Splash + DFlash2 | 128k | 36 GB | **≈ 48 GB** | gemessen (Spitzenwert über einen ganzen Lauf, KV bf16); im Normalbetrieb 24 GB |
 | `mlx-community/Qwen4-35B-A3B-6bit` | Splash + DFlash2 | 128k | 36 GB | **≈ 48 GB** | gemessen (Spitzenwert über einen ganzen Lauf, KV bf16) |
 | `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | Splash + DFlash2 | 128k | 41 GB | **≈ 54 GB** | gemessen (Spitzenwert über einen ganzen Lauf, KV bf16) |
 | Qwen4 abliterated Mix-33G (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`) | Splash + DFlash2 | 128k | 27 GB | **≈ 39 GB** | gemessen (Spitzenwert über einen ganzen Lauf, KV bf16) |

@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 14:36. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 14:37. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -108,5 +108,6 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 - **abliterated GGUF mit Schleifenschutz: 126/128 in 5,6 min.** T7 (low, KV bf16, presence 1,0, Budget 16k) brauchte nur 48k Tokens (~145 tok/s), einziger Fehler tspin_double. Penalty und Budget schaden dem abliterated-Modell also nicht, sie machen es eher noch knapper. Speicher-Spitzenwert des Splash-Prozesses: 27 GB.
 - **oQ6e mit den T14-Einstellungen: ebenfalls 128/128.** `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` (low, KV bf16, presence 1,0, Budget 32k) in 14,7 min, 123k Tokens, ~140 tok/s, RAM-Spitze 41 GB. Damit zwei fehlerfreie Läufe mit derselben Einstellung auf zwei Quantisierungen – das Budget 32k ist der Schlüssel.
 - **6bit ebenfalls 128/128 – und am schnellsten:** `mlx-community/Qwen4-35B-A3B-6bit` mit den T14-Einstellungen (low, KV bf16, presence 1,0, Budget 32k) in 7,4 min, 71k Tokens, ~165 tok/s, RAM-Spitze 36 GB. Damit drei fehlerfreie Läufe auf drei Quantisierungen (oQ4e, oQ6e, 6bit) mit derselben Einstellung.
+- **Erste Wiederholung von T14 (oQ4e): 122/128.** Logik bis C fehlerfrei, aber abgelegte Steine werden nur als winzige Punkte gezeichnet (board_drawn, am Screenshot geprüft: echter Darstellungsfehler, kein Testfehler). D zog sich über 27 min und 57 Schritte, Speichern/Laden und Bot-Tetris fehlen. Gesamt 38,1 min, 149k Tokens, RAM-Spitze 36 GB. Die Einstellung ist also stark, aber nicht jedes Mal fehlerfrei.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
