@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 19:45. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 20:06. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -48,6 +48,7 @@ Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe trag
 | Claude Sonnet 4.6 | OpenRouter | 97/128 | 11,4 min | 47k | 75 | 2,04 $ |
 | Qwen4 4bit (mlx-community) | oMLX 0.8.5 | 95/128 | 85,1 min | 572k | 113 | M5 Max |
 | Qwen4 6bit (low, KV bf16, presence 1,0, Budget 32k, ohne Unteragenten) · Wdh. 1 | Splash 1.7.6 | 81/128 | 15,5 min | 120k | 131 | M5 Max |
+| Qwen4 Uncensored MXFP4 (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | 43/128 | 19,3 min | 130k | 114 | M5 Max |
 | Qwen4 6bit (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 2 | Splash 1.7.6 | 39/128 | 9,1 min | 63k | 117 | M5 Max |
 | Qwen4 oQ4e (low, KV bf16, presence 1,0, Budget 16k) · Wdh. 1 | Splash 1.7.6 | 0/128 | 16,2 min | 107k | 111 | M5 Max |
 
@@ -93,6 +94,7 @@ Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe trag
 | Claude Sonnet 4.6 | OpenRouter | Standard | 21/26 | 22/28 | 24/33 | 30/41 | wall_kick, single_clear_score, tetris_score, level_up, level_multiplier, highscore, combo, back_to_back, tspin_double, undo, stats | +0,66 $ für einen verworfenen ersten Lauf |
 | Qwen4 4bit (mlx-community) | oMLX 0.8.5 | low, 128k, Ausgabe 64k | 22/26 | 25/28 | 24/33 | 24/41 | ghost, hold, seven_bag, size, level_multiplier, queue, combo, back_to_back, tspin_double, garbage, seed, undo, save_load, bot_tetris, bot_fit, autoplay, rot180, stats | früher Stand am Tag der Veröffentlichung; C/D ohne Limit |
 | Qwen4 6bit (low, KV bf16, presence 1,0, Budget 32k, ohne Unteragenten) · Wdh. 1 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k, ohne Unteragenten | 18/26 | 18/28 | 20/33 | 25/41 | walls, rotation, wall_kick, tetris_score, level_up, level_multiplier, restart, input, pause, highscore, combo, back_to_back, tspin_double, undo, rot180, stats | 6bit: low, KV bf16, presence 1.0, Budget 32768, ohne Unteragenten (Wdh. 1) |
+| Qwen4 Uncensored MXFP4 (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k | 20/26 | 21/28 | 1/33 | 1/41 | seven_bag, no_js_errors, animates, input, board_drawn, single_clear_score, api, renders, state_api, hard_drop, palette, size, game_over | MXFP4-uncensored: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) |
 | Qwen4 6bit (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 2 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k | 1/26 | 1/28 | 1/33 | 36/41 | api, no_js_errors, renders, animates, state_api, input, hard_drop, board_drawn, palette, size, game_over, hold, pause, combo, undo | 6bit: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 2) |
 | Qwen4 oQ4e (low, KV bf16, presence 1,0, Budget 16k) · Wdh. 1 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 16k | 0/26 | 0/28 | 0/33 | 0/41 | – | oQ4e: low, KV bf16, presence 1.0, Budget 16384 (Wdh. 1) |
 
@@ -130,6 +132,7 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 | Wdh. 1 | 6bit MLX | 6bit: low, KV bf16, presence 1.0, Budget 32768, Temp 0.6 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 --sampling-default temperature=0.6` | 26/26 | 28/28 | 31/33 | 39/41 | 124/128 | 7,3 min | 63k | 147 | 34 GB | komplett |
 | Wdh. 1 | 6bit MLX | 6bit: low, KV bf16, presence 1.0, Budget 24576 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 24576` | 26/26 | 28/28 | 33/33 | 37/41 | 124/128 | 16,5 min | 133k | 137 | 39 GB | komplett |
 | Wdh. 1 | abliterated MLX-43GB | abliterated-MLX-43GB: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 25/26 | 27/28 | 31/33 | 39/41 | 122/128 | 14,2 min | 107k | 128 | 44 GB | komplett |
+| Wdh. 1 | Uncensored MXFP4 | MXFP4-uncensored: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 20/26 | 21/28 | 1/33 | 1/41 | 43/128 | 19,3 min | 130k | 114 | 65 GB | komplett |
 
 ### Auswertung je Aufgabe: geschriebene Tokens und Denk-Tokens
 
@@ -164,6 +167,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | Wdh. 1 | 6bit | 6bit: low, KV bf16, presence 1.0, Budget 32768, Temp 0.6 (Wdh. 1) | 26 · 4k / 14k · 2 | 28 · 3k / 3k · 3 | 31 · 7k / 11k · 3 | 39 · 11k / 10k · 4 | 25k | 38k | 14,0k |
 | Wdh. 1 | 6bit | 6bit: low, KV bf16, presence 1.0, Budget 24576 (Wdh. 1) | 26 · 5k / 14k · 2 | 28 · 4k / 3k · 9 | 33 · 10k / 24k · 14 | 37 · 11k / 62k · 15 | 30k | 103k | 24,5k |
 | Wdh. 1 | abliterated MLX-43GB | abliterated-MLX-43GB: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | 25 · 7k / 11k · 4 | 27 · 5k / 9k · 17 | 31 · 9k / 23k · 22 | 39 · 16k / 26k · 28 | 38k | 70k | 10,0k |
+| Wdh. 1 | Uncensored MXFP4 | MXFP4-uncensored: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1) | 20 · 8k / 67k · 15 | 21 · 5k / 6k · 24 | 1 · 9k / 10k · 10 | 1 · 11k / 13k · 39 | 34k | 96k | **32,8k** |
 
 ### Zusammenfassung je Einstellung (alle Wiederholungen)
 
@@ -188,6 +192,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | `mlx-community/Qwen4-35B-A3B-4bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 1 | 1/1 | 119 | 47,5 | 424k |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | high | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 118 | 15,2 | 172k |
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [task: deny]` | 1 | 1/1 | 81 | 15,5 | 120k |
+| `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 43 | 19,3 | 130k |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact` | 1 | 0/1 | – | – | – |
 
 ## Nicht lauffähig
@@ -237,5 +242,6 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 - **Feinschliff, 6bit 32k mit Temperatur 0,6, Lauf 1: 124/128 in 7,3 min**, 63k Tokens, RAM-Spitze 34 GB. Längster Denkblock 14k, keine Unteragenten, nur je 2–4 Schritte pro Aufgabe. Es fehlen nur Kombo und Back-to-Back. (`--sampling-default` ist laut Splash-Hilfe wiederholbar; presence 1,0 und Temperatur 0,6 gelten beide.)
 - **Feinschliff, 6bit mit Budget 24k, Lauf 1: 124/128** in 16,5 min, 133k Tokens. A–C gut (C 33/33), in D erreichte ein Denkblock das Budget (24,5k), danach 15 Schritte, 8,9 min; es fehlen Autoplay, Bot-Tetris, Speichern/Laden und Seed.
 - **`orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` (T14-Einstellung): 122/128** in 14,2 min, 107k Tokens, RAM-Spitze 44 GB. Kurze Denkblöcke (max. 10k), aber viele kleine Schritte (B 17, C 22, D 28) und in D zwei Unteragenten; Hold fehlt durchgehend, T-Spin Double ebenfalls. Lädt problemlos in Splash.
+- **`Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` (T14-Einstellung): 43/128** in 19,3 min. In A zwei Denkblöcke am Budget (je 32.768 Tokens), 12 min, trotzdem 20/26. In C schrieb das Modell einen Syntaxfehler (`Unexpected token ')'`), der auch in D blieb → je 1 Punkt. Viele Schritte ohne Inhalt (0–150 Tokens), 4 Unteragenten. RAM-Spitze 65 GB, ungewöhnlich hoch für ein 30-GB-Modell (MXFP4 wird von Splash vermutlich entpackt). Wie schon das zensierte MXFP4 neigt auch diese Variante zu Denkschleifen.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.

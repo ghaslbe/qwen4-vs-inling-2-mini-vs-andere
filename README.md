@@ -29,6 +29,7 @@ Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Eng
 | Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp b12974 | 126 | 49,3 min | 174k | M5 Max |
 | Qwen4 abliterated (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`), KV bf16, presence 1,0 | Splash 1.7.6 | 126 | 5,6 min | 48k | M5 Max |
 | Qwen4 abliterated MLX (`orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 122 | 14,2 min | 107k | M5 Max |
+| Qwen4 Uncensored MXFP4 (`Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 43 | 19,3 min | 130k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, KV int8 | Splash 1.7.6 | 126 | 6,5 min | 66k | M5 Max |
 | `anthropic/claude-sonnet-5` | OpenRouter | 125 | 68,7 min | 368k | 6,30 $ |
 | `z-ai/glm-5.3-flash` | OpenRouter | 124 | 19,9 min | 124k | 0,27 $ |
@@ -89,6 +90,7 @@ Rechnung: **Speicher des Modellprozesses + 8 GB für macOS, opencode und Browser
 | `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | Splash + DFlash2 | 128k | 41 GB | **≈ 54 GB** | gemessen (Spitzenwert über einen ganzen Lauf, KV bf16) |
 | Qwen4 abliterated Mix-33G (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`) | Splash + DFlash2 | 128k | 27 GB | **≈ 39 GB** | gemessen (Spitzenwert über einen ganzen Lauf, KV bf16) |
 | `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` | Splash + DFlash2 | 128k | 44 GB | **≈ 57 GB** | gemessen (Spitzenwert eines Laufs, KV bf16) |
+| `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | Splash + DFlash2 | 128k | 65 GB | **≈ 80 GB** | gemessen (Spitzenwert eines Laufs, KV bf16; auffällig hoch für 30 GB Gewichte) |
 | Qwen4 abliterated Mix-33G | llama.cpp | 128k | ≈ 37 GB | **≈ 50 GB** | geschätzt: Datei 33,1 GB vollständig im Speicher + Kontext |
 | Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp | 128k | ≈ 56 GB | **≈ 71 GB** | geschätzt: Datei 51,5 GB vollständig im Speicher + Kontext |
 

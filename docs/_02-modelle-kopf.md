@@ -25,7 +25,7 @@ Speicherort auf dem Rechner: externe SSD, `/Volumes/T7minimac/lm-studio-models/<
 | Qwen4 MXFP4 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (Denkschleife) |
 | Qwen4 abliterated MLX-43GB | `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` | MLX | gemischt (Basis 4 Bit, die meisten Tensoren 8 Bit, einige 6 und 5 Bit) | 43 GB | Splash (122/128) |
 | Qwen4 Uncensored 6bit (dealign) | `dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit` | MLX | 6 Bit (affine), N-Gramm-Tabelle in eigenen Dateien (`ple-*.safetensors`) | 47 GB | Splash: lädt nicht (für vMLX gebaut) |
-| Qwen4 Uncensored MXFP4 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (eingeplant) |
+| Qwen4 Uncensored MXFP4 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (43/128) |
 | Qwen4 Q6_K | `DevQuasar/Qwen.Qwen4-35B-A3B-GGUF` (`Qwen.Qwen4-35B-A3B.f16.gguf.Q6_K.gguf`) | GGUF | Q6_K | 51,5 GB | llama.cpp |
 | Qwen4 abliterated Mix-33G | `orcarouter/Qwen4-35B-A3B-abliterated-GGUF` (`Qwen4-35B-A3B-abliterated-Mix-33G.gguf`) | GGUF | gemischt | 33,1 GB | llama.cpp, Splash |
 | Qwen4 UD-Q4_K_XL | `unsloth/Qwen4-35B-A3B-GGUF` (`Qwen4-35B-A3B-UD-Q4_K_XL-0000x-of-00002.gguf`) | GGUF | UD-Q4_K_XL | 38,0 GB | llama.cpp (Denkschleife, abgebrochen) |

@@ -23,3 +23,6 @@ DONE
 [TUNE] splash/m-ablmlx43-low-bf16-pp10-b32k-w1: abliterated-MLX-43GB: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1)
    -> ok A=25/26 B=27/28 C=31/33 D=39/41
 DONE
+[TUNE] splash/m-mxfp4unc-low-bf16-pp10-b32k-w1: MXFP4-uncensored: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 1)
+   -> ok A=20/26 B=21/28 C=1/33 D=1/41
+DONE
