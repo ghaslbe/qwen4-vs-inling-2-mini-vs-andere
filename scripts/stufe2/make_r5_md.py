@@ -23,6 +23,7 @@ META = {
  'openrouter/inkling-2-mini-low': ('Inkling-2-Mini (FP4/NVFP4)', 'OpenRouter', 'low', None, ''),
 }
 NOT_RUN = [
+ ('`dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit`', 'Splash 1.7.6', 'lädt nicht: „missing source tensor: language_model.model.layers.1.ple.conv1d.weight“. Das Modell ist für vMLX gebaut (eigener Modelltyp `qwen4_exp`, Tensornamen wie `ple.conv1d_weight`, N-Gramm-Tabelle in `ple-*.safetensors`). Nicht umgebaut, da dafür 47 GB Gewichte umgeschrieben werden müssten.'),
  ('Qwen4 4bit', 'LM Studio (mlx-llm 1.15.2)', 'lädt nicht: „Model type qwen4_moe not supported“'),
  ('Qwen4 Q6_K (DevQuasar)', 'Splash 1.7.6', 'lädt nicht: Q6_K-Tensoren `hc_*_inject` nicht unterstützt'),
  ('Qwen4 MXFP4 (Chungulus)', 'Splash 1.7.6', 'Denkschleife in A (65.536 Tokens), keine Datei; tokenizer.json/-config aus mlx-community ergänzt (kein trust_remote_code) – Ursache noch offen'),
@@ -156,6 +157,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **2×2, oQ4e mit Budget 16k, Wiederholung 3: 122/128** in 12,8 min. oQ4e mit 16k insgesamt: 119, 0, 128, 122.",
  "- **2×2, 6bit mit Budget 32k, Wiederholung 3: 128/128 in 7,4 min** mit nur 46k Tokens (bisher sparsamster Lauf), RAM-Spitze 34 GB. Längster Denkblock weit unter dem Budget. 6bit mit 32k: 128, 39, 128 – zweimal der schnellste Lauf überhaupt, einmal ein Absturz in A.",
  "- **Fazit 2×2 (6bit/oQ4e × Budget 16k/32k):** Median 6bit 16k 120 (19,3 min), 6bit 32k 128 (7,5 min), oQ4e 16k 120 (13,1 min), oQ4e 32k 124 (13,9 min). Budget 16k schneidet das Denken fast immer ab und schadet beiden; mit 32k wurde das Budget nie erreicht. 6bit 32k ist am schnellsten (2× 128 in 7,4 min), oQ4e 32k am gleichmäßigsten. Restrisiko: unbemerkte Abstürze beim Start (je ein Lauf). Empfehlung: 6bit, low, KV bf16, presence 1,0, Budget 32k.",
+ "- **`dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit` lädt in Splash nicht** (anderes Tensor-Layout für vMLX). Übersprungen; die Reihe geht mit dem Feinschliff weiter.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 open(OUT, 'w').write('\n'.join(o) + '\n'); print(OUT, len(tab), 'Läufe')
