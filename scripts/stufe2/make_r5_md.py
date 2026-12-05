@@ -168,6 +168,8 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **oQ4e, KV int8, presence 0,5, Budget 16k: 127/128 in 10,7 min**, 102k Tokens, RAM-Spitze nur 26 GB – sparsamste Einstellung mit Spitzenwert. Nur T-Spin Double fehlt. presence 0,5 statt 1,0 lohnt einen zweiten Blick.",
  "- **oQ4e, KV bf16, presence 0,5, Budget 16k: 120/128** in 15,9 min, 130k Tokens, RAM-Spitze 34 GB. Budget in A und C erreicht, danach viele Schritte. Gegenüber int8 (127) kein Vorteil – Einzelläufe streuen.",
  "- **oQ4e, KV bf16, presence 0,25, Budget 16k: 128/128 in 8,7 min**, 75k Tokens, RAM-Spitze 30 GB. Auch mit sehr schwacher Wiederholungsstrafe keine Denkschleife. presence 0,25 und 0,5 je einmal 128 bzw. 127 – möglicherweise ist 1,0 unnötig streng; kommt in die Wiederholungen.",
+ "- **oQ4e, Denkstufe high, presence 0,5, Budget 32k: 124/128** in 16,5 min, 144k Tokens. Mit presence und Budget keine stillen Abbrüche mehr, aber langsamer als low und nicht besser.",
+ "- **`dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0, Splash, T14-Einstellung): 116/128 in 6,6 min**, nur 47k Tokens, RAM-Spitze 45 GB. Lädt in Splash problemlos. Sehr schnell und kurz angebunden; Abzüge durchgehend bei Eingabe, Animation und Board-Darstellung (Prüfungen input, animates, board_drawn) – vermutlich ein Darstellungs-/Steuerungsdetail, das sich durch alle Aufgaben zieht.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 open(OUT, 'w').write('\n'.join(o) + '\n'); print(OUT, len(tab), 'Läufe')
