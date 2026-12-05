@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fallblocks</title>
+<style>
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:#15170f}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 10px #0f380f,0 0 0 13px #306230,0 24px 60px rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<canvas id="screen" width="360" height="420"></canvas>
+<script>
+(function(){
+"use strict";
+var ROWS=18,COLS=10,CELL=20;
+var FW=COLS*CELL,FH=ROWS*CELL,FX=CELL,FY=2*CELL;
+var PAL={d:'#0f380f',m:'#306230',l:'#8bac0f',x:'#9bbc0f'};
+var TYPES=['I','O','T','S','Z','J','L'];
+var NUM={I:1,O:2,T:3,S:4,Z:5,J:6,L:7};
+var SHAPES={
+I:[[[1,0],[1,1],[1,2],[1,3]],[[0,2],[1,2],[2,2],[3,2]],[[2,0],[2,1],[2,2],[2,3]],[[0,1],[1,1],[2,1],[3,1]]],
+O:[[[0,1],[0,2],[1,1],[1,2]],[[0,1],[0,2],[1,1],[1,2]],[[0,1],[0,2],[1,1],[1,2]],[[0,1],[0,2],[1,1],[1,2]]],
+T:[[[0,1],[1,0],[1,1],[1,2]],[[0,1],[1,1],[1,2],[2,1]],[[1,0],[1,1],[1,2],[2,1]],[[0,1],[1,0],[1,1],[2,1]]],
+S:[[[0,1],[0,2],[1,0],[1,1]],[[0,1],[1,1],[1,2],[2,2]],[[1,1],[1,2],[2,0],[2,1]],[[0,0],[1,0],[1,1],[2,1]]],
+Z:[[[0,0],[0,1],[1,1],[1,2]],[[0,2],[1,1],[1,2],[2,1]],[[1,0],[1,1],[2,1],[2,2]],[[0,1],[1,0],[1,1],[2,0]]],
+J:[[[0,0],[1,0],[1,1],[1,2]],[[0,1],[0,2],[1,1],[2,1]],[[1,0],[1,1],[1,2],[2,2]],[[0,1],[1,1],[2,0],[2,1]]],
+L:[[[0,2],[1,0],[1,1],[1,2]],[[0,1],[1,1],[2,1],[2,2]],[[1,0],[1,1],[1,2],[2,0]],[[0,0],[0,1],[1,1],[2,1]]]
+};
+var KJ={
+'01':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+'10':[[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+'12':[[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+'21':[[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+'23':[[0,0],[1,0],[1,-1],[0,2],[1,2]],
+'32':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+'30':[[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+'03':[[0,0],[1,0],[1,-1],[0,2],[1,2]]
+};
+var KI={
+'01':[[0,0],[-2,0],[1,0],[-2,1],[1,-2]],
+'10':[[0,0],[2,0],[-1,0],[2,-1],[-1,2]],
+'12':[[0,0],[-1,0],[2,0],[-1,-2],[2,1]],
+'21':[[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+'23':[[0,0],[2,0],[-1,0],[2,-1],[-1,2]],
+'32':[[0,0],[-2,0],[1,0],[-2,1],[1,-2]],
+'30':[[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+'03':[[0,0],[-1,0],[2,0],[-1,-2],[2,1]]
+};
+var FONT={
+'0':['###','#.#','#.#','#.#','###'],
+'1':['.#.','##.','.#.','.#.','###'],
+'2':['###','..#','###','#..','###'],
+'3':['###','..#','.##','..#','###'],
+'4':['#.#','#.#','###','..#','..#'],
+'5':['###','#..','###','..#','###'],
+'6':['###','#..','###','#.#','###'],
+'7':['###','..#','.#.','.#.','.#.'],
+'8':['###','#.#','###','#.#','###'],
+'9':['###','#.#','###','..#','###'],
+'A':['.#.','#.#','###','#.#','#.#'],
+'B':['##.','#.#','##.','#.#','##.'],
+'C':['.##','#..','#..','#..','.##'],
+'D':['##.','#.#','#.#','#.#','##.'],
+'E':['###','#..','##.','#..','###'],
+'F':['###','#..','##.','#..','#..'],
+'G':['.##','#..','#.#','#.#','.##'],
+'H':['#.#','#.#','###','#.#','#.#'],
+'I':['###','.#.','.#.','.#.','###'],
+'L':['#..','#..','#..','#..','###'],
+'M':['#...#','##.##','#.#.#','#...#','#...#'],
+'N':['#..#','##.#','#.##','#..#','#..#'],
+'O':['###','#.#','#.#','#.#','###'],
+'P':['##.','#.#','##.','#..','#..'],
+'R':['##.','#.#','##.','#.#','#.#'],
+'S':['.##','#..','.#.','..#','##.'],
+'T':['###','.#.','.#.','.#.','.#.'],
+'U':['#.#','#.#','#.#','#.#','###'],
+'V':['#.#','#.#','#.#','#.#','.#.'],
+'K':['#.#','#.#','##.','#.#','#.#'],
+'-':['...','...','###','...','...'],
+' ':['..','..','..','..','..']
+};
+var cv=document.getElementById('screen'),ctx=cv.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+var board=[],piece=null,score=0,lines=0,level=0,gameOver=false,hold=null,holdUsed=false,bag=[],gravityOn=true,acc=0,last=0;
+var paused=false,high=0,clearFx=[],queue=[],b2b=false,combo=-1,lastClear=null,msgs=[],lastRot=false,lockTimer=0,lockResets=0,garbageAcc=0;
+try{var hs=parseInt(localStorage.getItem('highscore'),10);if(!isNaN(hs))high=hs;}catch(e){}
+for(var br=0;br<ROWS;br++){var row=[];for(var bc=0;bc<COLS;bc++)row.push(0);board.push(row);}
+window.game={board:board,score:0,lines:0,level:0,gameOver:false,hold:null,next:null,paused:false,queue:queue,b2b:false,combo:-1,lastClear:null};
+
+function cellsAt(t,rot,r,c){var s=SHAPES[t][rot],o=[];for(var i=0;i<4;i++)o.push([r+s[i][0],c+s[i][1]]);return o;}
+function hit(cells){for(var i=0;i<4;i++){var r=cells[i][0],c=cells[i][1];if(r<0||r>=ROWS||c<0||c>=COLS||board[r][c]!==0)return true;}return false;}
+function cur(){return cellsAt(piece.type,piece.rot,piece.r,piece.c);}
+function pullBag(){if(bag.length===0){bag=TYPES.slice();for(var i=bag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=bag[i];bag[i]=bag[j];bag[j]=t;}}return bag.pop();}
+function ensureQueue(){while(queue.length<5)queue.push(pullBag());}
+function interval(){return Math.max(80,Math.floor(800*Math.pow(0.85,level)));}
+function sync(){window.game.board=board;window.game.score=score;window.game.lines=lines;window.game.level=level;window.game.gameOver=gameOver;window.game.hold=hold;window.game.next=queue.length?queue[0]:null;window.game.queue=queue;window.game.paused=paused;window.game.b2b=b2b;window.game.combo=combo;window.game.lastClear=lastClear;if(score>high){high=score;try{localStorage.setItem('highscore',String(high));}catch(e){}}}
+function spawnPiece(t){piece={type:t,rot:0,r:0,c:3};lockTimer=0;lockResets=0;lastRot=false;if(hit(cur()))gameOver=true;sync();}
+function spawnNext(){var t=queue.shift();ensureQueue();spawnPiece(t);}
+function clearFull(){var n=0,fr=[];for(var r=ROWS-1;r>=0;r--){var full=true;for(var c=0;c<COLS;c++){if(board[r][c]===0){full=false;break;}}if(full){fr.push(r);board.splice(r,1);var z=[];for(var i=0;i<COLS;i++)z.push(0);board.unshift(z);n++;}}return{n:n,rows:fr};}
+function cornersFilled(){var r=piece.r,c=piece.c,pts=[[r,c],[r,c+2],[r+2,c],[r+2,c+2]],n=0;for(var i=0;i<4;i++){var rr=pts[i][0],cc=pts[i][1];if(rr<0||rr>=ROWS||cc<0||cc>=COLS||board[rr][cc]!==0)n++;}return n;}
+function pushMsg(text){msgs.push({text:text,until:performance.now()+1400});if(msgs.length>3)msgs.shift();}
+function lockPiece(){var cs=cur();for(var i=0;i<4;i++){var r=cs[i][0],c=cs[i][1];if(r>=0&&r<ROWS&&c>=0&&c<COLS)board[r][c]=NUM[piece.type];}var isT=piece.type==='T'&&lastRot&&cornersFilled()>=3;var res=clearFull(),n=res.n,lvl=level,difficult=(n===4)||(isT&&n>0),wasB2B=b2b;var base=isT?(n===0?400:[0,800,1200,1600,0][n]):[0,40,100,300,1200][n];if(n>0){score+=Math.round(base*((difficult&&wasB2B)?1.5:1)*(lvl+1));if(isT)lastClear=n===1?'tspin-single':n===2?'tspin-double':'tspin-triple';else lastClear=n===4?'tetris':n===1?'single':n===2?'double':'triple';if(difficult){b2b=true;if(wasB2B)pushMsg('BACK-TO-BACK');}else b2b=false;if(n===4)pushMsg('TETRIS');if(isT)pushMsg('T-SPIN');combo++;if(combo>=1){score+=50*combo*(lvl+1);pushMsg('COMBO '+combo);}}else{lastClear=isT?'tspin':null;if(isT)pushMsg('T-SPIN');combo=-1;}lines+=n;level=Math.floor(lines/10);if(n>0)clearFx.push({rows:res.rows,t:performance.now()});spawnNext();holdUsed=false;sync();}
+function resetLock(){if(!piece)return;if(hit(cellsAt(piece.type,piece.rot,piece.r+1,piece.c))&&lockResets<15){lockResets++;lockTimer=0;}}
+function move(dc){if(gameOver||!piece)return;if(!hit(cellsAt(piece.type,piece.rot,piece.r,piece.c+dc))){piece.c+=dc;lastRot=false;resetLock();}}
+function softDrop(){if(gameOver||!piece)return;if(!hit(cellsAt(piece.type,piece.rot,piece.r+1,piece.c))){piece.r++;lastRot=false;resetLock();}}
+function hardDrop(){if(gameOver||!piece)return;var r=piece.r;while(!hit(cellsAt(piece.type,piece.rot,r+1,piece.c)))r++;piece.r=r;lockPiece();}
+function rotate(dir){if(gameOver||!piece)return;var from=piece.rot,to=(from+dir+4)%4,ks;if(piece.type==='O')ks=[[0,0]];else if(piece.type==='I')ks=KI[''+from+to];else ks=KJ[''+from+to];for(var i=0;i<ks.length;i++){var nr=piece.r+ks[i][1],nc=piece.c+ks[i][0];if(!hit(cellsAt(piece.type,to,nr,nc))){piece.rot=to;piece.r=nr;piece.c=nc;lastRot=true;resetLock();return;}}}
+function doHold(){if(gameOver||holdUsed||!piece)return;holdUsed=true;var tc=piece.type;if(hold===null){hold=tc;spawnNext();}else{var h=hold;hold=tc;spawnPiece(h);}sync();}
+function ghostCells(){var r=piece.r;while(!hit(cellsAt(piece.type,piece.rot,r+1,piece.c)))r++;return cellsAt(piece.type,piece.rot,r,piece.c);}
+function newGame(g){for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)board[r][c]=0;score=0;lines=0;level=0;gameOver=false;hold=null;holdUsed=false;bag=[];gravityOn=g;acc=0;paused=false;clearFx=[];queue=[];b2b=false;combo=-1;lastClear=null;msgs=[];garbageAcc=0;ensureQueue();var first=queue.shift();ensureQueue();spawnPiece(first);sync();}
+
+function textWidth(s,sc){var w=0;for(var i=0;i<s.length;i++){var g=FONT[s[i]];w+=((g?g[0].length:3)+1);}return (w-1)*sc;}
+function drawText(x,y,s,sc,col){var cx=x;ctx.fillStyle=col;for(var i=0;i<s.length;i++){var g=FONT[s[i]];if(g){for(var r=0;r<5;r++)for(var c=0;c<g[r].length;c++)if(g[r][c]==='#')ctx.fillRect(cx+c*sc,y+r*sc,sc,sc);cx+=(g[0].length+1)*sc;}else cx+=4*sc;}}
+function drawBlock(x,y){var s=CELL;ctx.fillStyle=PAL.d;ctx.fillRect(x,y,s,s);ctx.fillStyle=PAL.m;ctx.fillRect(x+1,y+1,s-2,s-2);ctx.fillStyle=PAL.l;ctx.fillRect(x+1,y+1,s-2,2);ctx.fillRect(x+1,y+1,2,s-2);ctx.fillStyle=PAL.d;ctx.fillRect(x+1,y+s-3,s-2,2);ctx.fillRect(x+s-3,y+1,2,s-2);}
+function drawGhost(x,y){var s=CELL;ctx.fillStyle=PAL.m;ctx.fillRect(x+2,y+2,s-4,2);ctx.fillRect(x+2,y+s-4,s-4,2);ctx.fillRect(x+2,y+2,2,s-4);ctx.fillRect(x+s-4,y+2,2,s-4);}
+function drawPanel(x,y,w,h){ctx.fillStyle=PAL.d;ctx.fillRect(x,y,w,h);ctx.fillStyle=PAL.x;ctx.fillRect(x+2,y+2,w-4,h-4);}
+function drawBlockS(x,y,s){ctx.fillStyle=PAL.d;ctx.fillRect(x,y,s,s);ctx.fillStyle=PAL.m;ctx.fillRect(x+1,y+1,s-2,s-2);ctx.fillStyle=PAL.l;ctx.fillRect(x+1,y+1,s-2,1);ctx.fillRect(x+1,y+1,1,s-2);}
+function drawPreview(t,x,y,w,h,cs){if(!t)return;cs=cs||CELL;var s=SHAPES[t][0],minR=9,maxR=-1,minC=9,maxC=-1;for(var i=0;i<4;i++){var r=s[i][0],c=s[i][1];if(r<minR)minR=r;if(r>maxR)maxR=r;if(c<minC)minC=c;if(c>maxC)maxC=c;}var pw=(maxC-minC+1)*cs,ph=(maxR-minR+1)*cs,ox=x+Math.round((w-pw)/2),oy=y+Math.round((h-ph)/2);for(var k=0;k<4;k++)drawBlockS(ox+(s[k][1]-minC)*cs,oy+(s[k][0]-minR)*cs,cs);}
+
+function draw(){
+ctx.fillStyle=PAL.x;ctx.fillRect(0,0,cv.width,cv.height);
+var tt='LINEFALL';drawText(FX+Math.round((FW-textWidth(tt,2))/2),6,tt,2,PAL.d);
+ctx.fillStyle=PAL.d;ctx.fillRect(FX-3,FY-3,FW+6,FH+6);
+ctx.fillStyle=PAL.x;ctx.fillRect(FX,FY,FW,FH);
+var r,c;
+for(r=0;r<ROWS;r++)for(c=0;c<COLS;c++)if(board[r][c]!==0)drawBlock(FX+c*CELL,FY+r*CELL);
+var nowT=performance.now(),keep=[];
+for(var fi=0;fi<clearFx.length;fi++){if(nowT-clearFx[fi].t<300)keep.push(clearFx[fi]);}
+clearFx=keep;
+for(var fk=0;fk<clearFx.length;fk++){if(Math.floor((nowT-clearFx[fk].t)/75)%2===0){var frw=clearFx[fk].rows;ctx.fillStyle=PAL.d;for(var fj=0;fj<frw.length;fj++)ctx.fillRect(FX,FY+frw[fj]*CELL,FW,CELL);}}
+if(piece){var gh=ghostCells();for(var i=0;i<4;i++)drawGhost(FX+gh[i][1]*CELL,FY+gh[i][0]*CELL);var cc=cur();for(var j=0;j<4;j++){var rr=cc[j][0],rc=cc[j][1];if(rr>=0&&rr<ROWS&&rc>=0&&rc<COLS)drawBlock(FX+rc*CELL,FY+rr*CELL);}}
+var sx=12*CELL;
+drawText(sx,36,'SCORE',2,PAL.d);drawText(sx,50,String(score),2,PAL.m);
+drawText(sx,66,'HIGH',2,PAL.d);drawText(sx,80,String(high),2,PAL.m);
+drawText(sx,96,'LEVEL',2,PAL.d);drawText(sx,110,String(level),2,PAL.m);
+drawText(sx,126,'LINES',2,PAL.d);drawText(sx,140,String(lines),2,PAL.m);
+drawText(sx,156,'NEXT',2,PAL.d);drawPanel(sx,168,100,164);
+for(var qi=0;qi<5;qi++)drawPreview(queue[qi],sx+2,170+qi*32,96,30,12);
+drawText(sx,338,'HOLD',2,PAL.d);drawPanel(sx,350,100,48);drawPreview(hold,sx+2,352,96,44,14);
+if(gameOver){var oy=FY+Math.round(FH/2)-34;ctx.fillStyle=PAL.d;ctx.fillRect(FX+6,oy,FW-12,64);var g1='GAME OVER',g2='PRESS ENTER';drawText(FX+Math.round((FW-textWidth(g1,2))/2),oy+10,g1,2,PAL.x);drawText(FX+Math.round((FW-textWidth(g2,1))/2),oy+42,g2,1,PAL.l);}
+if(paused&&!gameOver){var py=FY+Math.round(FH/2)-22;ctx.fillStyle=PAL.d;ctx.fillRect(FX+30,py,FW-60,44);var pt='PAUSE';drawText(FX+Math.round((FW-textWidth(pt,2))/2),py+14,pt,2,PAL.x);}
+var nowMs=performance.now(),keepMs=[];
+for(var mi=0;mi<msgs.length;mi++){if(msgs[mi].until>nowMs)keepMs.push(msgs[mi]);}
+msgs=keepMs;
+for(var mj=0;mj<msgs.length;mj++){var mt=msgs[mj].text,mwd=textWidth(mt,2)+16,mx=FX+Math.round((FW-mwd)/2),my=FY+30+mj*30;ctx.fillStyle=PAL.d;ctx.fillRect(mx,my,mwd,22);drawText(mx+8,my+6,mt,2,PAL.x);}
+var hint='SPACE DROP  C HOLD  ENTER RESET';drawText(FX+Math.round((FW-textWidth(hint,1))/2),FY+FH+8,hint,1,PAL.m);
+}
+
+window.addEventListener('keydown',function(e){
+var k=e.key;
+if(k==='Enter'){e.preventDefault();newGame(true);return;}
+if(k==='p'||k==='P'){e.preventDefault();paused=!paused;sync();return;}
+if(paused)return;
+if(gameOver)return;
+if(k==='ArrowLeft'){e.preventDefault();move(-1);}
+else if(k==='ArrowRight'){e.preventDefault();move(1);}
+else if(k==='ArrowDown'){e.preventDefault();softDrop();}
+else if(k==='ArrowUp'||k==='x'||k==='X'){e.preventDefault();rotate(1);}
+else if(k==='z'||k==='Z'){e.preventDefault();rotate(-1);}
+else if(k===' '){e.preventDefault();hardDrop();}
+else if(k==='c'||k==='C'){e.preventDefault();doHold();}
+});
+
+function frame(t){
+if(!last)last=t;
+var dt=Math.min(t-last,100);last=t;
+if(gravityOn&&!gameOver&&!paused){
+if(level>=3){garbageAcc+=dt;if(garbageAcc>=20000){garbageAcc-=20000;addGarbageRows(1);}}
+if(piece){if(hit(cellsAt(piece.type,piece.rot,piece.r+1,piece.c))){acc=0;lockTimer+=dt;if(lockTimer>=500)lockPiece();}else{lockTimer=0;acc+=dt;var iv=interval();while(acc>=iv&&!hit(cellsAt(piece.type,piece.rot,piece.r+1,piece.c))){piece.r++;acc-=iv;}}}
+}
+draw();sync();
+requestAnimationFrame(frame);
+}
+
+function addGarbageRows(n){for(var g=0;g<n;g++){var hole=Math.floor(Math.random()*COLS),nr=[];for(var c=0;c<COLS;c++)nr.push(c===hole?0:1);board.shift();board.push(nr);}sync();}
+window.gameTest={
+reset:function(){newGame(false);},
+setBoard:function(b){for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)board[r][c]=(b&&b[r]&&b[r][c])?b[r][c]:0;sync();},
+spawn:function(t){piece={type:t,rot:0,r:0,c:3};lockTimer=0;lockResets=0;lastRot=false;sync();},
+addGarbage:function(n){addGarbageRows(n);},
+current:function(){return{type:piece.type,cells:cur()};},
+ghost:function(){return{cells:ghostCells()};}
+};
+
+newGame(true);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
