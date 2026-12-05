@@ -103,6 +103,9 @@ def _run(model, rnd):
            "provider": {"bench": {"npm": "@ai-sdk/openai-compatible", "name": "bench", "options": {"baseURL": base, **({"apiKey": EXT_KEY} if EXT_KEY else {})},
                "models": {"m": {"id": iid, "name": "bench-model" if SEED else model, "limit": {"context": ctx, "output": max(4096, min(OUTMAX, ctx - 14000))},
                **({"options": {**({"reasoningEffort": EFFORT} if EFFORT else {}), **({"seed": int(SEED)} if SEED else {})}} if EFFORT or SEED else {})}}}}}
+    if os.environ.get("BENCH_BROWSER_TOOL"):   # Phase 4: Selbsttest über ein Browser-Werkzeug (keine Shell)
+        cfg["mcp"] = {"browser": {"type": "local", "command": ["node", os.path.join(H, "browser_mcp.mjs")], "enabled": True,
+                                  "environment": {"WORK_DIR": work, "BROWSER_TOOL_LOG": os.path.join(d, "browser-tool.jsonl")}}}
     cp = os.path.join(d, "opencode-bench.json"); json.dump(cfg, open(cp, "w"))
     html = os.path.join(work, "index.html")
     r["a"], sid = oc(work, cp, PA, TA, os.path.join(d, "events-a.jsonl"))

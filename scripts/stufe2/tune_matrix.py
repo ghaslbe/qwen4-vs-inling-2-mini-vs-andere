@@ -16,7 +16,7 @@ for rep in range(1, N + 1):          # erst alle Konfigurationen einmal, dann di
         if c.get('presence') is not None: args += f" --sampling-default presence_penalty={c['presence']}"
         if c.get('budget'): args += f" --thinking-token-budget {c['budget']}"
         if c.get('temperature') is not None: args += f" --sampling-default temperature={c['temperature']}"
-        desc = f"{c['model']}: {c['effort']}, KV {c.get('kv', 'int8')}, presence {c.get('presence', 'Standard')}, Budget {c.get('budget') or 'ohne'}{', Temp ' + str(c['temperature']) if c.get('temperature') is not None else ''}{', ohne Unteragenten' if c.get('deny_task') else ''} ({'Seed ' + str(SEEDS[rep-1]) if SEEDS else 'Wdh. ' + str(rep)})"
-        env = dict(os.environ, TUNE_MODEL_DIR=m['dir'], TUNE_MODEL_ID=m['id'], **({'TUNE_SEED': str(SEEDS[rep-1])} if SEEDS else {}), **({'TUNE_CTX': str(c['ctx'])} if c.get('ctx') else {}), **({'BENCH_DENY_TASK': '1'} if c.get('deny_task') else {}))
+        desc = f"{c['model']}: {c['effort']}, KV {c.get('kv', 'int8')}, presence {c.get('presence', 'Standard')}, Budget {c.get('budget') or 'ohne'}{', Temp ' + str(c['temperature']) if c.get('temperature') is not None else ''}{', ohne Unteragenten' if c.get('deny_task') else ''}{', mit Browser-Werkzeug' if c.get('browser') else ''} ({'Seed ' + str(SEEDS[rep-1]) if SEEDS else 'Wdh. ' + str(rep)})"
+        env = dict(os.environ, TUNE_MODEL_DIR=m['dir'], TUNE_MODEL_ID=m['id'], **({'TUNE_SEED': str(SEEDS[rep-1])} if SEEDS else {}), **({'TUNE_CTX': str(c['ctx'])} if c.get('ctx') else {}), **({'BENCH_DENY_TASK': '1'} if c.get('deny_task') else {}), **({'BENCH_BROWSER_TOOL': '1'} if c.get('browser') else {}))
         subprocess.run([sys.executable, '-u', os.path.join(H, 'tune_run.py'), label, c['effort'], args, desc], env=env)
 print('MATRIX_DONE', flush=True)

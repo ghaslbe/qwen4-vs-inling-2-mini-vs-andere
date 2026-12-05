@@ -167,11 +167,28 @@ Klar schwächere Einstellungen (MXFP4, Budget 16k mit presence 1,0, nicht ladbar
 - Beste Einstellung auf llama.cpp und eine neuere oMLX-Version, soweit die Engine die Stellgrößen anbietet.
 - Gegenprobe mit einem zweiten Agenten (Claude Code über `/v1/messages`) und, wenn möglich, einer zweiten Aufgabe.
 
-## Phase 4 (später): mit Selbsttest
+## Phase 4: mit Selbsttest über ein Browser-Werkzeug (eingeplant nach Phase 2b)
 
-Voraussetzung: Der Agent führt dann vom Modell geschriebenen Code aus. Das soll nur in einer abgeschotteten Umgebung passieren (eigenes Benutzerkonto oder Container ohne Zugriff auf persönliche Daten und Schlüssel), nicht direkt auf dem Steuerrechner.
+Anlass: Der häufigste Ausfall des Tages ist ein Spiel, das schon beim Start abstürzt oder den Browser blockiert, und das Modell merkt es in den folgenden Aufgaben nicht (0, 19, 39 und 43 Punkte). Mehrere Modelle versuchten außerdem, über Unteragenten zu testen.
 
-Gleiche Aufgaben, gleiche Einstellungen, aber der Agent darf Code ausführen (Bash mit Node.js oder ein headless Browser). Frage: Wie viel bringt es, wenn das Modell sein Spiel selbst starten und Fehler sehen kann? Anlass: Mehrere Läufe enthielten Laufzeitfehler (z. B. ein Spiel, das den Browser blockiert), die das Modell über mehrere Aufgaben nicht bemerkte, und Modelle versuchten mehrfach, über einen Unteragenten (`task`) zu testen. Die Ergebnisse werden getrennt geführt und nicht mit den Läufen ohne Ausführung vermischt.
+**Umsetzung ohne Shell:** Der Agent bekommt keine Shell und kein Netz, sondern genau ein zusätzliches Werkzeug über einen kleinen MCP-Server (`scripts/stufe2/browser_mcp.mjs`):
+
+- `open_in_browser`: öffnet eine Datei aus dem Arbeitsordner in Headless-Chromium (800×900), drückt auf Wunsch Tasten und wertet auf Wunsch einen JavaScript-Ausdruck in der Seite aus.
+- Rückgabe: ungefangene JavaScript-Fehler, Konsolen-Fehler und -Warnungen, Seitentitel, sichtbarer Text, wie viel jedes `<canvas>` bemalt ist, Ergebnis des Ausdrucks.
+- Grenzen: nur Dateien im Arbeitsordner, alle Netzwerkzugriffe der Seite blockiert, 20 s je Aufruf (danach wird der Browser beendet und „TIMEOUT … endless loop“ gemeldet).
+- Jeder Aufruf wird im Laufordner in `browser-tool.jsonl` protokolliert.
+
+Der vom Modell geschriebene Code läuft damit nur im Browser-Sandkasten – so wie ohnehin bei den Prüfungen. Die Prüfskripte selbst bekommt der Agent nicht.
+
+Prompts und Aufgaben bleiben unverändert. Plan `scripts/stufe2/tune_plan_phase4.json`, je 3 Läufe:
+
+| Einstellung | Vergleich ohne Werkzeug |
+|---|---|
+| `mlx-community/Qwen4-35B-A3B-6bit`, low, KV bf16, presence 1,0, Budget 32k | 128 · 39 · 128 |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, gleiche Einstellung | 128 · 122 · 123 · 124 |
+| `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0), gleiche Einstellung | 116 · 126 · … |
+
+Fragen: Gibt es weniger Abstürze? Wie oft und wofür ruft das Modell das Werkzeug auf? Wie viel Zeit kostet es?
 
 ## Was diese Testreihe abdeckt und was nicht
 
