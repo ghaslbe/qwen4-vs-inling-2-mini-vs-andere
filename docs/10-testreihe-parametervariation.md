@@ -144,6 +144,20 @@ Plan: `scripts/stufe2/tune_plan_feinschliff.json` (in `tune_plan_phase2.json` ei
 
 **Bewertungsmaß ab hier:** Anteil der Läufe mit mindestens 126 Punkten und mittlere Dauer je Einstellung, nicht der beste Einzellauf.
 
+## Phase 2b (ab 05.12. abends): nur noch aussichtsreiche Einstellungen wiederholen
+
+Nach der ersten Runde von Phase 2 werden nicht mehr alle Einstellungen dreimal wiederholt, sondern nur die aussichtsreichen (Plan `scripts/stufe2/tune_plan_phase3.json`):
+
+| Einstellung | Grund |
+|---|---|
+| `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (`Qwen4-35B-A3B-Q8_0.gguf`), T14-Einstellung | neues Modell |
+| 6bit, Budget 32k, Temperatur 0,6 | 124 in 7,3 min, alle Denkblöcke kurz |
+| oQ4e, KV int8, presence 0,5, Budget 16k | 127 in 10,7 min bei nur 26 GB RAM |
+| 6bit, Budget 24k | 124, aber 16,5 min |
+| 6bit, Budget 32k, ohne Unteragenten | 81 (Ausreißer), Wirkung noch offen |
+
+Klar schwächere Einstellungen (MXFP4, Budget 16k mit presence 1,0, nicht ladbare Modelle) werden nicht wiederholt.
+
 ## Phase 3: Übertragen
 
 - Beste Einstellung auf die anderen Quantisierungen (oQ6e, 6bit, abliterated GGUF), je 3 Läufe.
