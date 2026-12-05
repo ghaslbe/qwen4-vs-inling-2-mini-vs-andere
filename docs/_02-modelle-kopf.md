@@ -25,7 +25,7 @@ Speicherort auf dem Rechner: externe SSD, `/Volumes/T7minimac/lm-studio-models/<
 | Qwen4 MXFP4 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (ohne presence Denkschleife, mit T14-Einstellung 107/128) |
 | Qwen4 abliterated MLX-43GB | `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` | MLX | gemischt (Basis 4 Bit, die meisten Tensoren 8 Bit, einige 6 und 5 Bit) | 43 GB | Splash (122/128) |
 | Qwen4 Uncensored 6bit (dealign) | `dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit` | MLX | 6 Bit (affine), N-Gramm-Tabelle in eigenen Dateien (`ple-*.safetensors`) | 47 GB | Splash: lädt nicht (für vMLX gebaut) |
-| Qwen4 Uncensored 6bit (Chungulus) | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit` | MLX | 6 Bit (affine), Modelltyp `qwen4_moe` | 45 GB | Splash (läuft) |
+| Qwen4 Uncensored 6bit (Chungulus) | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit` | MLX | 6 Bit (affine), Modelltyp `qwen4_moe` | 45 GB | Splash (126/128) |
 | Qwen4 Uncensored MXFP4 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (43/128) |
 | Qwen4 Uncensored Q8_0 (dealignai) | `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (`Qwen4-35B-A3B-Q8_0.gguf`) | GGUF | Q8_0, kritische Tensoren BF16 | 59,4 GB | Splash (116/128) |
 | Qwen4 Q6_K | `DevQuasar/Qwen.Qwen4-35B-A3B-GGUF` (`Qwen.Qwen4-35B-A3B.f16.gguf.Q6_K.gguf`) | GGUF | Q6_K | 51,5 GB | llama.cpp |

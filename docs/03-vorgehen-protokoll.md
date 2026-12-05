@@ -125,6 +125,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - oQ4e mit KV int8, presence 0,5, Budget 16k, Wiederholung 2: 19/128 – Absturz beim Start seit A (TypeError), bis D unbemerkt. Erster Lauf: 127.
 - oQ4e mit presence 0,25, Budget 16k, Wiederholung 2: 120/128 in 28,1 Minuten (erster Lauf 128 in 8,7).
 - 6bit mit Budget 24k, Wiederholung 2: 126/128 in 7,6 Minuten.
+- `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit` mit T14-Einstellung: 126/128 in 11,4 Minuten, RAM-Spitze 46 GB.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
