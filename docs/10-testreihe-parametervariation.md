@@ -101,6 +101,20 @@ Offene Punkte zur Methode:
   - Einschränkung: `--verify-rows all` kann das Tempo ändern; tok/s der Seed-Läufe sind mit früheren Läufen nicht direkt vergleichbar. Das Datum steht ebenfalls im Systemprompt, Läufe über Mitternacht sind nicht paarweise vergleichbar.
 - **Stufenstrategie „erst 16k, bei Misserfolg 32k“:** lässt sich aus den Einzelergebnissen je Aufgabe abschätzen. Im echten Einsatz setzt sie eine automatische Erfolgskontrolle voraus, die der Agent hier nicht hat.
 
+## Feinschliff (nach dem 2×2)
+
+Ziel: weniger Ausreißer. Grundeinstellung 6bit, low, KV bf16, presence 1,0, Budget 32k; je ein Regler verändert, je 3 Läufe, verschachtelt mit den neuen Modellen:
+
+| Variante | Änderung | wirkt gegen |
+|---|---|---|
+| ohne Unteragenten | opencode-Berechtigung `task: deny` | Unteragenten, die 5–9 min ohne Ergebnis testen wollen |
+| Temperatur 0,6 | `--sampling-default temperature=0.6` (Standard laut Modellkarte 1,0) | Streuung, lange Denkblöcke |
+| Budget 24k | `--thinking-token-budget 24576` | abgeschnittenes Denken bei 16k ohne die langen Läufe bei 32k |
+
+Plan: `scripts/stufe2/tune_plan_feinschliff.json` (in `tune_plan_phase2.json` eingereiht).
+
+**Bewertungsmaß ab hier:** Anteil der Läufe mit mindestens 126 Punkten und mittlere Dauer je Einstellung, nicht der beste Einzellauf.
+
 ## Phase 3: Übertragen
 
 - Beste Einstellung auf die anderen Quantisierungen (oQ6e, 6bit, abliterated GGUF), je 3 Läufe.
@@ -109,6 +123,8 @@ Offene Punkte zur Methode:
 - Gegenprobe mit einem zweiten Agenten (Claude Code über `/v1/messages`) und, wenn möglich, einer zweiten Aufgabe.
 
 ## Phase 4 (später): mit Selbsttest
+
+Voraussetzung: Der Agent führt dann vom Modell geschriebenen Code aus. Das soll nur in einer abgeschotteten Umgebung passieren (eigenes Benutzerkonto oder Container ohne Zugriff auf persönliche Daten und Schlüssel), nicht direkt auf dem Steuerrechner.
 
 Gleiche Aufgaben, gleiche Einstellungen, aber der Agent darf Code ausführen (Bash mit Node.js oder ein headless Browser). Frage: Wie viel bringt es, wenn das Modell sein Spiel selbst starten und Fehler sehen kann? Anlass: Mehrere Läufe enthielten Laufzeitfehler (z. B. ein Spiel, das den Browser blockiert), die das Modell über mehrere Aufgaben nicht bemerkte, und Modelle versuchten mehrfach, über einen Unteragenten (`task`) zu testen. Die Ergebnisse werden getrennt geführt und nicht mit den Läufen ohne Ausführung vermischt.
 

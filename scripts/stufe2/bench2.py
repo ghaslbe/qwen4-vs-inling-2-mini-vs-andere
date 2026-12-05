@@ -99,7 +99,7 @@ def _run(model, rnd):
         try: r["decode"] = decode_speed(iid)
         except Exception as e: r["decode"] = {"error": str(e)[:150]}
     cfg = {"$schema": "https://opencode.ai/config.json",
-           "permission": {"bash": "deny", "webfetch": "deny", "external_directory": "deny", "edit": "allow"},
+           "permission": {"bash": "deny", "webfetch": "deny", "external_directory": "deny", "edit": "allow", **({"task": "deny"} if os.environ.get("BENCH_DENY_TASK") else {})},
            "provider": {"bench": {"npm": "@ai-sdk/openai-compatible", "name": "bench", "options": {"baseURL": base, **({"apiKey": EXT_KEY} if EXT_KEY else {})},
                "models": {"m": {"id": iid, "name": "bench-model" if SEED else model, "limit": {"context": ctx, "output": max(4096, min(OUTMAX, ctx - 14000))},
                **({"options": {**({"reasoningEffort": EFFORT} if EFFORT else {}), **({"seed": int(SEED)} if SEED else {})}} if EFFORT or SEED else {})}}}}}

@@ -57,7 +57,8 @@ for l in open(os.path.join(H, 'results-r5.jsonl')):
         a = t['splash_args']; kv = 'KV bf16' if 'bf16' in a else 'KV int8'
         import re as _re
         pp = _re.search(r'presence_penalty=([0-9.]+)', a); bd = _re.search(r'budget (\d+)', a)
-        cfg = f"{t['effort']}, {kv}, presence {pp.group(1).replace('.', ',') if pp else '0'}" + (f", Budget {int(bd.group(1))//1024}k" if bd else '')
+        tp = _re.search(r'temperature=([0-9.]+)', a)
+        cfg = f"{t['effort']}, {kv}, presence {pp.group(1).replace('.', ',') if pp else '0'}" + (f", Budget {int(bd.group(1))//1024}k" if bd else '') + (f", Temp {tp.group(1).replace('.', ',')}" if tp else '') + (', ohne Unteragenten' if t.get('deny_task') else '')
         lab = m.split('/', 1)[1]; tag = runlab(m)
         META[m] = (f"{short} ({cfg}){' · ' + tag if tag else ''}", 'Splash 1.7.6', cfg, L, t.get('desc', ''))
     if m not in META: continue
@@ -117,7 +118,7 @@ if tun:
     import statistics as st
     grp = {}
     for r in tun:
-        t = r['tune']; grp.setdefault((t.get('model', 'mlx-community/Qwen4-35B-A3B-4bit'), t['effort'], t['splash_args']), []).append(r)
+        t = r['tune']; grp.setdefault((t.get('model', 'mlx-community/Qwen4-35B-A3B-4bit'), t['effort'], t['splash_args'] + (' [task: deny]' if t.get('deny_task') else '')), []).append(r)
     o += ["\n### Zusammenfassung je Einstellung (alle Wiederholungen)\n", "„Durchgelaufen“ = alle vier Aufgaben mit Ergebnis, ohne Denkschleife. Punkte und Dauer als Median (kleinster–größter Wert) der durchgelaufenen Läufe.\n",
           "| Modell | Denkstufe | Splash-Argumente | Läufe | durchgelaufen | Punkte | Dauer (min) | Tokens |", "|---|---|---|---|---|---|---|---|"]
     def stat(v, f): return '–' if not v else f(st.median(v)) + (f" ({f(min(v))}–{f(max(v))})" if len(v) > 1 else '')
