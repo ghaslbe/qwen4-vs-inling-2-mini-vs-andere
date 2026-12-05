@@ -35,3 +35,6 @@ DONE
 [TUNE] splash/m-oq4e-low-int8-pp05-b16k-w1: oQ4e: low, KV int8, presence 0.5, Budget 16384 (Wdh. 1)
    -> ok A=26/26 B=28/28 C=32/33 D=40/41
 DONE
+[TUNE] splash/m-oq4e-low-bf16-pp05-b16k-w1: oQ4e: low, KV bf16, presence 0.5, Budget 16384 (Wdh. 1)
+   -> ok A=25/26 B=28/28 C=30/33 D=37/41
+DONE
