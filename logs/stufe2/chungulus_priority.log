@@ -14,3 +14,59 @@ zsh:1: no matches found: /Volumes/T7minimac/lm-studio-models/Chungulus/*6bit*
 zsh:1: no matches found: /Volumes/T7minimac/lm-studio-models/Chungulus/*6bit*
 zsh:1: no matches found: /Volumes/T7minimac/lm-studio-models/Chungulus/*6bit*
 zsh:1: no matches found: /Volumes/T7minimac/lm-studio-models/Chungulus/*6bit*
+Modell fertig: /Volumes/T7minimac/lm-studio-models/Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit 23:13:43
+Phase 2b unterbrochen 23:21:43
+chat_template.jinja
+config.json
+configuration.json
+encoding_qwen4.py
+generation_config.json
+LICENSE
+model-00001-of-00033.safetensors
+model-00002-of-00033.safetensors
+model-00003-of-00033.safetensors
+model-00004-of-00033.safetensors
+model-00005-of-00033.safetensors
+model-00006-of-00033.safetensors
+model-00007-of-00033.safetensors
+model-00008-of-00033.safetensors
+model-00009-of-00033.safetensors
+model-00010-of-00033.safetensors
+model-00011-of-00033.safetensors
+model-00012-of-00033.safetensors
+model-00013-of-00033.safetensors
+model-00014-of-00033.safetensors
+model-00015-of-00033.safetensors
+model-00016-of-00033.safetensors
+model-00017-of-00033.safetensors
+model-00018-of-00033.safetensors
+model-00019-of-00033.safetensors
+model-00020-of-00033.safetensors
+model-00021-of-00033.safetensors
+model-00022-of-00033.safetensors
+model-00023-of-00033.safetensors
+model-00024-of-00033.safetensors
+model-00025-of-00033.safetensors
+model-00026-of-00033.safetensors
+model-00027-of-00033.safetensors
+model-00028-of-00033.safetensors
+model-00029-of-00033.safetensors
+model-00030-of-00033.safetensors
+model-00031-of-00033.safetensors
+model-00032-of-00033.safetensors
+model-00033-of-00033.safetensors
+model.safetensors.index.json
+mtp-drafter
+preprocessor_config.json
+processing_qwen4.py
+processor_config.json
+qwen4_detector.py
+README-tokenizer.md
+README.md
+tiktoken.model
+tokenization_qwen4.py
+tokenizer_config.json
+tokenizer_config.json.orig
+tokenizer-compat
+tokenizer.json
+video_preprocessor_config.json
