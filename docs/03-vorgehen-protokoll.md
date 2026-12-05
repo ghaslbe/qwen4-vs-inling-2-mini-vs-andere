@@ -89,7 +89,12 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - oQ4e erreicht dieselben 119 Punkte in 13,5 Minuten.
 - presence 1,5 macht das Modell wortkarg und führte dreimal zu leeren `write`-Aufrufen.
 - Denkstufe high löst Aufgabe C erstmals fehlerfrei, bricht aber in B und D nach langem Denken ohne Änderung ab.
-- presence 0,5 ist bisher am besten: 123/128 in 4,2 Minuten.
+- presence 0,5 (Budget 16k): 123/128 in 4,2 Minuten.
+- KV int8 statt bf16 bei oQ4e (presence 1,0, Budget 16k): 126/128 in 6,5 Minuten. Der genaue Kontextspeicher scheint bei oQ4e nicht nötig.
+- **Denk-Budget 32k statt 16k bei oQ4e (presence 1,0, KV bf16): 128/128 in 13,7 Minuten, der erste fehlerfreie Lauf.**
+- abliterated GGUF auf Splash mit KV bf16: 125/128 in 8,6 Minuten ohne jeden Schleifenschutz, mit presence 1,0 und Budget 16k 126/128 in 5,6 Minuten. Gestern mit KV int8 brauchte dasselbe Modell 55 Minuten.
+- Alle diese Werte sind Einzelläufe. Seit dem Nachmittag des 05.12. läuft deshalb Phase 2 der Testreihe: zehn Einstellungen je dreimal, darunter die neuen Modelle `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` und `mlx-community/Qwen4-35B-A3B-6bit` (`10-testreihe-parametervariation.md`).
+- Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
 ## Pannen und Korrekturen im Überblick
 
