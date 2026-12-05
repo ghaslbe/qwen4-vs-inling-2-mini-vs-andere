@@ -65,7 +65,7 @@ Ein einzelner Lauf beweist wenig: Dasselbe Modell mit denselben Einstellungen ha
 
 Plan: `scripts/stufe2/tune_plan_phase2.json`, Ausführung: `python3 tune_matrix.py tune_plan_phase2.json`. Bereits vorhandene Wiederholungen werden übersprungen, die Reihe lässt sich also jederzeit fortsetzen. Die Zusammenfassung je Einstellung entsteht automatisch in `06-runde5-alle-laeufe.md`.
 
-## Gezielter 2×2-Vergleich: Quantisierung × Denk-Budget (läuft vor dem Rest von Phase 2)
+## Gezielter 2×2-Vergleich: Quantisierung × Denk-Budget (abgeschlossen 05.12.)
 
 Anlass: `mlx-community/Qwen4-35B-A3B-6bit` erreichte 128/128 in 7,4 min mit 71k Tokens, oQ4e und oQ6e mit denselben Einstellungen brauchten 123k bis 129k Tokens. Frage: Findet 6bit wirklich kürzere Lösungswege, oder war das ein glücklicher Lauf?
 
@@ -100,6 +100,35 @@ Offene Punkte zur Methode:
   - **Folge:** Seeds werden nicht weiter verfolgt. Das 2×2 und alle weiteren Läufe laufen ohne Seed, mit Wiederholungen (`tune_plan_2x2.json`). Die Streuung zwischen Läufen wird so gemessen statt ausgeschaltet. Der Seed-Code in den Skripten bleibt, ist aber nicht aktiv.
   - Einschränkung: `--verify-rows all` kann das Tempo ändern; tok/s der Seed-Läufe sind mit früheren Läufen nicht direkt vergleichbar. Das Datum steht ebenfalls im Systemprompt, Läufe über Mitternacht sind nicht paarweise vergleichbar.
 - **Stufenstrategie „erst 16k, bei Misserfolg 32k“:** lässt sich aus den Einzelergebnissen je Aufgabe abschätzen. Im echten Einsatz setzt sie eine automatische Erfolgskontrolle voraus, die der Agent hier nicht hat.
+
+### Ergebnis des 2×2
+
+Je Zelle 3 bis 4 Läufe (bei oQ4e zählen die Vorläufe T8 bzw. T14 mit derselben Einstellung, nur Kontext-Cache-Bezeichnung anders, mit).
+
+| | Budget 16k | Budget 32k |
+|---|---|---|
+| **6bit** | 128 · 120 · 111 → Median **120**, 1 von 3 ≥ 126, Median **19,3 min** | 128 · 39 · 128 → Median **128**, 2 von 3 ≥ 126, Median **7,5 min** |
+| **oQ4e** | 119 · 0 · 128 · 122 → Median **120**, 1 von 4 ≥ 126, Median **13,1 min** | 128 · 122 · 123 · 124 → Median **124**, 1 von 4 ≥ 126, Median **13,9 min** |
+
+Auf Aufgabenebene:
+
+| | 6bit 16k | 6bit 32k | oQ4e 16k | oQ4e 32k |
+|---|---|---|---|---|
+| abgeschnittene Denkblöcke je Lauf | 1, 3, 4 | 0, 0, 0 | 2, 2, 0, 1 | 0, 0, 0, 0 |
+| Läufe mit Unteragent (`task`) | 3 von 3 | 0 von 3 | 2 von 4 | 2 von 4 |
+| Abstürze beim Start (Spiel läuft nicht) | 0 | 1 (A bis C, `TypeError`) | 1 (A bis D, Browser blockiert) | 0 |
+| Dauer A / B / C / D (Median, min) | 3,1 / 1,2 / 6,6 / 6,5 | 1,8 / 0,8 / 1,8 / 3,6 | 3,2 / 0,9 / 3,2 / 3,5 | 3,7 / 1,6 / 3,6 / 5,2 |
+
+**Fazit:**
+
+1. **Budget 16k schadet bei beiden Modellen.** Das Denken wird in fast jedem Lauf abgeschnitten (bei 6bit in jedem), danach folgen mehr Schritte, Unteragenten und Fehler. Mit 32k wurde das Budget in keinem einzigen Lauf erreicht – es wirkt dort nur als Notbremse.
+2. **6bit mit 32k ist die beste Kombination:** zweimal 128 Punkte in 7,4 Minuten mit 46k bis 71k Tokens, keine Unteragenten, Aufgaben C und D doppelt so schnell wie bei oQ4e. Die Vermutung „6bit findet kürzere Lösungswege“ bestätigt sich hier – aber nur mit genug Denkraum.
+3. **oQ4e mit 32k ist die gleichmäßigste:** alle vier Läufe zwischen 122 und 128, aber fast doppelt so langsam und meist knapp unter 126 (fehlen typischerweise Kombo, Undo, Speichern/Laden).
+4. **Das verbleibende Risiko sind Abstürze, die das Modell nicht sieht:** je ein Lauf von 6bit 32k und oQ4e 16k lieferte ein Spiel, das schon beim Start abstürzt oder den Browser blockiert. Der Fehler wurde in den folgenden Aufgaben nicht bemerkt. Dagegen helfen weder Budget noch Quantisierung (→ Phase 4, Selbsttest).
+5. **Stufenstrategie „erst 16k, bei Misserfolg 32k“ lohnt sich nicht:** 16k ist nicht schneller (bei 6bit sogar deutlich langsamer), und ohne Ausführung kann der Agent den Misserfolg nicht selbst erkennen.
+6. **Drei bis vier Läufe je Zelle reichen für eine Richtung, nicht für feste Zahlen.** Ein einziger Absturz verschiebt einen Median um bis zu 90 Punkte.
+
+**Empfohlene Einstellung danach:** `mlx-community/Qwen4-35B-A3B-6bit`, Splash 1.7.6, Denkstufe low, `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768`. Wer Gleichmäßigkeit über Tempo stellt: dieselbe Einstellung mit `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`.
 
 ## Feinschliff (nach dem 2×2)
 

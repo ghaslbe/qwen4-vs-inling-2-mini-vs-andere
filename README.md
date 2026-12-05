@@ -44,6 +44,7 @@ Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Eng
 1. **Die Engine zählt so viel wie das Modell.** Dasselbe Qwen4 kam je nach Engine auf 95, 117 oder 126 Punkte.
 2. **Die Denkstufe ist der wichtigste Regler.** Standard- oder hohe Denkstufe führt lokal oft in Denkschleifen.
 3. **Qwen4 auf MLX braucht eine Wiederholungsstrafe und genug Denkraum.** Ohne `presence_penalty` endete jeder Lauf in einer Schleife. Mit presence 1,0 und Denk-Budget 32k erreichten oQ4e, oQ6e und 6bit alle 128/128, in 7 bis 15 Minuten.
+3a. **Mit genug Denkraum ist 6bit am schnellsten, mit wenig Denkraum verlieren alle.** Im kontrollierten Vergleich (6bit/oQ4e × Denk-Budget 16k/32k, je 3–4 Läufe) lieferte 6bit mit 32k zweimal 128 Punkte in 7,4 Minuten, oQ4e mit 32k war gleichmäßiger (122–128), aber fast doppelt so langsam. Budget 16k schnitt das Denken fast immer ab und machte beide langsamer und fehleranfälliger. Details: [docs/10](docs/10-testreihe-parametervariation.md#ergebnis-des-2×2).
 4. **Die Genauigkeit des Kontextspeichers (KV-Cache) kann 13 Punkte ausmachen** (Inkling-2-Mini: int8 110, bf16 123).
 5. **Ein einzelner Lauf sagt wenig.** Dieselbe Einstellung lieferte einmal 117 Punkte und einmal kein Spiel.
 6. **Kleine Cloud-Modelle sind sehr günstig und sehr gut:** 126 Punkte für 0,07 $.

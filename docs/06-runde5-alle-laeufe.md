@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 18:28. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 18:29. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -210,5 +210,6 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 - **2×2, 6bit mit Budget 16k, Wiederholung 3: 111/128** in 17,1 min, 128k Tokens. Das Budget griff in A und C; C brauchte danach 32 Schritte, D 19. Es fehlen u. a. Hold, Vorschau, Kombo, Back-to-Back, Undo, Speichern/Laden und Bot-Funktionen. 6bit mit 16k: 128, 120, 111 – klar schlechter als die guten 32k-Läufe.
 - **2×2, oQ4e mit Budget 16k, Wiederholung 3: 122/128** in 12,8 min. oQ4e mit 16k insgesamt: 119, 0, 128, 122.
 - **2×2, 6bit mit Budget 32k, Wiederholung 3: 128/128 in 7,4 min** mit nur 46k Tokens (bisher sparsamster Lauf), RAM-Spitze 34 GB. Längster Denkblock weit unter dem Budget. 6bit mit 32k: 128, 39, 128 – zweimal der schnellste Lauf überhaupt, einmal ein Absturz in A.
+- **Fazit 2×2 (6bit/oQ4e × Budget 16k/32k):** Median 6bit 16k 120 (19,3 min), 6bit 32k 128 (7,5 min), oQ4e 16k 120 (13,1 min), oQ4e 32k 124 (13,9 min). Budget 16k schneidet das Denken fast immer ab und schadet beiden; mit 32k wurde das Budget nie erreicht. 6bit 32k ist am schnellsten (2× 128 in 7,4 min), oQ4e 32k am gleichmäßigsten. Restrisiko: unbemerkte Abstürze beim Start (je ein Lauf). Empfehlung: 6bit, low, KV bf16, presence 1,0, Budget 32k.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
