@@ -7,3 +7,4 @@ DONE
 [TUNE] splash/m-6bit-b32k-temp06-w2: 6bit: low, KV bf16, presence 1.0, Budget 32768, Temp 0.6 (Wdh. 2)
    -> ok A=26/26 B=28/28 C=31/33 D=39/41
 DONE
+[TUNE] splash/m-oq4e-low-int8-pp05-b16k-w2: oQ4e: low, KV int8, presence 0.5, Budget 16384 (Wdh. 2)

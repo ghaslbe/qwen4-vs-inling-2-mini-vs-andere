@@ -206,4 +206,24 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **6bit mit Temperatur 0,6, Wiederholung 2: 124/128 in 8,0 min**, 62k Tokens. Zwei Läufe, beide 124 in 7–8 min, kein Ausreißer, keine Unteragenten. Fehlen jeweils nur zwei Wertungsdetails.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
+# Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten
+import re as _re2
+def _slug(n): return 'm-' + _re2.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-')
+_esc = lambda n: n.replace('[', '\\[').replace(']', '\\]')
+_names = sorted({a for a, *_ in FULLNAMES}, key=len, reverse=True)
+_cut = next(i for i, x in enumerate(o) if x.startswith('\n## Modelle: Kurzname'))
+for i in range(_cut):
+    x = o[i]
+    if not x.startswith('| ') or x.startswith('| Modell |') or x.startswith('|---'): continue
+    cells = x.split(' | ')
+    for k, c in enumerate(cells[:3]):
+        for n in _names:
+            if n in c and '](#' not in c:
+                cells[k] = c.replace(n, f'[{_esc(n)}](#{_slug(n)})', 1); break
+    o[i] = ' | '.join(cells)
+for i in range(_cut, len(o)):
+    x = o[i]
+    for n in _names:
+        if x.startswith(f'| {n} |'):
+            o[i] = x.replace(f'| {n} |', f'| <a id="{_slug(n)}"></a>{n} |', 1); break
 open(OUT, 'w').write('\n'.join(o) + '\n'); print(OUT, len(tab), 'Läufe')
