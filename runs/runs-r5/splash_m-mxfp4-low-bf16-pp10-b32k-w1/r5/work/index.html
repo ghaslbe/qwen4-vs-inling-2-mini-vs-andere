@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Pixel Block Puzzle</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #0f380f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Courier New", monospace;
+  }
+  canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    box-shadow: 0 0 0 6px #306230;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+
+const COLS = 10, ROWS = 18, S = 24;
+const PAL = { darkest: '#0f380f', dark: '#306230', light: '#8bac0f', lightest: '#9bbc0f' };
+const TYPES = ['I','O','T','S','Z','J','L'];
+let highScore = (() => {
+  try {
+    const v = parseInt(localStorage.getItem('highscore') || '0', 10);
+    return isNaN(v) ? 0 : v;
+  } catch (e) { return 0; }
+})();
+function saveHigh() {
+  try { localStorage.setItem('highscore', String(highScore)); } catch (e) {}
+}
+
+// ------- Formen: 4 Rotationszustande (Zeile, Spalte) -------
+function rotCW(cells) {
+  let mr = 0, mc = 0;
+  for (const [r, c] of cells) { mr += r; mc += c; }
+  mr /= 4; mc /= 4;
+  return cells.map(([r, c]) => {
+    const nr = Math.round(mr + (c - mc));
+    const nc = Math.round(mc - (r - mr));
+    return [nr, nc];
+  });
+}
+const BASE = {
+  I: [[0,-2],[0,-1],[0,0],[0,1]],
+  O: [[0,-1],[0,0],[1,-1],[1,0]],
+  T: [[0,-1],[1,-1],[1,0],[1,1]],
+  S: [[0,-1],[0,0],[1,0],[1,1]],
+  Z: [[0,-1],[0,0],[1,0],[1,1]],
+  J: [[0,-1],[1,-1],[1,0],[1,1]],
+  L: [[0,1],[1,-1],[1,0],[1,1]],
+};
+const SHAPES = {};
+for (const t of TYPES) {
+  SHAPES[t] = [BASE[t]];
+  for (let k = 1; k < 4; k++) SHAPES[t].push(rotCW(SHAPES[t][k-1]));
+}
+
+// ------- SRS Wall-Kicks (x, y mit y nach oben) -> Zeilencode -------
+const KICKS_JLSTZ = {
+  '01': [[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+  '10': [[0,0],[1,0],[1,-1],[0,2],[1,2]],
+  '12': [[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+  '21': [[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+  '23': [[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+  '32': [[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+  '30': [[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+  '03': [[0,0],[1,0],[1,-1],[0,2],[1,2]],
+};
+const KICKS_I = {
+  '01': [[0,0],[-2,0],[1,0],[-2,-1],[1,2]],
+  '10': [[0,0],[2,0],[-1,0],[2,1],[-1,-2]],
+  '12': [[0,0],[-1,0],[2,0],[-1,2],[2,-1]],
+  '21': [[0,0],[1,0],[-2,0],[1,-2],[-2,1]],
+  '23': [[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+  '32': [[0,0],[-1,0],[2,0],[-1,-2],[2,1]],
+  '30': [[0,0],[-1,0],[2,0],[-1,2],[2,-1]],
+  '03': [[0,0],[1,0],[-2,0],[1,-2],[-2,1]],
+};
+function screenKicks(list) { return list.map(([x, y]) => [-y, x]); }
+
+// ------- Spielzustand -------
+let board, score, lines, level, gameOver, hold, holdUsed, bag, nextQueue, active, gravityOn, paused = false, clearing = null,
+  lastActionRotate = false, lastClearKind = null, combo = -1, b2bOn = false,
+  lockTimer = 0, lockResets = 0, flashMsgs = [], garbageAccum = 0, botMode = false, botAcc = 0;
+const statsData = { placed: 0, tetrises: 0, tspins: 0, maxCombo: 0 };
+const undoStack = [];
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return {
+    get state() { return s; },
+    set state(v) { s = v >>> 0; },
+    random() {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+  };
+}
+let rng = makeRng(Date.now());
+
+function emptyBoard() {
+  return Array.from({length: ROWS}, () => Array(COLS).fill(0));
+}
+function shuffled(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function refillQueue() {
+  while (nextQueue.length < 5) {
+    if (!bag.length) bag = shuffled(TYPES.slice());
+    nextQueue.push(bag.pop());
+  }
+}
+function takeNext() { refillQueue(); return nextQueue.shift(); }
+function garbageRow() {
+  const hole = Math.floor(rng.random() * COLS);
+  return Array.from({ length: COLS }, (_, i) => (i === hole ? 0 : 1));
+}
+function pushGarbage(n) {
+  for (let i = 0; i < n; i++) {
+    board.shift();
+    board.push(garbageRow());
+  }
+}
+function pushMsg(text) {
+  flashMsgs.push({ text, until: performance.now() + 900 });
+}
+
+function absCells(type, rot, r0, c0) {
+  const sh = SHAPES[type][rot];
+  return sh.map(([r, c]) => [Math.round(r0 + r), Math.round(c0 + c)]);
+}
+function hits(cells) {
+  for (const [r, c] of cells) {
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+    if (board[r][c]) return true;
+  }
+  return false;
+}
+function collidesAt(type, rot, r0, c0) {
+  return hits(absCells(type, rot, r0, c0));
+}
+
+function spawnCollisionFree(type, rot) {
+  const sh = SHAPES[type][rot];
+  let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+  for (const [r, c] of sh) {
+    minR = Math.min(minR, r); maxR = Math.max(maxR, r);
+    minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+  }
+  const spanC = maxC - minC;
+  return { r: 2 - Math.floor((minR + maxR) / 2), c: 3 - minC + Math.floor(spanC / 2) };
+}
+
+function newGame() {
+  board = emptyBoard();
+  score = 0; lines = 0; level = 0; gameOver = false;
+  hold = null; holdUsed = false;
+  bag = shuffled(TYPES.slice());
+  nextQueue = [];
+  paused = false; clearing = null;
+  combo = -1; b2bOn = false; lastClearKind = null; lastActionRotate = false;
+  lockTimer = 0; lockResets = 0; flashMsgs = []; garbageAccum = 0;
+  statsData.placed = 0; statsData.tetrises = 0; statsData.tspins = 0; statsData.maxCombo = 0;
+  undoStack.length = 0;
+  botMode = false; botAcc = 0;
+  refillQueue();
+  spawnPiece(takeNext());
+  gravityOn = true;
+}
+function spawnPiece(type) {
+  const pos = spawnCollisionFree(type, 0);
+  active = { type, rot: 0, r: pos.r, c: pos.c };
+  if (collidesAt(type, 0, pos.r, pos.c)) { gameOver = true; active = null; }
+}
+function onGround() {
+  if (!active || gameOver) return false;
+  return collidesAt(active.type, active.rot, active.r + 1, active.c);
+}
+function touchLock() {
+  if (onGround()) {
+    lockResets = Math.min(lockResets + 1, 15);
+    lockTimer = performance.now();
+  } else {
+    lockTimer = 0;
+  }
+}
+function cornerCount(cellsArr) {
+  let sr = 0, sc = 0;
+  for (const [r, c] of cellsArr) { sr += r; sc += c; }
+  const cr = Math.round(sr / cellsArr.length);
+  const cc = Math.round(sc / cellsArr.length);
+  const own = new Set(cellsArr.map(([r, c]) => `${r},${c}`));
+  let n = 0;
+  for (const [dr, dc] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+    const r = cr + dr, c = cc + dc;
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) { n++; continue; }
+    if (board[r][c] && !own.has(`${r},${c}`)) n++;
+  }
+  return n;
+}
+function lockPiece(instant = false) {
+  pushUndo();
+  const cells = absCells(active.type, active.rot, active.r, active.c);
+  for (const [r, c] of cells) if (r >= 0) board[r][c] = 1;
+  const tspin = active.type === 'T' && lastActionRotate && cornerCount(cells) >= 3;
+  if (tspin) statsData.tspins++;
+  const full = [];
+  for (let r = 0; r < ROWS; r++) {
+    if (board[r].every(v => v !== 0)) full.push(r);
+  }
+  const n = full.length;
+  const lvl = level;
+  holdUsed = false;
+  statsData.placed++;
+  if (n > 0) {
+    let base = 0;
+    const special = tspin ? true : n === 4;
+    const prevB2b = b2bOn;
+    if (tspin) {
+      base = [0, 800, 1200, 1600][Math.min(n, 3)];
+    } else {
+      base = [0, 40, 100, 300, 1200][Math.min(n, 4)];
+    }
+    let gained = base * (special && prevB2b ? 1.5 : 1) * (lvl + 1);
+    combo = combo >= 0 ? combo + 1 : 0;
+    if (combo > statsData.maxCombo) statsData.maxCombo = combo;
+    if (combo >= 1) gained += 50 * combo * (lvl + 1);
+    score += gained;
+    if (score > highScore) { highScore = score; saveHigh(); }
+    lines += n;
+    level = Math.floor(lines / 10);
+    const names = ['single', 'double', 'triple', 'tetris'];
+    lastClearKind = tspin && n <= 3 ? `tspin-${names[n - 1]}` : names[Math.min(n, 4) - 1];
+    if (n === 4) { statsData.tetrises++; pushMsg('TETRIS'); }
+    if (tspin) pushMsg('T-SPIN');
+    if (special && prevB2b) pushMsg('BACK-TO-BACK');
+    if (combo >= 1) pushMsg(`COMBO ${combo}`);
+    if (instant) {
+      collapseAndSpawn(full);
+    } else {
+      clearing = { rows: full, t0: performance.now() };
+    }
+    active = null;
+  } else {
+    combo = -1;
+    lastClearKind = null;
+    if (!gameOver) spawnPiece(takeNext());
+  }
+  lastActionRotate = false;
+  lockTimer = 0; lockResets = 0;
+}
+function collapseAndSpawn(full) {
+  const mark = new Set(full);
+  const rest = board.filter((_, i) => !mark.has(i));
+  while (rest.length < ROWS) rest.unshift(Array(COLS).fill(0));
+  board = rest;
+  if (!gameOver) spawnPiece(takeNext());
+}
+function finishClear() {
+  collapseAndSpawn(clearing.rows);
+  clearing = null;
+}
+
+function tryMove(dr, dc) {
+  if (!active || gameOver) return false;
+  const cells = absCells(active.type, active.rot, active.r + dr, active.c + dc);
+  if (hits(cells)) return false;
+  active.r += dr; active.c += dc;
+  lastActionRotate = false;
+  touchLock();
+  return true;
+}
+function tryRotate(dir) {
+  if (!active || gameOver) return false;
+  const to = (active.rot + (dir > 0 ? 1 : 3)) % 4;
+  const table = active.type === 'I' ? KICKS_I : KICKS_JLSTZ;
+  const kicks = screenKicks(table[String(active.rot) + String(to)]);
+  for (const [dr, dc] of kicks) {
+    const r = active.r + dr, c = active.c + dc;
+    if (!collidesAt(active.type, to, r, c)) {
+      active.rot = to; active.r = r; active.c = c;
+      lastActionRotate = true;
+      touchLock();
+      return true;
+    }
+  }
+  return false;
+}
+function softDrop() {
+  if (!active || gameOver) return;
+  const moved = tryMove(1, 0);
+  touchLock();
+}
+function hardDrop() {
+  if (!active || gameOver) return;
+  while (tryMove(1, 0)) { /* continue until grounded */ }
+  lockPiece();
+}
+function ghostCells() {
+  if (!active || gameOver) return [];
+  let g = active.r;
+  while (!collidesAt(active.type, active.rot, g + 1, active.c)) g++;
+  return absCells(active.type, active.rot, g, active.c);
+}
+
+// ------- Bot-Helfer -------
+function boardMetrics(bd) {
+  const heights = [];
+  let holes = 0, totalHeight = 0, bumps = 0;
+  for (let c = 0; c < COLS; c++) {
+    let topFilled = -1;
+    for (let r = 0; r < ROWS; r++) {
+      if (bd[r][c]) { topFilled = r; break; }
+    }
+    const h = topFilled >= 0 ? ROWS - 1 - topFilled : 0;
+    heights.push(h);
+    totalHeight += h;
+    let seen = false;
+    for (let r = 0; r < ROWS; r++) {
+      if (bd[r][c]) seen = true;
+      else if (seen) holes++;
+    }
+  }
+  for (let i = 0; i < heights.length - 1; i++) {
+    if (Math.abs(heights[i] - heights[i + 1]) > 2) bumps++;
+  }
+  return { holes, totalHeight, bumps };
+}
+function simulateDrop(bd, shape, x) {
+  let r = 0;
+  while (true) {
+    const cells = shape.map(([dr, dc]) => [r + dr + 1, x + dc]);
+    let ok = true;
+    for (const [rr, cc] of cells) {
+      if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || bd[rr][cc]) { ok = false; break; }
+    }
+    if (!ok) break;
+    r++;
+  }
+  const cells = shape.map(([dr, dc]) => [r + dr, x + dc]);
+  if (cells.length === 0) return null;
+  let invalid = false;
+  for (const [rr, cc] of cells) {
+    if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) { invalid = true; break; }
+  }
+  if (invalid) return null;
+  const sim = bd.map(row => row.slice());
+  for (const [rr, cc] of cells) sim[rr][cc] = 1;
+  return { cells, sim, metrics: boardMetrics(sim) };
+}
+function betterCandidate(a, b) {
+  if (a.fullLines !== b.fullLines) return a.fullLines > b.fullLines;
+  if (a.metrics.holes !== b.metrics.holes) return a.metrics.holes < b.metrics.holes;
+  if (a.metrics.totalHeight !== b.metrics.totalHeight) return a.metrics.totalHeight < b.metrics.totalHeight;
+  if (a.metrics.bumps !== b.metrics.bumps) return a.metrics.bumps < b.metrics.bumps;
+  const aMin = Math.min(...a.cells.map(cell => cell[1]));
+  const bMin = Math.min(...b.cells.map(cell => cell[1]));
+  return aMin < bMin;
+}
+function bestMove() {
+  if (!active || gameOver) return null;
+  let best = null;
+  let bestScore = null;
+  for (let rot = 0; rot < 4; rot++) {
+    for (let x = 0; x < COLS; x++) {
+      const res = simulateDrop(board, SHAPES[active.type][rot], x);
+      if (!res) continue;
+      let fl = 0;
+      for (const row of res.sim) if (row.every(v => v !== 0)) fl++;
+      const cand = { rotation: rot, x, cells: res.cells, metrics: res.metrics, fullLines: fl };
+      if (!bestScore || betterCandidate(cand, bestScore)) {
+        best = { rotation: rot, x };
+        bestScore = cand;
+      }
+    }
+  }
+  return best;
+}
+function executeBestMove(instant = false) {
+  if (!active || gameOver || paused || clearing) return;
+  const mv = bestMove();
+  if (!mv) return;
+  let guard = 0;
+  while (active.rot !== mv.rotation && guard++ < 4) {
+    if (!tryRotate(1)) break;
+  }
+  let safety = 0;
+  while (active.c !== mv.x && safety++ < 40) {
+    const dir = mv.x > active.c ? 1 : -1;
+    if (!tryMove(0, dir)) break;
+  }
+  lockPiece(instant);
+}
+function rotate180() {
+  if (!active || gameOver) return;
+  if (tryRotate(1)) tryRotate(1);
+}
+
+// ------- Undo, Speichern, Laden -------
+function snapshotState() {
+  return {
+    board: board.map(r => r.slice()),
+    score, lines, level,
+    combo, b2bOn,
+    hold: hold ? String(hold) : null,
+    holdUsed,
+    bag: bag.slice(),
+    nextQueue: nextQueue.slice(),
+    active: active ? { type: active.type, rot: active.rot, r: active.r, c: active.c } : null,
+    rngState: rng.state,
+    stats: { ...statsData },
+  };
+}
+function pushUndo() {
+  undoStack.push(snapshotState());
+  if (undoStack.length > 10) undoStack.shift();
+}
+function restoreState(s) {
+  board = s.board.map(r => r.slice());
+  score = s.score; lines = s.lines; level = s.level;
+  combo = s.combo; b2bOn = s.b2bOn;
+  hold = s.hold; holdUsed = s.holdUsed;
+  bag = s.bag.slice();
+  nextQueue = s.nextQueue.slice();
+  statsData.placed = s.stats.placed; statsData.tetrises = s.stats.tetrises;
+  statsData.tspins = s.stats.tspins; statsData.maxCombo = s.stats.maxCombo;
+  rng.state = s.rngState;
+  clearing = null;
+  lockTimer = 0; lockResets = 0;
+  if (s.active) {
+    active = { type: s.active.type, rot: s.active.rot, r: s.active.r, c: s.active.c };
+  } else {
+    active = null;
+  }
+}
+function undo() {
+  if (!undoStack.length) return false;
+  restoreState(undoStack.pop());
+  return true;
+}
+function serializeCurrent() {
+  const snap = snapshotState();
+  return JSON.stringify({ ...snap, gameOver, gravityOn });
+}
+function deserializeInto(stateObj) {
+  restoreState(stateObj);
+  if (stateObj.hasOwnProperty('gameOver')) gameOver = stateObj.gameOver;
+  if (stateObj.hasOwnProperty('gravityOn')) gravityOn = stateObj.gravityOn;
+}
+function saveGame() {
+  try { localStorage.setItem('savegame', serializeCurrent()); } catch (e) {}
+}
+function loadGame() {
+  let str = null;
+  try { str = localStorage.getItem('savegame'); } catch (e) {}
+  if (!str) return false;
+  try {
+    deserializeInto(JSON.parse(str));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ------- Test-Schnittstelle -------
+window.gameTest = {
+  reset() { newGame(); gravityOn = false; },
+  setBoard(b) {
+    board = b.map(row => row.map(v => (v === 0 || v === undefined || v === null) ? 0 : 1));
+    while (board.length < ROWS) board.push(Array(COLS).fill(0));
+    board.length = ROWS;
+  },
+  spawn(t) {
+    active = { type: t, rot: 0, r: 2, c: 3 };
+    return window.gameTest.current();
+  },
+  current() {
+    if (!active) return null;
+    return { type: active.type, cells: absCells(active.type, active.rot, active.r, active.c) };
+  },
+  ghost() { return { cells: ghostCells() }; },
+  addGarbage(n) { pushGarbage(n); },
+  seed(n) { rng.state = n >>> 0; newGame(); gravityOn = false; },
+  undo() { return undo(); },
+  save() { saveGame(); },
+  load() { return loadGame(); },
+};
+
+// ------- Live-Objekt window.game -------
+Object.defineProperties(window.game = {}, {
+  board:    { get: () => board },
+  score:    { get: () => score },
+  lines:    { get: () => lines },
+  level:    { get: () => level },
+  gameOver: { get: () => gameOver },
+  paused:   { get: () => paused },
+  combo:    { get: () => combo },
+  b2b:       { get: () => b2bOn },
+  lastClear: { get: () => lastClearKind },
+  hold:     { get: () => hold },
+  queue:    { get: () => { refillQueue(); return nextQueue.slice(); } },
+  next:     { get: () => (nextQueue.length ? nextQueue[0] : null) },
+  stats:    { get: () => statsData },
+});
+
+// ------- Zeichnen -------
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const BW = COLS * S, BH = ROWS * S;
+cv.width = BW + 160; cv.height = BH;
+ctx.imageSmoothingEnabled = false;
+
+function px(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
+}
+function drawCell(x, y, mode) {
+  if (mode === 'solid') {
+    px(x, y, S, S, PAL.dark);
+    px(x + 3, y + 3, S - 6, S - 6, PAL.light);
+  } else if (mode === 'falling') {
+    px(x, y, S, S, PAL.dark);
+    px(x + 3, y + 3, S - 6, S - 6, PAL.lightest);
+  } else { // ghost
+    ctx.strokeStyle = PAL.light;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 2, y + 2, S - 4, S - 4);
+  }
+}
+function drawMini(type, x, y, size = 10) {
+  const cells = absCells(type, 0, 0, 0);
+  let minC = Infinity, minR = Infinity;
+  for (const [r, c] of cells) { minR = Math.min(minR, r); minC = Math.min(minC, c); }
+  for (const [r, c] of cells) {
+    px(x + (c - minC) * size, y + (r - minR) * size, size, size, PAL.dark);
+    px(x + (c - minC) * size + 2, y + (r - minR) * size + 2, Math.max(2, size - 4), Math.max(2, size - 4), PAL.lightest);
+  }
+}
+function render() {
+  px(0, 0, cv.width, cv.height, PAL.lightest);
+  px(0, 0, BW, BH, PAL.darkest);
+  ctx.strokeStyle = PAL.dark;
+  ctx.lineWidth = 1;
+  for (let r = 0; r <= ROWS; r++) {
+    ctx.beginPath(); ctx.moveTo(0, r * S + 0.5); ctx.lineTo(BW, r * S + 0.5); ctx.stroke();
+  }
+  for (let c = 0; c <= COLS; c++) {
+    ctx.beginPath(); ctx.moveTo(c * S + 0.5, 0); ctx.lineTo(c * S + 0.5, BH); ctx.stroke();
+  }
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (board[r][c]) {
+        if (clearing && clearing.rows.includes(r)) {
+          const on = Math.floor((performance.now() - clearing.t0) / 90) % 2 === 0;
+          if (on) px(c * S, r * S, S, S, PAL.lightest);
+        } else {
+          drawCell(c * S, r * S, 'solid');
+        }
+      }
+  if (active && !gameOver) {
+    for (const [r, c] of ghostCells()) {
+      if (r >= 0 && r < ROWS && c >= 0 && c < COLS) drawCell(c * S, r * S, 'ghost');
+    }
+    for (const [r, c] of absCells(active.type, active.rot, active.r, active.c)) {
+      if (r >= 0) drawCell(c * S, r * S, 'falling');
+    }
+  }
+  const sx = BW + 12;
+  ctx.fillStyle = PAL.darkest;
+  ctx.font = 'bold 15px "Courier New", monospace';
+  ctx.fillText('PUNKTE', sx, 30);
+  ctx.fillText(String(score), sx, 52);
+  ctx.fillText('HIGHSCORE', sx, 90);
+  ctx.fillText(String(highScore), sx, 112);
+  ctx.fillText('LEVEL', sx, 150);
+  ctx.fillText(String(level), sx, 172);
+  ctx.fillText('REIHEN', sx, 210);
+  ctx.fillText(String(lines), sx, 232);
+  ctx.fillText('NAECHSTE 5', sx, 270);
+  refillQueue();
+  for (let i = 0; i < 5 && i < nextQueue.length; i++) {
+    drawMini(nextQueue[i], sx + i * 26, 280, 6);
+  }
+  ctx.fillText('HALTUNG', sx, 330);
+  if (hold) drawMini(hold, sx, 340, 9);
+  const nowMs = performance.now();
+  flashMsgs = flashMsgs.filter(m => m.until > nowMs);
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 16px "Courier New", monospace';
+  flashMsgs.forEach((m, i) => {
+    const yy = 80 + i * 30;
+    ctx.strokeStyle = PAL.darkest;
+    ctx.lineWidth = 4;
+    ctx.strokeText(m.text, BW / 2, yy);
+    ctx.fillStyle = PAL.lightest;
+    ctx.fillText(m.text, BW / 2, yy);
+  });
+  ctx.textAlign = 'left';
+  if (paused && !gameOver) {
+    px(0, 0, BW, BH, 'rgba(15,56,15,0.78)');
+    ctx.fillStyle = PAL.lightest;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 22px "Courier New", monospace';
+    ctx.fillText('PAUSE', BW / 2, BH / 2 + 8);
+    ctx.textAlign = 'left';
+  }
+  if (gameOver) {
+    px(0, 0, BW, BH, 'rgba(15,56,15,0.78)');
+    ctx.fillStyle = PAL.lightest;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 22px "Courier New", monospace';
+    ctx.fillText('GAME OVER', BW / 2, BH / 2 - 8);
+    ctx.font = 'bold 14px "Courier New", monospace';
+    ctx.fillText('ENTER = NEUSTART', BW / 2, BH / 2 + 22);
+    ctx.textAlign = 'left';
+  }
+}
+
+// ------- Steuerung -------
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k)) e.preventDefault();
+  if (gameOver) {
+    if (k === 'Enter') newGame();
+    return;
+  }
+  if (k === 'p' || k === 'P') { paused = !paused; return; }
+  if (paused || clearing) return;
+  if (!active) return;
+  if (k === 'ArrowLeft') tryMove(0, -1);
+  else if (k === 'ArrowRight') tryMove(0, 1);
+  else if (k === 'ArrowDown') softDrop();
+  else if (k === 'ArrowUp' || k === 'x' || k === 'X') tryRotate(1);
+  else if (k === 'z' || k === 'Z') tryRotate(-1);
+  else if (k === ' ') hardDrop();
+  else if (k === 'c' || k === 'C') {
+    if (!holdUsed) {
+      const t = active.type;
+      if (hold === null) {
+        hold = t;
+        spawnPiece(takeNext());
+      } else {
+        const swap = hold;
+        hold = t;
+        spawnPiece(swap);
+      }
+      holdUsed = true;
+    }
+  }
+  else if (k === 'a' || k === 'A') { undo(); }
+  else if (k === 'b' || k === 'B') { botMode = !botMode; botAcc = 0; }
+  else if (k === 's' || k === 'S') { saveGame(); pushMsg('GESPEICHERT'); }
+  else if (k === 'l' || k === 'L') { loadGame(); }
+});
+
+// ------- Schleife -------
+let lastTs = 0, acc = 0;
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  let dt = ts - lastTs; lastTs = ts;
+  if (dt > 1000) dt = 1000;
+  if (clearing && performance.now() - clearing.t0 >= 280) finishClear();
+  refillQueue();
+  const playing = !paused && !clearing && gravityOn && !gameOver && active;
+  if (playing) {
+    if (onGround()) {
+      if (!lockTimer) lockTimer = performance.now();
+      if (performance.now() - lockTimer >= 500 || lockResets >= 15) {
+        lockPiece();
+      }
+    } else {
+      lockTimer = 0; lockResets = 0;
+    }
+    acc += dt;
+    const interval = Math.max(80, 800 - level * 70);
+    while (acc >= interval && active) {
+      acc -= interval;
+      tryMove(1, 0);
+      if (gameOver) break;
+    }
+    if (!paused && !clearing && gravityOn && !gameOver && level >= 3) {
+      garbageAccum += dt;
+      if (garbageAccum >= 20000) { garbageAccum = 0; pushGarbage(1); }
+    }
+    if (botMode) {
+      botAcc += dt;
+      if (botAcc >= 200) {
+        botAcc = 0;
+        executeBestMove(false);
+      }
+    }
+  } else { lockTimer = 0; lockResets = 0; acc = 0; botAcc = 0; }
+  render();
+  requestAnimationFrame(loop);
+}
+newGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
