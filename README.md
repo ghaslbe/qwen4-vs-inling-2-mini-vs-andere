@@ -21,7 +21,7 @@ Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Eng
 |---|---|---|---|---|---|
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, Denk-Budget 16k | Splash 1.7.6 | **128** (andere Läufe: 0 und 119) | 8,0 min | 58k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** (Wiederholung: 122) | 13,7 min (38,1) | 129k (149k) | M5 Max |
-| `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** | 7,4 min | 71k | M5 Max |
+| `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** (Wiederholung: 115) | 7,4 min (9,1) | 71k (63k) | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Denk-Budget 16k | Splash 1.7.6 | **128** (Wiederholung: 120) | 23,8 min (19,3) | 106k (115k) | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ6e-mtp`, presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **128** | 14,7 min | 123k | M5 Max |
 | Qwen3.8-Flash-Next IQ3_S | Strata | 127 | 41,4 min | 184k | M5 Max |

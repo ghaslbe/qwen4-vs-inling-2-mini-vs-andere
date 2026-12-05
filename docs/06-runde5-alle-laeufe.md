@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 17:09. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 17:10. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -185,5 +185,6 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 - **2×2, oQ4e mit Budget 16k: 0/128.** Das Denken in A wurde bei 16.384 Tokens abgeschnitten, danach schrieb das Modell ein Spiel, das beim Start den Browser blockiert (endlose Schleife zur Laufzeit, kein Syntaxfehler). Alle Prüfungen von A bis D brechen ab; eine Neubewertung nacheinander bestätigt das. Das Modell hat den Fehler in B, C und D nicht bemerkt, da es nichts ausführen kann. Gegenstück: 6bit hatte mit demselben abgeschnittenen Denken ein fehlerfreies A.
 - **2×2, 6bit mit Budget 16k, Wiederholung 2: 120/128** in 19,3 min. Das Budget griff in A und C (Denken abgeschnitten), A und B fehlerfrei, in C/D fehlen Kombo, T-Spin Double, Vorschau, Speichern/Laden und bot_fit. Erster 6bit-Lauf unter 128.
 - **2×2, oQ4e mit Budget 16k, Wiederholung 2: 128/128 in 8,0 min** mit nur 58k Tokens, RAM-Spitze 27 GB. Das Budget wurde nicht erreicht (längster Denkblock 12,3k). Dieselbe Einstellung lieferte zuvor 0 und 119 Punkte – die Streuung ist riesig, und sie hängt vor allem daran, ob das Modell in A kurz oder lang nachdenkt.
+- **2×2, 6bit mit Budget 32k, Wiederholung 2: 115/128** in 9,1 min. A bis C stürzten mit einem TypeError beim Start ab (je 1 Punkt), in D hat das Modell den Fehler nebenbei behoben (36/41). Das Budget wurde nicht erreicht. Auch 6bit liefert also nicht immer ein lauffähiges Spiel.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
