@@ -31,7 +31,7 @@ Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Eng
 | Qwen4 abliterated MLX (`orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 122 | 14,2 min | 107k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 0,25, Denk-Budget 16k | Splash 1.7.6 | **128** | 8,7 min | 75k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, KV int8, presence 0,5, Denk-Budget 16k | Splash 1.7.6 | **127** | 10,7 min | 102k | M5 Max |
-| Qwen4 Uncensored Q8_0 (`dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 116 | 6,6 min | 47k | M5 Max |
+| Qwen4 Uncensored Q8_0 (`dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | **126** (erster Lauf: 116) | **5,9 min** (6,6) | 56k (47k) | M5 Max |
 | Qwen4 MXFP4 (`Chungulus/Qwen4-35B-A3B-MLX-MXFP4`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 107 | 20,4 min | 193k | M5 Max |
 | Qwen4 Uncensored MXFP4 (`Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 43 | 19,3 min | 130k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 1,0, KV int8 | Splash 1.7.6 | 126 | 6,5 min | 66k | M5 Max |
@@ -96,7 +96,7 @@ Rechnung: **Speicher des Modellprozesses + 8 GB für macOS, opencode und Browser
 | Qwen4 abliterated Mix-33G (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`) | Splash + DFlash2 | 128k | 27 GB | **≈ 39 GB** | gemessen (Spitzenwert über einen ganzen Lauf, KV bf16) |
 | `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` | Splash + DFlash2 | 128k | 44 GB | **≈ 57 GB** | gemessen (Spitzenwert eines Laufs, KV bf16) |
 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | Splash + DFlash2 | 128k | 65 GB | **≈ 80 GB** | gemessen (Spitzenwert eines Laufs, KV bf16; auffällig hoch für 30 GB Gewichte) |
-| `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0) | Splash + DFlash2 | 128k | 45 GB | **≈ 58 GB** | gemessen (Spitzenwert eines Laufs, KV bf16) |
+| `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0) | Splash + DFlash2 | 128k | 44–45 GB | **≈ 58 GB** | gemessen (Spitzenwert je Lauf, zwei Läufe, KV bf16) |
 | Qwen4 abliterated Mix-33G | llama.cpp | 128k | ≈ 37 GB | **≈ 50 GB** | geschätzt: Datei 33,1 GB vollständig im Speicher + Kontext |
 | Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp | 128k | ≈ 56 GB | **≈ 71 GB** | geschätzt: Datei 51,5 GB vollständig im Speicher + Kontext |
 

@@ -120,6 +120,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - oQ4e mit KV bf16, presence 0,25 und Budget 16k: 128/128 in 8,7 Minuten, 75k Tokens.
 - oQ4e mit Denkstufe high, presence 0,5, Budget 32k: 124/128 in 16,5 Minuten.
 - `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0) in Splash mit T14-Einstellung: 116/128 in 6,6 Minuten, 47k Tokens; durchgehend fehlen Eingabe, Animation und Board-Darstellung.
+- `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0), Wiederholung 2: 126/128 in 5,9 Minuten – schnellster Lauf mit mindestens 126 Punkten.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
