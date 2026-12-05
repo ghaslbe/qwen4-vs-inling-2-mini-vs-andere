@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POCKET BLOCKS '91</title>
+<style>
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #0f380f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Courier New", monospace;
+  }
+  #shell {
+    padding: 22px;
+    background: #306230;
+    border: 4px solid #0f380f;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 3px #8bac0f, 0 10px 30px rgba(0,0,0,.5);
+  }
+  canvas {
+    display: block;
+    background: #9bbc0f;
+    border: 4px solid #0f380f;
+    image-rendering: pixelated;
+    width: 549px;
+    height: 660px;
+  }
+</style>
+</head>
+<body>
+<div id="shell">
+  <canvas id="screen" width="366" height="440"></canvas>
+</div>
+<script>
+"use strict";
+
+// ---------- Konstanten ----------
+const COLS = 10, ROWS = 18, CELL = 22;
+const C = { dark: '#0f380f', mid: '#306230', light: '#8bac0f', pale: '#9bbc0f' };
+const TYPES = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+const LOCK_DELAY = 500;
+const LOCK_RESETS = 15;
+const CLEAR_MS = 280;   // Dauer der Blink-Animation gelöschter Reihen (max. 300 ms)
+const BLINK_MS = 70;    // Blinkrate
+
+const BASE = {
+  I: ['....', 'XXXX', '....', '....'],
+  O: ['OO', 'OO'],
+  T: ['.X.', 'XXX', '...'],
+  S: ['.XX', 'XX.', '...'],
+  Z: ['XX.', '.XX', '...'],
+  J: ['X..', 'XXX', '...'],
+  L: ['..X', 'XXX', '...']
+};
+
+// Wall Kicks (SRS), bereits in Bildschirenkoordinaten (y nach unten)
+const KICKS = {
+  JLSTZ: {
+    '01': [[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+    '10': [[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+    '12': [[0,0],[1,0],[1,1],[0,-2],[1,-2]],
+    '21': [[0,0],[-1,0],[-1,-1],[0,2],[-1,2]],
+    '23': [[0,0],[1,0],[1,-1],[0,2],[1,2]],
+    '32': [[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+    '30': [[0,0],[-1,0],[-1,1],[0,-2],[-1,-2]],
+    '03': [[0,0],[1,0],[1,-1],[0,2],[1,2]]
+  },
+  I: {
+    '01': [[0,0],[-2,0],[1,0],[-2,1],[1,-2]],
+    '10': [[0,0],[2,0],[-1,0],[2,-1],[-1,2]],
+    '12': [[0,0],[-1,0],[2,0],[-1,-2],[2,1]],
+    '21': [[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+    '23': [[0,0],[2,0],[-1,0],[2,-1],[-1,2]],
+    '32': [[0,0],[-2,0],[1,0],[-2,1],[1,-2]],
+    '30': [[0,0],[1,0],[-2,0],[1,2],[-2,-1]],
+    '03': [[0,0],[-1,0],[2,0],[-1,-2],[2,1]]
+  },
+  O: {
+    '01': [[0,0]], '10': [[0,0]], '12': [[0,0]], '21': [[0,0]],
+    '23': [[0,0]], '32': [[0,0]], '30': [[0,0]], '03': [[0,0]]
+  }
+};
+
+// Formen aller Rotationszustände vorberechnen
+function rotateGridCW(g) {
+  const n = g.length, out = [];
+  for (let r = 0; r < n; r++) {
+    let row = '';
+    for (let c = 0; c < n; c++) row += g[n - 1 - c][r];
+    out.push(row);
+  }
+  return out;
+}
+function gridCells(g) {
+  const out = [];
+  for (let r = 0; r < g.length; r++)
+    for (let c = 0; c < g[r].length; c++)
+      if (g[r][c] === 'X') out.push([r, c]);
+  return out;
+}
+const SHAPES = {};
+for (const t of TYPES) {
+  let g = BASE[t].map(s => s.split(''));
+  SHAPES[t] = [];
+  for (let i = 0; i < 4; i++) {
+    SHAPES[t].push(gridCells(g));
+    g = rotateGridCW(g);
+  }
+}
+const SPAWN = { I: { x: 3, y: 0 }, O: { x: 4, y: 0 } };
+function spawnPos(t) { return SPAWN[t] || { x: 3, y: 0 }; }
+function kickTable(t) { return t === 'I' ? KICKS.I : (t === 'O' ? KICKS.O : KICKS.JLSTZ); }
+
+// ---------- Zustand ----------
+let board, score, lines, level, hold, next, current;
+let bag = [], usedHold = false, gameOver = false, gravityEnabled = true, paused = false;
+let gravAcc = 0, lockTimer = 0, lockResets = LOCK_RESETS;
+let clearing = null; // { rows: [...], timer, toppedOut } während der Blink-Animation
+let highScore = 0;
+const keys = { down: false };
+
+function emptyBoard() {
+  const b = [];
+  for (let r = 0; r < ROWS; r++) b.push(new Array(COLS).fill(0));
+  return b;
+}
+function refillBag() {
+  bag = TYPES.slice();
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+}
+function drawFromBag() {
+  if (bag.length === 0) refillBag();
+  return bag.pop();
+}
+function makePiece(type) {
+  const p = spawnPos(type);
+  return { type: type, rot: 0, x: p.x, y: p.y };
+}
+function cellsOf(pc) {
+  return SHAPES[pc.type][pc.rot].map(([r, c]) => [pc.y + r, pc.x + c]);
+}
+function collides(pc) {
+  for (const [r, c] of SHAPES[pc.type][pc.rot]) {
+    const row = pc.y + r, col = pc.x + c;
+    if (col < 0 || col >= COLS || row >= ROWS) return true;
+    if (row >= 0 && board[row][col] !== 0) return true;
+  }
+  return false;
+}
+function grounded() { return current && collides({ type: current.type, rot: current.rot, x: current.x, y: current.y + 1 }); }
+function gravMs() { return Math.max(50, Math.round(600 * Math.pow(0.85, level))); }
+
+// ---------- Highscore (localStorage) ----------
+function loadHighscore() {
+  try {
+    const v = parseInt(localStorage.getItem('highscore'), 10);
+    if (!isNaN(v) && v > 0) highScore = v;
+  } catch (err) {}
+}
+function updateHighscore() {
+  if (score > highScore) {
+    highScore = score;
+    try { localStorage.setItem('highscore', String(highScore)); } catch (err) {}
+  }
+}
+
+function newGame(withGravity) {
+  board = emptyBoard();
+  bag = []; refillBag();
+  score = 0; lines = 0; level = 0;
+  hold = null; usedHold = false;
+  gameOver = false; paused = false;
+  gravityEnabled = withGravity;
+  gravAcc = 0; lockTimer = 0; lockResets = LOCK_RESETS;
+  clearing = null;
+  next = drawFromBag();
+  current = makePiece(next);
+  next = drawFromBag();
+  if (collides(current)) gameOver = true;
+  sync();
+}
+
+// ---------- Aktionen ----------
+function tryMove(dx, dy) {
+  if (gameOver || !current) return false;
+  const wasGrounded = grounded();
+  const np = { type: current.type, rot: current.rot, x: current.x + dx, y: current.y + dy };
+  if (collides(np)) return false;
+  current.x = np.x; current.y = np.y;
+  if (wasGrounded && !grounded()) {
+    if (lockResets > 0) { lockResets--; lockTimer = 0; }
+  }
+  return true;
+}
+function rotate(dir) {
+  if (gameOver || !current) return;
+  const from = current.rot, to = (from + dir + 4) % 4;
+  const wasGrounded = grounded();
+  for (const [dx, dy] of kickTable(current.type)[String(from) + String(to)]) {
+    const np = { type: current.type, rot: to, x: current.x + dx, y: current.y + dy };
+    if (!collides(np)) {
+      current.rot = to; current.x = np.x; current.y = np.y;
+      if (wasGrounded && !grounded()) {
+        if (lockResets > 0) { lockResets--; lockTimer = 0; }
+      }
+      return;
+    }
+  }
+}
+function hardDrop() {
+  if (gameOver || !current) return;
+  while (tryMove(0, 1)) {}
+  lockPiece();
+}
+function holdSwap() {
+  if (gameOver || !current || usedHold) return;
+  const cur = current.type;
+  if (hold === null) {
+    hold = cur;
+    current = makePiece(next);
+    next = drawFromBag();
+  } else {
+    const t = hold;
+    hold = cur;
+    current = makePiece(t);
+  }
+  usedHold = true;
+  gravAcc = 0; lockTimer = 0; lockResets = LOCK_RESETS;
+  if (collides(current)) gameOver = true;
+  sync();
+}
+function spawnNext(toppedOut) {
+  current = makePiece(next);
+  next = drawFromBag();
+  if (collides(current) || toppedOut) gameOver = true;
+}
+// Reihen nach der Blink-Animation entfernen und nächsten Stein ziehen
+function finishClear() {
+  if (!clearing) return;
+  for (const r of clearing.rows) {
+    board.splice(r, 1);
+    board.unshift(new Array(COLS).fill(0));
+  }
+  const toppedOut = clearing.toppedOut;
+  clearing = null;
+  spawnNext(toppedOut);
+  sync();
+}
+function lockPiece() {
+  let toppedOut = false;
+  for (const [r, c] of cellsOf(current)) {
+    if (r < 0) { toppedOut = true; continue; }
+    board[r][c] = TYPES.indexOf(current.type) + 1;
+  }
+  const full = [];
+  for (let r = 0; r < ROWS; r++) {
+    if (board[r].every(v => v !== 0)) full.push(r);
+  }
+  current = null;
+  usedHold = false;
+  gravAcc = 0; lockTimer = 0; lockResets = LOCK_RESETS;
+  if (full.length > 0) {
+    score += [0, 40, 100, 300, 1200][full.length] * (level + 1);
+    lines += full.length;
+    level = Math.floor(lines / 10);
+    updateHighscore();
+    clearing = { rows: full, timer: 0, toppedOut: toppedOut };
+  } else {
+    spawnNext(toppedOut);
+  }
+  sync();
+}
+
+function ghostPiece() {
+  if (!current) return null;
+  const g = { type: current.type, rot: current.rot, x: current.x, y: current.y };
+  while (!collides({ type: g.type, rot: g.rot, x: g.x, y: g.y + 1 })) g.y++;
+  return g;
+}
+
+// ---------- Test-Schnittstelle / öffentliches Spiel-Objekt ----------
+const G = { board: null, score: 0, lines: 0, level: 0, gameOver: false, hold: null, next: null, paused: false };
+function sync() {
+  G.board = board;
+  G.score = score;
+  G.lines = lines;
+  G.level = level;
+  G.gameOver = gameOver;
+  G.hold = hold;
+  G.next = next;
+  G.paused = paused;
+}
+window.game = G;
+
+window.gameTest = {
+  reset() { newGame(false); },
+  setBoard(b) {
+    if (clearing) finishClear();
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++)
+        board[r][c] = (b && b[r] && b[r][c]) ? 1 : 0;
+    sync();
+  },
+  spawn(t) {
+    if (TYPES.indexOf(t) === -1) return;
+    if (clearing) finishClear();
+    current = makePiece(t);
+    gravAcc = 0; lockTimer = 0; lockResets = LOCK_RESETS;
+    sync();
+  },
+  current() {
+    if (clearing) finishClear();
+    if (!current) return null;
+    return { type: current.type, cells: cellsOf(current) };
+  },
+  ghost() {
+    if (clearing) finishClear();
+    const g = ghostPiece();
+    if (!g) return null;
+    return { cells: cellsOf(g) };
+  }
+};
+
+// ---------- Eingaben ----------
+document.addEventListener('keydown', (e) => {
+  const code = e.code;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(code)) e.preventDefault();
+  if (code === 'Enter') { newGame(true); return; }
+  if (code === 'KeyP') {
+    if (!e.repeat && !gameOver) { paused = !paused; sync(); }
+    return;
+  }
+  if (paused || gameOver) return;
+  if (clearing) finishClear(); // bei Interaktion Animation überspringen
+  switch (code) {
+    case 'ArrowLeft': tryMove(-1, 0); break;
+    case 'ArrowRight': tryMove(1, 0); break;
+    case 'ArrowDown': keys.down = true; break;
+    case 'ArrowUp': case 'KeyX': if (!e.repeat) rotate(1); break;
+    case 'KeyZ': if (!e.repeat) rotate(-1); break;
+    case 'Space': if (!e.repeat) hardDrop(); break;
+    case 'KeyC': if (!e.repeat) holdSwap(); break;
+  }
+});
+document.addEventListener('keyup', (e) => {
+  if (e.code === 'ArrowDown') keys.down = false;
+});
+
+// ---------- Schleife ----------
+let lastT = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(60, t - lastT);
+  lastT = t;
+  if (!paused && !gameOver) {
+    if (clearing) {
+      clearing.timer += dt;
+      if (clearing.timer >= CLEAR_MS) finishClear();
+    } else if (current) {
+      if (gravityEnabled) {
+        const iv = keys.down ? Math.min(40, gravMs()) : gravMs();
+        gravAcc += dt;
+        let steps = 0;
+        while (gravAcc >= iv && steps < 24) {
+          gravAcc -= iv; steps++;
+          if (!tryMove(0, 1)) { gravAcc = 0; break; }
+        }
+      }
+      if (grounded()) {
+        lockTimer += dt;
+        if (lockTimer >= LOCK_DELAY) lockPiece();
+      } else {
+        lockTimer = 0;
+      }
+    }
+  }
+  draw();
+}
+
+// ---------- Zeichnen ----------
+const cv = document.getElementById('screen');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const W = cv.width, H = cv.height;
+const FX = 8, FY = 8, PW = 120, PX = FX + COLS * CELL + 10;
+
+function text(str, x, y, size, color) {
+  ctx.font = 'bold ' + (size || 11) + 'px "Courier New", monospace';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = color || C.dark;
+  ctx.fillText(str, x, y);
+}
+function centeredText(str, cx, y, size, color) {
+  ctx.font = 'bold ' + size + 'px "Courier New", monospace';
+  text(str, cx - ctx.measureText(str).width / 2, y, size, color);
+}
+function blockCell(px, py, s, active) {
+  ctx.fillStyle = C.mid;
+  ctx.fillRect(px, py, s, s);
+  ctx.fillStyle = active ? C.pale : C.light;
+  ctx.fillRect(px + 1, py + 1, s - 2, 3);
+  ctx.fillRect(px + 1, py + 1, 3, s - 2);
+  ctx.fillStyle = C.dark;
+  ctx.fillRect(px + 1, py + s - 4, s - 2, 3);
+  ctx.fillRect(px + s - 4, py + 1, 3, s - 2);
+  if (active) {
+    ctx.strokeStyle = C.pale;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px + 1, py + 1, s - 2, s - 2);
+  }
+}
+function ghostCell(px, py, s) {
+  ctx.strokeStyle = C.mid;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(px + 2, py + 2, s - 4, s - 4);
+}
+function miniPiece(t, bx, by) {
+  if (!t) return;
+  const cells = SHAPES[t][0];
+  let minR = 9, maxR = -9, minC = 9, maxC = -9;
+  for (const [r, c] of cells) {
+    minR = Math.min(minR, r); maxR = Math.max(maxR, r);
+    minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+  }
+  const s = 14;
+  const ox = bx + (PW - 16 - (maxC - minC + 1) * s) / 2;
+  const oy = by + (56 - (maxR - minR + 1) * s) / 2;
+  for (const [r, c] of cells) {
+    blockCell(ox + (c - minC) * s, oy + (r - minR) * s, s, false);
+  }
+}
+function drawBox(label, x, y) {
+  text(label, x, y);
+  const by = y + 16;
+  ctx.fillStyle = C.pale;
+  ctx.fillRect(x, by, PW - 16, 56);
+  ctx.strokeStyle = C.dark;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 1, by + 1, PW - 18, 54);
+  return by;
+}
+function overlayBox(bw, bh, lines2) {
+  const bx = FX + (COLS * CELL - bw) / 2, by = FY + (ROWS * CELL - bh) / 2;
+  ctx.fillStyle = C.dark;
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.strokeStyle = C.pale;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx + 3, by + 3, bw - 6, bh - 6);
+  for (const ln of lines2) centeredText(ln[0], bx + bw / 2, by + ln[1], ln[2], ln[3]);
+}
+function draw() {
+  ctx.fillStyle = C.pale;
+  ctx.fillRect(0, 0, W, H);
+
+  // Spielfeld-Rahmen
+  ctx.strokeStyle = C.dark;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(FX - 3, FY - 3, COLS * CELL + 6, ROWS * CELL + 6);
+
+  // Rasterpunkte
+  ctx.fillStyle = C.mid;
+  for (let r = 1; r < ROWS; r++)
+    for (let c = 1; c < COLS; c++)
+      ctx.fillRect(FX + c * CELL - 1, FY + r * CELL - 1, 2, 2);
+
+  // abgelegte Blöcke (Reihen beim Löschen blinken)
+  const blinkOn = !clearing || Math.floor(clearing.timer / BLINK_MS) % 2 === 0;
+  for (let r = 0; r < ROWS; r++) {
+    const isClearing = clearing && clearing.rows.indexOf(r) !== -1;
+    for (let c = 0; c < COLS; c++) {
+      if (board[r][c] !== 0) {
+        if (isClearing && !blinkOn) continue;
+        blockCell(FX + c * CELL, FY + r * CELL, CELL, false);
+      }
+    }
+  }
+
+  if (current && !gameOver) {
+    // Ghost
+    const g = ghostPiece();
+    if (g) {
+      for (const [r, c] of cellsOf(g)) {
+        if (r >= 0) ghostCell(FX + c * CELL, FY + r * CELL, CELL);
+      }
+    }
+    // fallender Stein
+    for (const [r, c] of cellsOf(current)) {
+      if (r >= 0) blockCell(FX + c * CELL, FY + r * CELL, CELL, true);
+    }
+  }
+
+  // Seitleiste
+  const holdY = drawBox('HOLD', PX, FY);
+  miniPiece(hold, PX, holdY);
+  const nextY = drawBox('NEXT', PX, FY + 92);
+  miniPiece(next, PX, nextY);
+
+  let ty = FY + 180;
+  text('SCORE', PX, ty); ty += 14;
+  text(String(score), PX, ty); ty += 30;
+  text('HIGH', PX, ty); ty += 14;
+  text(String(highScore), PX, ty); ty += 30;
+  text('LEVEL', PX, ty); ty += 14;
+  text(String(level), PX, ty); ty += 30;
+  text('LINES', PX, ty); ty += 14;
+  text(String(lines), PX, ty);
+
+  // Fußzeile
+  text('ARROWS MOVE  X/Z ROTATE  C HOLD  SPACE DROP', FX, FY + ROWS * CELL + 14, 10, C.mid);
+  text('ENTER = NEUSTART   P = PAUSE', FX, FY + ROWS * CELL + 28, 10, C.mid);
+
+  // Game-Over-Overlay
+  if (gameOver) {
+    overlayBox(200, 74, [
+      ['GAME OVER', 14, 16, C.pale],
+      ['PRESS ENTER', 44, 12, C.light]
+    ]);
+  }
+
+  // Pause-Overlay
+  if (paused) {
+    overlayBox(160, 60, [
+      ['PAUSE', 22, 16, C.pale]
+    ]);
+  }
+}
+
+// ---------- Start ----------
+loadHighscore();
+newGame(true);
+requestAnimationFrame((t) => { lastT = t; requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
