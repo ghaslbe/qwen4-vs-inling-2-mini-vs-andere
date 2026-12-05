@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 16:24. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 05.12.2026 16:25. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -170,5 +170,6 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 - **Erste Wiederholung von T14 (oQ4e): 122/128.** Logik bis C fehlerfrei, aber abgelegte Steine werden nur als winzige Punkte gezeichnet (board_drawn, am Screenshot geprüft: echter Darstellungsfehler, kein Testfehler). D zog sich über 27 min und 57 Schritte, Speichern/Laden und Bot-Tetris fehlen. Gesamt 38,1 min, 149k Tokens, RAM-Spitze 36 GB. Die Einstellung ist also stark, aber nicht jedes Mal fehlerfrei.
 - **oQ4e mit KV int8 und Budget 32k: 125/128** in 20,5 min, 144k Tokens; einmal wurde das Budget von 32k voll ausgeschöpft. RAM-Spitze 29 GB statt 36 GB mit KV bf16 – int8 spart rund 7 GB.
 - **2×2, 6bit mit Budget 16k: 128/128** in 23,8 min. Das Denken in A wurde bei 16.384 Tokens abgeschnitten, A trotzdem fehlerfrei. Dauer verlängert, weil das Modell in C einen Unteragenten (opencode-Werkzeug `task`) zum Testen startete: 8,4 min, ohne Ergebnis, da der Agent nichts ausführen darf. RAM-Spitze 43 GB (erster 6bit-Lauf: 36 GB).
+- **2×2, oQ4e mit Budget 16k: 0/128.** Das Denken in A wurde bei 16.384 Tokens abgeschnitten, danach schrieb das Modell ein Spiel, das beim Start den Browser blockiert (endlose Schleife zur Laufzeit, kein Syntaxfehler). Alle Prüfungen von A bis D brechen ab; eine Neubewertung nacheinander bestätigt das. Das Modell hat den Fehler in B, C und D nicht bemerkt, da es nichts ausführen kann. Gegenstück: 6bit hatte mit demselben abgeschnittenen Denken ein fehlerfreies A.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
