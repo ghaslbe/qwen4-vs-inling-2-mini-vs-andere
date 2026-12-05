@@ -117,6 +117,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - oQ4e mit KV int8 und Budget 16k: 120/128 in 17,8 Minuten, RAM-Spitze 29 GB. Das Budget griff in drei von vier Aufgaben.
 - oQ4e mit KV int8, presence 0,5 und Budget 16k: 127/128 in 10,7 Minuten, RAM-Spitze nur 26 GB.
 - oQ4e mit KV bf16, presence 0,5 und Budget 16k: 120/128 in 15,9 Minuten.
+- oQ4e mit KV bf16, presence 0,25 und Budget 16k: 128/128 in 8,7 Minuten, 75k Tokens.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

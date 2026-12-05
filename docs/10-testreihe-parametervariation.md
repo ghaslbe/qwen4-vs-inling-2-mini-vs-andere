@@ -151,10 +151,12 @@ Nach der ersten Runde von Phase 2 werden nicht mehr alle Einstellungen dreimal w
 | Einstellung | Grund |
 |---|---|
 | `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (`Qwen4-35B-A3B-Q8_0.gguf`), T14-Einstellung | neues Modell |
+| Chungulus 6bit uncensored (MLX), T14-Einstellung | neues Modell, sobald der Download fertig ist |
 | 6bit, Budget 32k, Temperatur 0,6 | 124 in 7,3 min, alle Denkblöcke kurz |
 | oQ4e, KV int8, presence 0,5, Budget 16k | 127 in 10,7 min bei nur 26 GB RAM |
 | 6bit, Budget 24k | 124, aber 16,5 min |
 | 6bit, Budget 32k, ohne Unteragenten | 81 (Ausreißer), Wirkung noch offen |
+| oQ4e, KV bf16, presence 0,25, Budget 16k | 128 in 8,7 min – schwache Wiederholungsstrafe reicht offenbar |
 
 Klar schwächere Einstellungen (MXFP4, Budget 16k mit presence 1,0, nicht ladbare Modelle) werden nicht wiederholt.
 

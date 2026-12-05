@@ -167,6 +167,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **oQ4e, KV int8, Budget 16k: 120/128** in 17,8 min, 145k Tokens, RAM-Spitze nur 29 GB. Budget in A, C und D erreicht; C dauerte 8,6 min. Bestätigt: 16k schneidet fast immer ab. KV int8 spart wie erwartet rund 7 GB.",
  "- **oQ4e, KV int8, presence 0,5, Budget 16k: 127/128 in 10,7 min**, 102k Tokens, RAM-Spitze nur 26 GB – sparsamste Einstellung mit Spitzenwert. Nur T-Spin Double fehlt. presence 0,5 statt 1,0 lohnt einen zweiten Blick.",
  "- **oQ4e, KV bf16, presence 0,5, Budget 16k: 120/128** in 15,9 min, 130k Tokens, RAM-Spitze 34 GB. Budget in A und C erreicht, danach viele Schritte. Gegenüber int8 (127) kein Vorteil – Einzelläufe streuen.",
+ "- **oQ4e, KV bf16, presence 0,25, Budget 16k: 128/128 in 8,7 min**, 75k Tokens, RAM-Spitze 30 GB. Auch mit sehr schwacher Wiederholungsstrafe keine Denkschleife. presence 0,25 und 0,5 je einmal 128 bzw. 127 – möglicherweise ist 1,0 unnötig streng; kommt in die Wiederholungen.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 open(OUT, 'w').write('\n'.join(o) + '\n'); print(OUT, len(tab), 'Läufe')

@@ -29,6 +29,7 @@ Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Eng
 | Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp b12974 | 126 | 49,3 min | 174k | M5 Max |
 | Qwen4 abliterated (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`), KV bf16, presence 1,0 | Splash 1.7.6 | 126 | 5,6 min | 48k | M5 Max |
 | Qwen4 abliterated MLX (`orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 122 | 14,2 min | 107k | M5 Max |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 0,25, Denk-Budget 16k | Splash 1.7.6 | **128** | 8,7 min | 75k | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, KV int8, presence 0,5, Denk-Budget 16k | Splash 1.7.6 | **127** | 10,7 min | 102k | M5 Max |
 | Qwen4 MXFP4 (`Chungulus/Qwen4-35B-A3B-MLX-MXFP4`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 107 | 20,4 min | 193k | M5 Max |
 | Qwen4 Uncensored MXFP4 (`Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 43 | 19,3 min | 130k | M5 Max |
