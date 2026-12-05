@@ -70,9 +70,19 @@ def test(html, followup, hard=False, hard2=False):
     out["score"] = f"{p}/{t}"; out["pct"] = round(100 * p / t)
     return out
 
+SEED = os.environ.get("BENCH_SEED")            # fester Seed je Anfrage (für reproduzierbare Paarvergleiche)
+FIXWORK = os.environ.get("BENCH_FIXED_WORK")   # fester Arbeitsordner: opencode nennt den Pfad im Systemprompt, er muss für gleiche Verläufe gleich sein
+ONLY_A = os.environ.get("BENCH_ONLY_A")
+
 def run(model, rnd):
-    r = {"model": model, "round": rnd, "ts": time.strftime("%F %T"), "effort": EFFORT, "ta": TA, "tb": TB}
-    d = os.path.join(RUNS, safe(model), f"r{rnd}"); subprocess.run(["rm", "-rf", d]); work = os.path.join(d, "work"); os.makedirs(work)
+    r = _run(model, rnd)
+    if FIXWORK:
+        d = os.path.join(RUNS, safe(model), f"r{rnd}"); subprocess.run(["rm", "-rf", os.path.join(d, "work")]); subprocess.run(["cp", "-R", FIXWORK, os.path.join(d, "work")])
+    return r
+
+def _run(model, rnd):
+    r = {"model": model, "round": rnd, "ts": time.strftime("%F %T"), "effort": EFFORT, "ta": TA, "tb": TB, **({"seed": int(SEED)} if SEED else {})}
+    d = os.path.join(RUNS, safe(model), f"r{rnd}"); subprocess.run(["rm", "-rf", d]); work = FIXWORK or os.path.join(d, "work"); subprocess.run(["rm", "-rf", work]); os.makedirs(work); os.makedirs(d, exist_ok=True)
     subprocess.run(["git", "init", "-q", work])
     if EXT_URL:
         ctx = CTX; r["ctx"] = ctx; r["server"] = EXT_URL; iid = EXT_ID; base = EXT_URL
@@ -91,14 +101,15 @@ def run(model, rnd):
     cfg = {"$schema": "https://opencode.ai/config.json",
            "permission": {"bash": "deny", "webfetch": "deny", "external_directory": "deny", "edit": "allow"},
            "provider": {"bench": {"npm": "@ai-sdk/openai-compatible", "name": "bench", "options": {"baseURL": base, **({"apiKey": EXT_KEY} if EXT_KEY else {})},
-               "models": {"m": {"id": iid, "name": model, "limit": {"context": ctx, "output": max(4096, min(OUTMAX, ctx - 14000))},
-               **({"options": {"reasoningEffort": EFFORT}} if EFFORT else {})}}}}}
+               "models": {"m": {"id": iid, "name": "bench-model" if SEED else model, "limit": {"context": ctx, "output": max(4096, min(OUTMAX, ctx - 14000))},
+               **({"options": {**({"reasoningEffort": EFFORT} if EFFORT else {}), **({"seed": int(SEED)} if SEED else {})}} if EFFORT or SEED else {})}}}}}
     cp = os.path.join(d, "opencode-bench.json"); json.dump(cfg, open(cp, "w"))
     html = os.path.join(work, "index.html")
     r["a"], sid = oc(work, cp, PA, TA, os.path.join(d, "events-a.jsonl"))
     if not os.path.exists(html): r["status"] = "no_file"; return r
     r["a"]["test"] = test(html, False)
     subprocess.run(["cp", html, os.path.join(d, "index-a.html")])
+    if ONLY_A: r["status"] = "ok_a"; return r
     if sid:
         r["b"], _ = oc(work, cp, PB, TB, os.path.join(d, "events-b.jsonl"), sid)
         r["b"]["test"] = test(html, True)

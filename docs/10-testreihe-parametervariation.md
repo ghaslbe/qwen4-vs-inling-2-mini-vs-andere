@@ -92,12 +92,17 @@ Auswertung des 2×2 auf Aufgabenebene:
 
 Offene Punkte zur Methode:
 
-- **Seeds:** Ein fester Seed würde 16k und 32k beim selben Modell bis zum ersten abgeschnittenen Denkblock identisch verlaufen lassen (sauberer Paarvergleich). Über Quantisierungen hinweg hilft er nicht, weil die Verläufe sofort auseinanderlaufen. Splash kann reproduzierbar dekodieren (`--verify-rows all`); ob opencode einen Seed durchreicht, ist noch nicht geprüft.
+- **Seeds:** Ein fester Seed lässt 16k und 32k beim selben Modell bis zum ersten abgeschnittenen Denkblock identisch verlaufen (sauberer Paarvergleich). Über Quantisierungen hinweg hilft er nicht, weil die Verläufe sofort auseinanderlaufen. Umsetzung:
+  - Der Seed wird über die opencode-Modelloptionen an jede Anfrage gehängt (`BENCH_SEED`), Splash läuft mit `--verify-rows all` (reproduzierbares Dekodieren).
+  - opencode nennt Arbeitsordner und Modellnamen im Systemprompt. Seed-Läufe nutzen deshalb immer denselben Arbeitsordner (`BENCH_FIXED_WORK`) und denselben Modellnamen; das Ergebnis wird danach in den Laufordner kopiert.
+  - **Seed-Test vorab:** zweimal Aufgabe A mit Seed 42 und gleichen Einstellungen (`seed_verdict.py`). Sind Datei und Token-Zahlen identisch, läuft das 2×2 mit der Seed-Liste 1, 2, 3 für alle Zellen (`tune_plan_2x2_seed.json`), sonst ohne Seed (`tune_plan_2x2.json`).
+  - Einschränkung: `--verify-rows all` kann das Tempo ändern; tok/s der Seed-Läufe sind mit früheren Läufen nicht direkt vergleichbar. Das Datum steht ebenfalls im Systemprompt, Läufe über Mitternacht sind nicht paarweise vergleichbar.
 - **Stufenstrategie „erst 16k, bei Misserfolg 32k“:** lässt sich aus den Einzelergebnissen je Aufgabe abschätzen. Im echten Einsatz setzt sie eine automatische Erfolgskontrolle voraus, die der Agent hier nicht hat.
 
 ## Phase 3: Übertragen
 
 - Beste Einstellung auf die anderen Quantisierungen (oQ6e, 6bit, abliterated GGUF), je 3 Läufe.
+- Neu dazugekommene Modelle mit derselben Einstellung: `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB`, `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4`, und `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` noch einmal (ohne Wiederholungsstrafe war es in eine Denkschleife geraten).
 - Beste Einstellung auf llama.cpp und eine neuere oMLX-Version, soweit die Engine die Stellgrößen anbietet.
 - Gegenprobe mit einem zweiten Agenten (Claude Code über `/v1/messages`) und, wenn möglich, einer zweiten Aufgabe.
 

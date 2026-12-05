@@ -23,6 +23,8 @@ Speicherort auf dem Rechner: externe SSD, `/Volumes/T7minimac/lm-studio-models/<
 | Qwen4 oQ6e | `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | MLX | oQ6e, gemischt | 48,7 GB | Splash (128/128) |
 | Qwen4 6bit | `mlx-community/Qwen4-35B-A3B-6bit` | MLX | 6 Bit | 46,1 GB | Splash (128/128) |
 | Qwen4 MXFP4 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (Denkschleife) |
+| Qwen4 abliterated MLX-43GB | `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` | MLX | gemischt (Basis 4 Bit, die meisten Tensoren 8 Bit, einige 6 und 5 Bit) | 43 GB | Splash (eingeplant) |
+| Qwen4 Uncensored MXFP4 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (eingeplant) |
 | Qwen4 Q6_K | `DevQuasar/Qwen.Qwen4-35B-A3B-GGUF` (`Qwen.Qwen4-35B-A3B.f16.gguf.Q6_K.gguf`) | GGUF | Q6_K | 51,5 GB | llama.cpp |
 | Qwen4 abliterated Mix-33G | `orcarouter/Qwen4-35B-A3B-abliterated-GGUF` (`Qwen4-35B-A3B-abliterated-Mix-33G.gguf`) | GGUF | gemischt | 33,1 GB | llama.cpp, Splash |
 | Qwen4 UD-Q4_K_XL | `unsloth/Qwen4-35B-A3B-GGUF` (`Qwen4-35B-A3B-UD-Q4_K_XL-0000x-of-00002.gguf`) | GGUF | UD-Q4_K_XL | 38,0 GB | llama.cpp (Denkschleife, abgebrochen) |
@@ -44,9 +46,11 @@ Nicht getestet (bewusst ausgelassen): `anthropic/claude-opus-4.8`, `anthropic/cl
 
 ### Anpassungen an Modellordnern
 
-Zwei MLX-Modelle verlangen laut Modellkarte `trust_remote_code` (eigener Python-Code für Tokenizer und Chat-Vorlage). Fremder Code wurde nicht ausgeführt. Stattdessen wurden die Standarddateien aus `mlx-community/Qwen4-35B-A3B-4bit` in den Modellordner kopiert:
+Mehrere MLX-Modelle verlangen laut Modellkarte `trust_remote_code` (eigener Python-Code für Tokenizer und Chat-Vorlage). Fremder Code wurde nicht ausgeführt. Stattdessen wurden die Standarddateien aus `mlx-community/Qwen4-35B-A3B-4bit` in den Modellordner kopiert:
 
 | Modell | ergänzt | ersetzt (Original als `.orig` aufbewahrt) |
 |---|---|---|
 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | `tokenizer.json` | `tokenizer_config.json` |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | `tokenizer.json`, `chat_template.jinja` | `tokenizer_config.json` |
+| `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | `tokenizer.json`, `chat_template.jinja` | `tokenizer_config.json` |
+| `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | `tokenizer.json` | `tokenizer_config.json` |

@@ -5,15 +5,17 @@ import json, os, subprocess, sys
 H = os.path.dirname(os.path.abspath(__file__)); plan = json.load(open(sys.argv[1])); N = plan.get('repeats', 3)
 def done(label):
     return any(json.loads(l)['model'] == 'splash/' + label for l in open(os.path.join(H, 'results-r5.jsonl')))
+SEEDS = plan.get('seeds')   # gleiche Seed-Liste für alle Konfigurationen: Wiederholung n nutzt seeds[n-1]
+if SEEDS: N = len(SEEDS)
 for rep in range(1, N + 1):          # erst alle Konfigurationen einmal, dann die zweite Wiederholung usw.
     for c in plan['configs']:
-        m = plan['models'][c['model']]; label = f"m-{c['id']}-w{rep}"
+        m = plan['models'][c['model']]; label = f"m-{c['id']}-seed{SEEDS[rep-1]}" if SEEDS else f"m-{c['id']}-w{rep}"
         if done(label): continue
         args = f"--default-reasoning-effort {c['effort']}"
         if c.get('kv', 'int8') == 'bf16': args += ' --kv-format bf16 --cached-states exact'
         if c.get('presence') is not None: args += f" --sampling-default presence_penalty={c['presence']}"
         if c.get('budget'): args += f" --thinking-token-budget {c['budget']}"
-        desc = f"{c['model']}: {c['effort']}, KV {c.get('kv', 'int8')}, presence {c.get('presence', 'Standard')}, Budget {c.get('budget') or 'ohne'} (Wdh. {rep})"
-        env = dict(os.environ, TUNE_MODEL_DIR=m['dir'], TUNE_MODEL_ID=m['id'], **({'TUNE_CTX': str(c['ctx'])} if c.get('ctx') else {}))
+        desc = f"{c['model']}: {c['effort']}, KV {c.get('kv', 'int8')}, presence {c.get('presence', 'Standard')}, Budget {c.get('budget') or 'ohne'} ({'Seed ' + str(SEEDS[rep-1]) if SEEDS else 'Wdh. ' + str(rep)})"
+        env = dict(os.environ, TUNE_MODEL_DIR=m['dir'], TUNE_MODEL_ID=m['id'], **({'TUNE_SEED': str(SEEDS[rep-1])} if SEEDS else {}), **({'TUNE_CTX': str(c['ctx'])} if c.get('ctx') else {}))
         subprocess.run([sys.executable, '-u', os.path.join(H, 'tune_run.py'), label, c['effort'], args, desc], env=env)
 print('MATRIX_DONE', flush=True)

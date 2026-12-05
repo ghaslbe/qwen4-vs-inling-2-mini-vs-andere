@@ -33,6 +33,7 @@ const H = PAD + BH + PAD;
 const C_DARK = '#0f380f', C_MID = '#306230', C_LIGHT = '#8bac0f', C_BG = '#9bbc0f';
 const TYPES = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
 const SOFT_MS = 30;
+const LOCK_MS = 500, GARBAGE_MS = 20000, FLASH_MS = 1000;
 
 const BASE = {
   I: { size: 4, col: 3, cells: [[1,0],[1,1],[1,2],[1,3]] },
@@ -82,6 +83,8 @@ const board = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 let cur = null, hold = null, holdUsed = false, queue = [];
 let score = 0, lines = 0, level = 0, gameOver = false, autoGravity = true;
 let paused = false, clearFx = null;
+let b2b = false, combo = -1, lastClear = null, lastAction = null;
+let lockTimer = 0, lockResets = 0, garbageAcc = 0, flashFx = null;
 let highscore = 0;
 try {
   const v = parseInt(localStorage.getItem('highscore'), 10);
@@ -90,7 +93,7 @@ try {
 let lastT = 0, gravAcc = 0;
 const keysDown = new Set();
 
-window.game = { board, score: 0, lines: 0, level: 0, gameOver: false, hold: null, next: null, paused: false };
+window.game = { board, score: 0, lines: 0, level: 0, gameOver: false, hold: null, next: null, paused: false, queue: [], b2b: false, combo: -1, lastClear: null };
 
 function sync() {
   const g = window.game;
@@ -102,6 +105,10 @@ function sync() {
   g.hold = hold;
   g.next = queue.length ? queue[0] : null;
   g.paused = paused;
+  g.queue = queue.slice(0, 5);
+  g.b2b = b2b;
+  g.combo = combo;
+  g.lastClear = lastClear;
 }
 
 function refillQueue() {
@@ -137,36 +144,97 @@ function ghostCells() {
   return SHAPES[cur.type].rots[cur.rot].map(([r, c]) => [row + r, cur.col + c]);
 }
 
+function armPiece() {
+  lastAction = null;
+  lockTimer = 0;
+  lockResets = 0;
+  gravAcc = 0;
+}
+
+function resetLock() {
+  if (lockResets < 15) { lockResets++; lockTimer = 0; }
+}
+
+function detectTSpin() {
+  if (cur.type !== 'T' || lastAction !== 'rotate') return false;
+  const cr = cur.row + 1, cc = cur.col + 1;
+  let n = 0;
+  for (const [dr, dc] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+    const r = cr + dr, c = cc + dc;
+    if (r < 0) continue;
+    if (r >= ROWS || c < 0 || c >= COLS || board[r][c] !== 0) n++;
+  }
+  return n >= 3;
+}
+
+function addGarbageRows(n) {
+  for (let i = 0; i < n; i++) {
+    const row = new Array(COLS).fill('G');
+    row[Math.floor(Math.random() * COLS)] = 0;
+    board.push(row);
+    board.shift();
+  }
+  sync();
+}
+
 function spawnNext() {
   refillQueue();
   cur = makePiece(queue.shift());
+  armPiece();
   if (!fits(cur.type, cur.rot, cur.row, cur.col)) gameOver = true;
   sync();
 }
 
-function clearLines() {
+function clearLines(tspin) {
   const full = [];
   for (let r = 0; r < ROWS; r++) {
     let isFull = true;
     for (let c = 0; c < COLS; c++) if (board[r][c] === 0) { isFull = false; break; }
     if (isFull) full.push(r);
   }
-  if (!full.length) return;
-  const cells = [];
-  for (const r of full)
-    for (let c = 0; c < COLS; c++) cells.push([r, c]);
-  clearFx = { cells, remain: 300 };
-  for (const r of full) {
-    board.splice(r, 1);
-    board.unshift(new Array(COLS).fill(0));
+  const n = full.length;
+  if (n > 0) {
+    const cells = [];
+    for (const r of full)
+      for (let c = 0; c < COLS; c++) cells.push([r, c]);
+    clearFx = { cells, remain: 300 };
+    for (const r of full) {
+      board.splice(r, 1);
+      board.unshift(new Array(COLS).fill(0));
+    }
   }
-  score += [0, 40, 100, 300, 1200][full.length] * (level + 1);
-  lines += full.length;
-  level = Math.floor(lines / 10);
+  const prevLevel = level;
+  const qualifies = n === 4 || (tspin && n > 0);
+  const mult = b2b && qualifies ? 1.5 : 1;
+  let base;
+  if (tspin && n > 0) base = [0, 800, 1200, 1600][n];
+  else if (tspin) base = 400;
+  else base = [0, 40, 100, 300, 1200][n];
+  let gained = Math.round(base * mult) * (prevLevel + 1);
+  if (n > 0) {
+    combo += 1;
+    if (combo >= 1) gained += 50 * combo * (prevLevel + 1);
+    lines += n;
+    level = Math.floor(lines / 10);
+    b2b = qualifies;
+    const names = ['', 'single', 'double', 'triple', 'tetris'];
+    lastClear = tspin ? 'tspin-' + names[n] : names[Math.min(n, 4)];
+  } else {
+    combo = -1;
+    lastClear = tspin ? 'tspin' : null;
+  }
+  score += gained;
   if (score > highscore) {
     highscore = score;
     try { localStorage.setItem('highscore', String(highscore)); } catch (e) {}
   }
+  const msg = [];
+  if (tspin && n > 0) msg.push('T-SPIN ' + ['', 'SINGLE', 'DOUBLE', 'TRIPLE'][n]);
+  else if (n === 4) msg.push('TETRIS');
+  else if (tspin) msg.push('T-SPIN');
+  if (mult > 1) msg.push('BACK-TO-BACK');
+  if (combo >= 1) msg.push('COMBO ' + combo);
+  if (msg.length) flashFx = { lines: msg, remain: FLASH_MS };
 }
 
 function lockPiece() {
@@ -176,15 +244,16 @@ function lockPiece() {
     board[r][c] = cur.type;
   }
   if (topOut) { gameOver = true; sync(); return; }
-  clearLines();
+  const tspin = detectTSpin();
+  clearLines(tspin);
   holdUsed = false;
   spawnNext();
 }
 
 function stepDown() {
-  if (gameOver) return;
-  if (fits(cur.type, cur.rot, cur.row + 1, cur.col)) { cur.row++; sync(); }
-  else lockPiece();
+  if (gameOver) return false;
+  if (fits(cur.type, cur.rot, cur.row + 1, cur.col)) { cur.row++; lastAction = 'move'; sync(); return true; }
+  return false;
 }
 
 function tryMove(dr, dc) {
@@ -192,6 +261,8 @@ function tryMove(dr, dc) {
   if (fits(cur.type, cur.rot, cur.row + dr, cur.col + dc)) {
     cur.row += dr;
     cur.col += dc;
+    lastAction = 'move';
+    resetLock();
     sync();
   }
 }
@@ -207,6 +278,8 @@ function tryRotate(dir) {
       cur.rot = to;
       cur.row += dr;
       cur.col += dc;
+      lastAction = 'rotate';
+      resetLock();
       sync();
       return;
     }
@@ -215,7 +288,9 @@ function tryRotate(dir) {
 
 function hardDrop() {
   if (gameOver) return;
-  while (fits(cur.type, cur.rot, cur.row + 1, cur.col)) cur.row++;
+  let d = 0;
+  while (fits(cur.type, cur.rot, cur.row + 1, cur.col)) { cur.row++; d++; }
+  if (d > 0) lastAction = 'drop';
   lockPiece();
 }
 
@@ -231,6 +306,7 @@ function doHold() {
     hold = t;
     cur = makePiece(h);
   }
+  armPiece();
   if (!fits(cur.type, cur.rot, cur.row, cur.col)) gameOver = true;
   holdUsed = true;
   sync();
@@ -250,6 +326,14 @@ function newGame(withGravity) {
   gameOver = false;
   paused = false;
   clearFx = null;
+  flashFx = null;
+  b2b = false;
+  combo = -1;
+  lastClear = null;
+  lastAction = null;
+  lockTimer = 0;
+  lockResets = 0;
+  garbageAcc = 0;
   autoGravity = withGravity;
   queue = [];
   refillQueue();
@@ -268,6 +352,7 @@ window.gameTest = {
   },
   spawn(t) {
     cur = makePiece(t);
+    armPiece();
     sync();
   },
   current() {
@@ -275,6 +360,9 @@ window.gameTest = {
   },
   ghost() {
     return { cells: ghostCells() };
+  },
+  addGarbage(n) {
+    addGarbageRows(Math.max(0, Math.floor(n || 0)));
   }
 };
 
@@ -316,13 +404,13 @@ function drawLocked(x, y) {
   ctx.strokeRect(x + 1, y + 1, CELL - 2, CELL - 2);
 }
 
-function drawPreview(x, y, type) {
-  const bw = PANEL_W - 8, bh = 56;
+function drawPreview(x, y, type, bh, pc) {
+  const bw = PANEL_W - 8;
   ctx.strokeStyle = C_DARK;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x + 1, y + 1, bw - 2, bh - 2);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x + 0.5, y + 0.5, bw - 1, bh - 1);
   if (!type) return;
-  const PC = 14;
+  const PC = pc;
   const cells = SHAPES[type].rots[0];
   let minR = 9, maxR = -9, minC = 9, maxC = -9;
   for (const [r, c] of cells) {
@@ -352,29 +440,29 @@ function drawPanel() {
 
   ctx.font = 'bold 11px monospace';
   ctx.fillText('PUNKTE', x, y);
-  ctx.fillText('BEST', x + 82, y); y += 15;
+  ctx.fillText('BEST', x + 82, y); y += 14;
   ctx.font = 'bold 18px monospace';
   ctx.fillText(String(score), x, y);
-  ctx.fillText(String(highscore), x + 82, y); y += 36;
+  ctx.fillText(String(highscore), x + 82, y); y += 26;
 
   ctx.font = 'bold 11px monospace';
-  ctx.fillText('LEVEL', x, y); y += 15;
+  ctx.fillText('LEVEL', x, y);
+  ctx.fillText('REIHEN', x + 82, y); y += 14;
   ctx.font = 'bold 18px monospace';
-  ctx.fillText(String(level), x, y); y += 36;
+  ctx.fillText(String(level), x, y);
+  ctx.fillText(String(lines), x + 82, y); y += 26;
 
-  ctx.font = 'bold 11px monospace';
-  ctx.fillText('REIHEN', x, y); y += 15;
-  ctx.font = 'bold 18px monospace';
-  ctx.fillText(String(lines), x, y); y += 32;
-
-  y += 8;
   ctx.font = 'bold 11px monospace';
   ctx.fillText('NÄCHSTER', x, y); y += 15;
-  drawPreview(x, y, queue[0] || null); y += 66;
+  for (let i = 0; i < 5; i++) {
+    drawPreview(x, y, queue[i] || null, 28, 9);
+    y += 31;
+  }
 
   ctx.font = 'bold 11px monospace';
+  ctx.fillStyle = C_DARK;
   ctx.fillText('HALTUNG', x, y); y += 15;
-  drawPreview(x, y, hold); y += 66;
+  drawPreview(x, y, hold, 28, 9);
 
   ctx.font = '9px monospace';
   ctx.fillStyle = C_MID;
@@ -415,6 +503,26 @@ function drawPause() {
   ctx.textBaseline = 'middle';
   ctx.font = 'bold 24px monospace';
   ctx.fillText('PAUSE', cx, cy);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+}
+
+function drawFlash() {
+  if (!flashFx) return;
+  const msgs = flashFx.lines;
+  const cx = PAD + BW / 2;
+  const bh = msgs.length * 22 + 14;
+  const by = PAD + 40;
+  ctx.fillStyle = C_BG;
+  ctx.fillRect(cx - 105, by, 210, bh);
+  ctx.strokeStyle = C_DARK;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(cx - 105, by, 210, bh);
+  ctx.fillStyle = C_DARK;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 15px monospace';
+  for (let i = 0; i < msgs.length; i++) ctx.fillText(msgs[i], cx, by + 18 + i * 22);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
 }
@@ -475,6 +583,7 @@ function render() {
   drawPanel();
   if (gameOver) drawGameOver();
   else if (paused) drawPause();
+  else drawFlash();
 }
 
 function loop(t) {
@@ -482,18 +591,31 @@ function loop(t) {
   lastT = t;
   if (clearFx && !paused) clearFx.remain -= dt;
   if (clearFx && clearFx.remain <= 0) clearFx = null;
+  if (flashFx && !paused) flashFx.remain -= dt;
+  if (flashFx && flashFx.remain <= 0) flashFx = null;
   if (!gameOver && !paused && cur) {
-    const soft = keysDown.has('ArrowDown');
-    if (autoGravity || soft) {
-      const interval = soft ? Math.min(gravityInterval(), SOFT_MS) : gravityInterval();
-      gravAcc += dt;
-      let guard = 0;
-      while (gravAcc >= interval && guard++ < 40) {
-        gravAcc -= interval;
-        const before = cur;
-        stepDown();
-        if (cur !== before) { gravAcc = 0; break; }
+    const resting = !fits(cur.type, cur.rot, cur.row + 1, cur.col);
+    if (resting) {
+      if (autoGravity) {
+        lockTimer += dt;
+        if (lockTimer >= LOCK_MS) lockPiece();
       }
+    } else {
+      lockTimer = 0;
+      const soft = keysDown.has('ArrowDown');
+      if (autoGravity || soft) {
+        const interval = soft ? Math.min(gravityInterval(), SOFT_MS) : gravityInterval();
+        gravAcc += dt;
+        let guard = 0;
+        while (gravAcc >= interval && guard++ < 40) {
+          gravAcc -= interval;
+          stepDown();
+        }
+      }
+    }
+    if (autoGravity && level >= 3) {
+      garbageAcc += dt;
+      if (garbageAcc >= GARBAGE_MS) { garbageAcc -= GARBAGE_MS; addGarbageRows(1); }
     }
   }
   render();

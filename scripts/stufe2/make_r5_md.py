@@ -43,7 +43,7 @@ def tps(model):
     return round(tot / dur) if dur else None
 def runlab(model):
     lab = model.split('/', 1)[1]
-    return ('T' + lab.split('-')[1][1:]) if lab.startswith('tune-') else ('Wdh. ' + lab.rsplit('-w', 1)[1]) if lab.startswith('m-') else lab
+    return ('T' + lab.split('-')[1][1:]) if lab.startswith('tune-') else ('Seed ' + lab.rsplit('-seed', 1)[1]) if '-seed' in lab else ('Wdh. ' + lab.rsplit('-w', 1)[1]) if lab.startswith('m-') else lab
 def sc(x): return int(x.split('/')[0]) if x else 0
 sc_ = sc
 rows = []
@@ -53,12 +53,12 @@ for l in open(os.path.join(H, 'results-r5.jsonl')):
     if m not in META and 'tune' in r:
         t = r['tune']; mid = t.get('model', 'mlx-community/Qwen4-35B-A3B-4bit')
         short = {'mlx-community/Qwen4-35B-A3B-4bit': 'Qwen4 4bit', 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp': 'Qwen4 oQ4e', 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp': 'Qwen4 oQ6e',
-                 'mlx-community/Qwen4-35B-A3B-6bit': 'Qwen4 6bit', 'local/qwen4-35b-a3b-abliterated': 'Qwen4 abliterated Mix-33G'}.get(mid, mid)
+                 'mlx-community/Qwen4-35B-A3B-6bit': 'Qwen4 6bit', 'local/qwen4-35b-a3b-abliterated': 'Qwen4 abliterated Mix-33G', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB': 'Qwen4 abliterated MLX-43GB', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4': 'Qwen4 Uncensored MXFP4', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4': 'Qwen4 MXFP4'}.get(mid, mid)
         a = t['splash_args']; kv = 'KV bf16' if 'bf16' in a else 'KV int8'
         import re as _re
         pp = _re.search(r'presence_penalty=([0-9.]+)', a); bd = _re.search(r'budget (\d+)', a)
         cfg = f"{t['effort']}, {kv}, presence {pp.group(1).replace('.', ',') if pp else '0'}" + (f", Budget {int(bd.group(1))//1024}k" if bd else '')
-        lab = m.split('/', 1)[1]; tag = ('T' + lab.split('-')[1][1:]) if lab.startswith('tune-') else ('Wdh. ' + lab.rsplit('-w', 1)[1]) if lab.startswith('m-') else ''
+        lab = m.split('/', 1)[1]; tag = runlab(m)
         META[m] = (f"{short} ({cfg}){' · ' + tag if tag else ''}", 'Splash 1.7.6', cfg, L, t.get('desc', ''))
     if m not in META: continue
     rows.append(r)
@@ -91,7 +91,7 @@ if tun:
         t = r['tune']; sc = [((r.get(p) or {}).get('test') or {}).get('score') or '–' for p in 'abcd']
         pts = sum(sc_(x) for x in sc if x != '–'); wall = sum((r.get(p) or {}).get('wall_s') or 0 for p in 'abcd'); tok = sum((r.get(p) or {}).get('tokens') or 0 for p in 'abcd')
         ok = 'komplett' if r.get('status') == 'ok' and '–' not in sc else 'Abbruch (' + (r.get('status') or '?') + ')'
-        o.append(f"| {runlab(r['model'])} | {'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else 'oQ6e MLX' if 'oQ6e' in t.get('model', '') else '6bit MLX' if '6bit' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
+        o.append(f"| {runlab(r['model'])} | {'abliterated MLX-43GB' if 'MLX-43GB' in t.get('model', '') else 'Uncensored MXFP4' if 'Uncensored-MLX-MXFP4' in t.get('model', '') else 'MXFP4' if 'MLX-MXFP4' in t.get('model', '') else 'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e MLX' if 'oQ4e' in t.get('model', '') else 'oQ6e MLX' if 'oQ6e' in t.get('model', '') else '6bit MLX' if '6bit' in t.get('model', '') else '4bit MLX'} | {t['desc']} | `{t['splash_args']}` | " + ' | '.join(sc) + f" | {pts}/128 | {str(round(wall/60,1)).replace('.', ',')} min | {tok/1000:.0f}k | {tps(r['model']) or '–'} | {(t.get('mem') or {}).get('phys_footprint_peak', '–')} | {ok} |")
     def phase_tok(model):
         d = os.path.join(H, 'runs-r5', model.replace('/', '_'), 'r5'); res = {}
         for ph in 'abcd':
@@ -111,7 +111,7 @@ if tun:
         t = r['tune']; pt = phase_tok(r['model'])
         if len(pt) < 4 or not all(((r.get(p) or {}).get('test') or {}).get('score') for p in 'abcd'): continue
         bd = _re2.search(r'budget (\d+)', t['splash_args']); bd = int(bd.group(1)) if bd else None; mx = max(v[2] for v in pt.values())
-        mdl = 'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e' if 'oQ4e' in t.get('model', '') else 'oQ6e' if 'oQ6e' in t.get('model', '') else '6bit' if '6bit' in t.get('model', '') else '4bit'
+        mdl = 'abliterated MLX-43GB' if 'MLX-43GB' in t.get('model', '') else 'Uncensored MXFP4' if 'Uncensored-MLX-MXFP4' in t.get('model', '') else 'MXFP4' if 'MLX-MXFP4' in t.get('model', '') else 'abliterated GGUF' if 'abliterated' in t.get('model', '') else 'oQ4e' if 'oQ4e' in t.get('model', '') else 'oQ6e' if 'oQ6e' in t.get('model', '') else '6bit' if '6bit' in t.get('model', '') else '4bit'
         cells = ' | '.join(f"{r[p]['test']['score'].split('/')[0]} · {pt[p][0]/1000:.0f}k / {pt[p][1]/1000:.0f}k · {pt[p][3]}" for p in 'abcd')
         o.append(f"| {runlab(r['model'])} | {mdl} | {t['desc']} | {cells} | {sum(v[0] for v in pt.values())/1000:.0f}k | {sum(v[1] for v in pt.values())/1000:.0f}k | " + (f"**{mx/1000:.1f}k**" if bd and mx >= bd - 8 else f"{mx/1000:.1f}k").replace('.', ',') + " |")
     import statistics as st
