@@ -106,6 +106,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - 2×2, sechster Lauf (oQ4e, Budget 32k, Wiederholung 2): 123/128 in 12,4 Minuten.
 - 2×2, siebter Lauf (6bit, Budget 16k, Wiederholung 3): 111/128 in 17,1 Minuten. Das Budget griff in A und C, danach viele kleine Schritte und fehlende Funktionen in C und D.
 - 2×2, achter Lauf (oQ4e, Budget 16k, Wiederholung 3): 122/128 in 12,8 Minuten.
+- 2×2, neunter Lauf (6bit, Budget 32k, Wiederholung 3): 128/128 in 7,4 Minuten mit nur 46k Tokens, sparsamster Lauf bisher.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
