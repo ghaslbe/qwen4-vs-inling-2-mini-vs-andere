@@ -97,6 +97,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Erster Lauf der Phase 2: `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` mit den T14-Einstellungen kam ebenfalls auf 128/128 (14,7 min, 41 GB). Für oQ6e wurden wie bei oQ4e Tokenizer und Chat-Vorlage ergänzt.
 - Zweiter Lauf der Phase 2: `mlx-community/Qwen4-35B-A3B-6bit` mit denselben Einstellungen ebenfalls 128/128, in 7,4 min und mit 36 GB. Drei Quantisierungen, dreimal fehlerfrei.
 - Erste Wiederholung von T14 (oQ4e): 122/128 in 38 Minuten. Logik bis C fehlerfrei, aber abgelegte Steine nur als winzige Punkte gezeichnet (am Screenshot geprüft, echter Fehler), in D fehlen Speichern/Laden und Bot-Tetris. Dieselbe Einstellung ist also stark, aber nicht in jedem Lauf fehlerfrei.
+- oQ4e mit KV int8 und Budget 32k: 125/128 in 20,5 Minuten, RAM-Spitze 29 GB (KV bf16: 36 GB).
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
