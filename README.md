@@ -29,6 +29,7 @@ Die **vollständige, laufend aktualisierte Rangliste aller Läufe** (Modell, Eng
 | Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp b12974 | 126 | 49,3 min | 174k | M5 Max |
 | Qwen4 abliterated (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`), KV bf16, presence 1,0 | Splash 1.7.6 | 126 | 5,6 min | 48k | M5 Max |
 | Qwen4 abliterated MLX (`orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB`), presence 1,0, Denk-Budget 32k | Splash 1.7.6 | 122 | 14,2 min | 107k | M5 Max |
+| `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Denk-Budget 24k | Splash 1.7.6 | **127** (weitere Läufe: 124, 126) | 8,8 min (16,5 / 7,6) | 61k (133k / 58k) | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, **Temperatur 0,6**, Denk-Budget 32k | Splash 1.7.6 | **128** (weitere Läufe: 124, 124) | 12,4 min (7,3 / 8,0) | 99k (63k / 62k) | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 0,25, Denk-Budget 16k | Splash 1.7.6 | **128** (Wiederholungen: 120, 128) | 8,7 min (28,1 / 8,3) | 75k (188k / 70k) | M5 Max |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, KV int8, presence 0,5, Denk-Budget 16k | Splash 1.7.6 | **127** (Wiederholungen: 19 mit Absturz beim Start, 116) | 10,7 min | 102k | M5 Max |
