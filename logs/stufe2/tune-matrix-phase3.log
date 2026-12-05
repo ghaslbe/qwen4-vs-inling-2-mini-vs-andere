@@ -22,3 +22,6 @@ DONE
 [TUNE] splash/m-6bit-b32k-notask-w2: 6bit: low, KV bf16, presence 1.0, Budget 32768, ohne Unteragenten (Wdh. 2)
    -> ok A=23/26 B=24/28 C=27/33 D=32/41
 DONE
+[TUNE] splash/m-dealignaiq8-low-bf16-pp10-b32k-w3: dealignai-q8: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 3)
+   -> ok A=23/26 B=28/28 C=33/33 D=38/41
+DONE
