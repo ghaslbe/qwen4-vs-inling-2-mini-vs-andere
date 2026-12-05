@@ -209,6 +209,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **oQ4e, presence 0,25, Budget 16k, Wiederholung 2: 120/128 in 28,1 min**, 188k Tokens. C und D brauchten je über 11 min (mehrere Denkblöcke am Budget, Unteragenten). Erster Lauf: 128 in 8,7 min. Auch hier riesige Streuung.",
  "- **6bit mit Budget 24k, Wiederholung 2: 126/128 in 7,6 min**, 58k Tokens. Budget nicht erreicht. Zusammen mit Lauf 1 (124 in 16,5 min): 24k liegt zwischen 16k und 32k.",
  "- **`Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit` (T14-Einstellung): 126/128 in 11,4 min**, 60k Tokens, RAM-Spitze 46 GB. Lädt in Splash ohne Probleme (Standard-Tokenizer ergänzt). Kurze Denkblöcke (max. 9k), nur T-Spin Double fehlt. Bestes unzensiertes MLX-Modell bisher.",
+ "- **6bit ohne Unteragenten, Wiederholung 2: 106/128** in 10,4 min. Punkte- und Levelsystem fehlt seit A (tetris_score, level_up, level_multiplier, highscore). Zusammen mit Lauf 1 (81): die Sperre der Unteragenten hilft nicht – eher im Gegenteil.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 # Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten
