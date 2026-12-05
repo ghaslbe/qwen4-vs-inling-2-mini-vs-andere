@@ -108,6 +108,10 @@ Offene Punkte zur Methode:
 - Beste Einstellung auf llama.cpp und eine neuere oMLX-Version, soweit die Engine die Stellgrößen anbietet.
 - Gegenprobe mit einem zweiten Agenten (Claude Code über `/v1/messages`) und, wenn möglich, einer zweiten Aufgabe.
 
+## Phase 4 (später): mit Selbsttest
+
+Gleiche Aufgaben, gleiche Einstellungen, aber der Agent darf Code ausführen (Bash mit Node.js oder ein headless Browser). Frage: Wie viel bringt es, wenn das Modell sein Spiel selbst starten und Fehler sehen kann? Anlass: Mehrere Läufe enthielten Laufzeitfehler (z. B. ein Spiel, das den Browser blockiert), die das Modell über mehrere Aufgaben nicht bemerkte, und Modelle versuchten mehrfach, über einen Unteragenten (`task`) zu testen. Die Ergebnisse werden getrennt geführt und nicht mit den Läufen ohne Ausführung vermischt.
+
 ## Was diese Testreihe abdeckt und was nicht
 
 | Abgedeckt | Noch offen |
