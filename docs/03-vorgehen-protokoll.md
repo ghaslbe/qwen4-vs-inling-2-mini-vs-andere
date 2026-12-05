@@ -114,6 +114,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` mit T14-Einstellung: 122/128 in 14,2 Minuten, RAM-Spitze 44 GB.
 - `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` mit T14-Einstellung: 43/128. In A zweimal das volle Budget gedacht, in C ein Syntaxfehler, der auch D lahmlegte. RAM-Spitze 65 GB.
 - `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` mit T14-Einstellung: 107/128 in 20,4 Minuten, 193k Tokens. Die Denkschleife vom Vormittag ist mit presence 1,0 weg, das Modell denkt aber sehr lange.
+- oQ4e mit KV int8 und Budget 16k: 120/128 in 17,8 Minuten, RAM-Spitze 29 GB. Das Budget griff in drei von vier Aufgaben.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
