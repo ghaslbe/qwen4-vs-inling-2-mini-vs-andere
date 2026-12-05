@@ -319,5 +319,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **oQ4e, Denkstufe high, presence 0,5, Budget 32k: 124/128** in 16,5 min, 144k Tokens. Mit presence und Budget keine stillen Abbrüche mehr, aber langsamer als low und nicht besser.
 - **`dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0, Splash, T14-Einstellung): 116/128 in 6,6 min**, nur 47k Tokens, RAM-Spitze 45 GB. Lädt in Splash problemlos. Sehr schnell und kurz angebunden; Abzüge durchgehend bei Eingabe, Animation und Board-Darstellung (Prüfungen input, animates, board_drawn) – vermutlich ein Darstellungs-/Steuerungsdetail, das sich durch alle Aufgaben zieht.
 - **dealignai Q8_0, Wiederholung 2: 126/128 in 5,9 min** mit 56k Tokens und nur 2–5 Schritten je Aufgabe – schnellster Lauf mit mindestens 126 Punkten. Nur T-Spin Double fehlt. Die 116 aus Lauf 1 waren also ein Ausreißer.
+- **6bit mit Temperatur 0,6, Wiederholung 2: 124/128 in 8,0 min**, 62k Tokens. Zwei Läufe, beide 124 in 7–8 min, kein Ausreißer, keine Unteragenten. Fehlen jeweils nur zwei Wertungsdetails.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
