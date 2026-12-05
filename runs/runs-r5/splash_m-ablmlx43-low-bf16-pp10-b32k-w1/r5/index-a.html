@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POCKET DROP '94</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{
+    background:#151515;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Courier New",monospace;
+  }
+  .shell{
+    background:#3a3a3a;
+    border-radius:14px 14px 60px 14px;
+    padding:22px 26px 34px;
+    box-shadow:0 10px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+    border:2px solid #2a2a2a;
+  }
+  .brand{
+    color:#9bbc0f;letter-spacing:3px;font-weight:bold;font-size:14px;
+    text-align:center;margin-bottom:10px;text-shadow:0 1px 0 #000;
+  }
+  .bezel{
+    background:#0f380f;
+    border-radius:10px 10px 30px 10px;
+    padding:20px 22px 26px;
+    border:2px solid #222;
+  }
+  .bezel .tag{color:#8bac0f;font-size:10px;letter-spacing:2px;margin-bottom:8px}
+  canvas{
+    display:block;
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    width:688px;max-width:88vw;height:auto;
+    background:#9bbc0f;
+  }
+  .led{display:flex;align-items:center;gap:6px;margin-top:12px;color:#8bac0f;font-size:10px;letter-spacing:2px}
+  .led i{width:8px;height:8px;border-radius:50%;background:#8bac0f;box-shadow:0 0 6px #8bac0f;display:inline-block}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="brand">POCKET DROP '94</div>
+  <div class="bezel">
+    <div class="tag">DOT MATRIX WITH STEREO SOUND</div>
+    <canvas id="screen" width="344" height="322"></canvas>
+    <div class="led"><i></i>POWER</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var COLS=10, ROWS=18, CELL=16;
+var FX=10, FY=10, FW=COLS*CELL, FH=ROWS*CELL;
+var PANEL_X=188;
+var DARK="#0f380f", MID="#306230", LIGHT="#8bac0f", PALE="#9bbc0f";
+
+var cv=document.getElementById("screen"), ctx=cv.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+
+function rotGridCW(g){
+  var n=g.length, out=[], r, c, line="";
+  for(r=0;r<n;r++){ line=""; for(c=0;c<n;c++) line+=g[n-1-c][r]; out.push(line); }
+  return out;
+}
+function gridToCells(g){
+  var cells=[], r, c;
+  for(r=0;r<g.length;r++) for(c=0;c<g[r].length;c++) if(g[r][c]==="#") cells.push([r,c]);
+  return cells;
+}
+var BASE={
+  I:["....","####","....","...."],
+  O:["##","##"],
+  T:[".#.","###","..."],
+  S:[".##","##.","..."],
+  Z:["##.",".##","..."],
+  J:["#..","###","..."],
+  L:["..#","###","..."]
+};
+var TYPES=["I","O","T","S","Z","J","L"];
+var CELLS={};
+TYPES.forEach(function(t){
+  var g=BASE[t], states=[g];
+  for(var i=0;i<3;i++){ g=rotGridCW(g); states.push(g); }
+  CELLS[t]=states.map(gridToCells);
+});
+
+var KICKS_I={
+  "0>1":[0,0,-2,0,1,0,-2,-1,1,2],
+  "1>0":[0,0,2,0,-1,0,2,1,-1,-2],
+  "1>2":[0,0,-1,0,2,0,-1,2,2,-1],
+  "2>1":[0,0,1,0,-2,0,1,-2,-2,1],
+  "2>3":[0,0,2,0,-1,0,2,1,-1,-2],
+  "3>2":[0,0,-2,0,1,0,-2,-1,1,2],
+  "3>0":[0,0,1,0,-2,0,1,-2,-2,1],
+  "0>3":[0,0,-1,0,2,0,-1,2,2,-1]
+};
+var KICKS_JLSTZ={
+  "0>1":[0,0,1,0,1,-1,0,2,1,2],
+  "1>0":[0,0,-1,0,-1,1,0,-2,-1,-2],
+  "1>2":[0,0,1,0,1,1,0,-2,1,-2],
+  "2>1":[0,0,-1,0,-1,-1,0,2,-1,2],
+  "2>3":[0,0,1,0,1,-1,0,2,1,2],
+  "3>2":[0,0,-1,0,-1,1,0,-2,-1,-2],
+  "3>0":[0,0,-1,0,-1,-1,0,2,-1,2],
+  "0>3":[0,0,1,0,1,1,0,-2,1,-2]
+};
+
+var board, cur, bag, nextType, holdType, holdUsed;
+var score, lines, level, gameOver, gravityOn;
+var dropAcc=0, lastTs=0;
+
+var FONT={
+ "0":["01110","10011","10101","11001","01110"],
+ "1":["00100","01100","00100","00100","01110"],
+ "2":["11110","00001","01110","10000","11111"],
+ "3":["11110","00001","01110","00001","11110"],
+ "4":["10010","10010","11111","00010","00010"],
+ "5":["11111","10000","11110","00001","11110"],
+ "6":["01110","10000","11110","10001","01110"],
+ "7":["11111","00001","00010","00100","00100"],
+ "8":["01110","10001","01110","10001","01110"],
+ "9":["01110","10001","01111","00001","01110"],
+ "A":["01110","10001","11111","10001","10001"],
+ "B":["11110","10001","11110","10001","11110"],
+ "C":["01111","10000","10000","10000","01111"],
+ "D":["11110","10001","10001","10001","11110"],
+ "E":["11111","10000","11110","10000","11111"],
+ "F":["11111","10000","11110","10000","10000"],
+ "G":["01111","10000","10011","10001","01111"],
+ "H":["10001","10001","11111","10001","10001"],
+ "I":["11111","00100","00100","00100","11111"],
+ "J":["00111","00010","00010","10010","01100"],
+ "K":["10001","10010","11100","10010","10001"],
+ "L":["10000","10000","10000","10000","11111"],
+ "M":["10001","11011","10101","10001","10001"],
+ "N":["10001","11001","10101","10011","10001"],
+ "O":["01110","10001","10001","10001","01110"],
+ "P":["11110","10001","11110","10000","10000"],
+ "Q":["01110","10001","10101","10010","01101"],
+ "R":["11110","10001","11110","10010","10001"],
+ "S":["01111","10000","01110","00001","11110"],
+ "T":["11111","00100","00100","00100","00100"],
+ "U":["10001","10001","10001","10001","01110"],
+ "V":["10001","10001","10001","01010","00100"],
+ "W":["10001","10001","10101","11011","10001"],
+ "X":["10001","01010","00100","01010","10001"],
+ "Y":["10001","01010","00100","00100","00100"],
+ "Z":["11111","00010","00100","01000","11111"],
+ " ":"00000000000000000000000000000",
+ "-":["00000","00000","11111","00000","00000"],
+ ".":["00000","00000","00000","00000","00100"],
+ ":":["00000","00100","00000","00100","00000"],
+ "'":["00100","00100","00000","00000","00000"],
+ "!":["00100","00100","00100","00000","00100"]
+};
+function textW(s,scale){ return s.length*6*scale-scale; }
+function drawText(s,x,y,color,scale){
+  scale=scale||1; s=String(s).toUpperCase();
+  ctx.fillStyle=color;
+  for(var i=0;i<s.length;i++){
+    var g=FONT[s[i]]; if(!g) g=FONT[" "];
+    for(var r=0;r<5;r++) for(var c=0;c<5;c++)
+      if(g[r][c]==="1") ctx.fillRect(x+(c+i*6)*scale, y+r*scale, scale, scale);
+  }
+}
+function drawCenter(s,cx,y,color,scale){ drawText(s,Math.round(cx-textW(s,scale)/2),y,color,scale); }
+
+function drawBlock(px,py,size){
+  ctx.fillStyle=MID; ctx.fillRect(px,py,size,size);
+  ctx.fillStyle=LIGHT; ctx.fillRect(px,py,size,1); ctx.fillRect(px,py,1,size);
+  ctx.fillStyle=DARK; ctx.fillRect(px,py+size-1,size,1); ctx.fillRect(px+size-1,py,1,size);
+  ctx.fillStyle=DARK; ctx.fillRect(px+2,py+2,1,1);
+}
+function drawMini(type,bx,by,size){
+  var st=CELLS[type][0], minR=9,maxR=-1,minC=9,maxC=-1;
+  st.forEach(function(c){ if(c[0]<minR)minR=c[0]; if(c[0]>maxR)maxR=c[0]; if(c[1]<minC)minC=c[1]; if(c[1]>maxC)maxC=c[1]; });
+  var w=(maxC-minC+1)*size, h=(maxR-minR+1)*size;
+  var ox=bx+Math.round((76-w)/2)-minC*size, oy=by+Math.round((52-h)/2)-minR*size;
+  st.forEach(function(c){ drawBlock(ox+c[1]*size, oy+c[0]*size, size); });
+}
+
+function cellsOf(type,rot,x,y){
+  return CELLS[type][rot&3].map(function(c){ return [c[0]+y, c[1]+x]; });
+}
+function hits(cs){
+  for(var i=0;i<cs.length;i++){
+    var r=cs[i][0], c=cs[i][1];
+    if(c<0||c>=COLS||r>=ROWS) return true;
+    if(r>=0 && board[r][c]) return true;
+  }
+  return false;
+}
+function curCells(){ return cur?cellsOf(cur.type,cur.rot,cur.x,cur.y):[]; }
+function ghostY(){
+  var gy=cur.y;
+  while(!hits(cellsOf(cur.type,cur.rot,cur.x,gy+1))) gy++;
+  return gy;
+}
+
+function refillBag(){
+  bag=TYPES.slice();
+  for(var i=bag.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=bag[i]; bag[i]=bag[j]; bag[j]=t; }
+}
+function drawFromBag(){ if(bag.length===0) refillBag(); return bag.shift(); }
+
+function spawnNext(){
+  var t=nextType; nextType=drawFromBag();
+  cur={type:t,x:3,y:0,rot:0};
+  if(hits(curCells())){ gameOver=true; cur=null; }
+}
+function initGame(withGravity){
+  board=[]; for(var r=0;r<ROWS;r++) board.push(new Array(COLS).fill(0));
+  bag=[]; refillBag();
+  nextType=drawFromBag();
+  holdType=null; holdUsed=false;
+  score=0; lines=0; level=0; gameOver=false;
+  gravityOn=!!withGravity;
+  dropAcc=0;
+  spawnNext();
+  sync();
+}
+function lockPiece(){
+  var cs=curCells(), topOut=false, i;
+  for(i=0;i<cs.length;i++){
+    var r=cs[i][0], c=cs[i][1];
+    if(r<0){ topOut=true; continue; }
+    board[r][c]=1;
+  }
+  if(topOut){ gameOver=true; cur=null; sync(); return; }
+  var full=[], n=0;
+  for(var rr=0;rr<ROWS;rr++){
+    var isFull=true;
+    for(var cc=0;cc<COLS;cc++) if(!board[rr][cc]){ isFull=false; break; }
+    if(isFull) full.push(rr);
+  }
+  if(full.length){
+    n=full.length;
+    for(i=0;i<full.length;i++) board.splice(full[i],1);
+    for(i=0;i<n;i++) board.unshift(new Array(COLS).fill(0));
+    score += [0,40,100,300,1200][n]*(level+1);
+    lines += n;
+    level = Math.floor(lines/10);
+  }
+  cur=null;
+  spawnNext();
+  sync();
+}
+function move(dx){
+  if(!cur||gameOver) return false;
+  if(!hits(cellsOf(cur.type,cur.rot,cur.x+dx,cur.y))){ cur.x+=dx; sync(); return true; }
+  return false;
+}
+function tryRotate(dir){
+  if(!cur||gameOver) return;
+  var from=cur.rot, to=(from+dir+4)&3;
+  var tbl=(cur.type==="I"?KICKS_I:KICKS_JLSTZ)[from+">"+to];
+  for(var i=0;i<tbl.length;i+=2){
+    var kx=tbl[i], ky=-tbl[i+1];
+    if(!hits(cellsOf(cur.type,to,cur.x+kx,cur.y+ky))){
+      cur.rot=to; cur.x+=kx; cur.y+=ky; sync(); return;
+    }
+  }
+}
+function softDrop(){
+  if(!cur||gameOver) return;
+  if(!hits(cellsOf(cur.type,cur.rot,cur.x,cur.y+1))) cur.y++;
+  else lockPiece();
+  sync();
+}
+function hardDrop(){
+  if(!cur||gameOver) return;
+  var gy=ghostY(); cur.y=gy; lockPiece(); sync();
+}
+function doHold(){
+  if(!cur||gameOver||holdUsed) return;
+  var t=cur.type;
+  if(holdType===null){
+    holdType=t; cur=null; spawnNext();
+  }else{
+    var old=holdType; holdType=t;
+    cur={type:old,x:3,y:0,rot:0};
+    if(hits(curCells())){ gameOver=true; cur=null; }
+  }
+  holdUsed=true;
+  sync();
+}
+function dropInterval(){ return Math.max(60, Math.round(800*Math.pow(0.88,level))); }
+
+function sync(){
+  window.game.board = board.map(function(row){ return row.slice(); });
+  window.game.score = score;
+  window.game.lines = lines;
+  window.game.level = level;
+  window.game.gameOver = gameOver;
+  window.game.hold = holdType;
+  window.game.next = nextType;
+}
+
+function render(ts){
+  ctx.fillStyle=DARK; ctx.fillRect(0,0,cv.width,cv.height);
+
+  ctx.fillStyle=PALE; ctx.fillRect(FX-2,FY-2,FW+4,FH+4);
+  ctx.fillStyle=PALE; ctx.fillRect(FX,FY,FW,FH);
+  ctx.fillStyle=LIGHT;
+  for(var gx=1;gx<COLS;gx++) for(var gy=1;gy<ROWS;gy++) ctx.fillRect(FX+gx*CELL,FY+gy*CELL,1,1);
+
+  var i,r,c;
+  for(r=0;r<ROWS;r++) for(c=0;c<COLS;c++)
+    if(board[r][c]) drawBlock(FX+c*CELL, FY+r*CELL, CELL);
+
+  if(cur && !gameOver){
+    var gy=ghostY();
+    if(gy>cur.y){
+      var gcs=cellsOf(cur.type,cur.rot,cur.x,gy);
+      ctx.fillStyle=MID;
+      gcs.forEach(function(cl){
+        if(cl[0]<0) return;
+        ctx.fillRect(FX+cl[1]*CELL+1, FY+cl[0]*CELL+1, CELL-2, 1);
+        ctx.fillRect(FX+cl[1]*CELL+1, FY+cl[0]*CELL+CELL-2, CELL-2, 1);
+        ctx.fillRect(FX+cl[1]*CELL+1, FY+cl[0]*CELL+1, 1, CELL-2);
+        ctx.fillRect(FX+cl[1]*CELL+CELL-2, FY+cl[0]*CELL+1, 1, CELL-2);
+      });
+    }
+    curCells().forEach(function(cl){
+      if(cl[0]>=0) drawBlock(FX+cl[1]*CELL, FY+cl[0]*CELL, CELL);
+    });
+  }
+
+  drawText("HOLD",PANEL_X,12,LIGHT,1);
+  ctx.fillStyle=PALE; ctx.fillRect(PANEL_X,20,76,52);
+  ctx.fillStyle=DARK;
+  ctx.fillRect(PANEL_X,20,76,1); ctx.fillRect(PANEL_X,71,76,1);
+  ctx.fillRect(PANEL_X,20,1,52); ctx.fillRect(PANEL_X+75,20,1,52);
+  if(holdType) drawMini(holdType,PANEL_X,22,10);
+
+  drawText("NEXT",PANEL_X,86,LIGHT,1);
+  ctx.fillStyle=PALE; ctx.fillRect(PANEL_X,94,76,52);
+  ctx.fillStyle=DARK;
+  ctx.fillRect(PANEL_X,94,76,1); ctx.fillRect(PANEL_X,145,76,1);
+  ctx.fillRect(PANEL_X,94,1,52); ctx.fillRect(PANEL_X+75,94,1,52);
+  if(nextType) drawMini(nextType,PANEL_X,96,10);
+
+  var sx=276;
+  drawText("SCORE",sx,12,LIGHT,1); drawText(String(score),sx,22,PALE,2);
+  drawText("LEVEL",sx,48,LIGHT,1); drawText(String(level),sx,58,PALE,2);
+  drawText("LINES",sx,84,LIGHT,1); drawText(String(lines),sx,94,PALE,2);
+
+  drawText("ARROWS:MOVE  X/Z:ROT",FX,306,LIGHT,1);
+  drawText("SPC:DROP  C:HOLD  ENT:NEW",FX,314,LIGHT,1);
+
+  if(gameOver){
+    ctx.fillStyle=DARK;
+    for(var sy=FY;sy<FY+FH;sy+=2) ctx.fillRect(FX,sy,FW,1);
+    var msg="GAME OVER", sub="PRESS ENTER";
+    drawCenter(msg,FX+FW/2,FY+FH/2-16,DARK,2);
+    drawCenter(msg,FX+FW/2-1,FY+FH/2-17,LIGHT,2);
+    if(Math.floor(ts/500)%2===0){
+      drawCenter(sub,FX+FW/2,FY+FH/2+8,DARK,1);
+      drawCenter(sub,FX+FW/2-1,FY+FH/2+7,PALE,1);
+    }
+  }
+}
+
+function loop(ts){
+  if(!lastTs) lastTs=ts;
+  var dt=ts-lastTs; lastTs=ts;
+  if(dt>250) dt=250;
+  if(gravityOn && !gameOver && cur){
+    dropAcc+=dt;
+    var iv=dropInterval();
+    while(dropAcc>=iv){
+      dropAcc-=iv;
+      if(cur){
+        if(!hits(cellsOf(cur.type,cur.rot,cur.x,cur.y+1))) cur.y++;
+        else lockPiece();
+      }
+    }
+  }
+  render(ts);
+  sync();
+  requestAnimationFrame(loop);
+}
+
+window.game={board:[],score:0,lines:0,level:0,gameOver:false,hold:null,next:null};
+
+window.gameTest={
+  reset:function(){ initGame(false); },
+  setBoard:function(b){
+    for(var r=0;r<ROWS;r++){
+      var src=(b&&b[r])?b[r]:[];
+      for(var c=0;c<COLS;c++) board[r][c]=src[c]?1:0;
+    }
+    sync();
+  },
+  spawn:function(t){
+    if(TYPES.indexOf(t)<0) return;
+    cur={type:t,x:3,y:0,rot:0};
+    if(hits(curCells())){ gameOver=true; }
+    sync();
+  },
+  current:function(){
+    if(!cur) return {type:null,cells:[]};
+    return {type:cur.type,cells:curCells()};
+  },
+  ghost:function(){
+    if(!cur) return {cells:[]};
+    var gy=ghostY();
+    return {cells:cellsOf(cur.type,cur.rot,cur.x,gy)};
+  }
+};
+
+var HANDLED={ArrowLeft:1,ArrowRight:1,ArrowUp:1,ArrowDown:1,Space:1,KeyX:1,KeyZ:1,KeyC:1,Enter:1};
+document.addEventListener("keydown",function(e){
+  if(!HANDLED[e.code]) return;
+  e.preventDefault();
+  if(e.code==="Enter"){ initGame(true); return; }
+  if(gameOver) return;
+  switch(e.code){
+    case "ArrowLeft": move(-1); break;
+    case "ArrowRight": move(1); break;
+    case "ArrowDown": softDrop(); break;
+    case "ArrowUp": case "KeyX": if(!e.repeat) tryRotate(1); break;
+    case "KeyZ": if(!e.repeat) tryRotate(-1); break;
+    case "Space": if(!e.repeat) hardDrop(); break;
+    case "KeyC": if(!e.repeat) doHold(); break;
+  }
+});
+
+initGame(true);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
