@@ -64,3 +64,28 @@ Daten: `data/`, Skripte und Tests: `scripts/`, erzeugte Spiele und Ereignisproto
 - Sprache der Aufträge und Dokumente: Deutsch.
 - Entfernt wurden nur API-Schlüssel, Benutzername und Netzadresse (`REDACTED`, `USER`, `m5max.local`).
 - In älteren Dokumenten (05, 07) steht der Stand vom 03.12.; spätere Läufe haben einzelne Aussagen überholt, maßgeblich ist dann Dokument 06.
+
+## Wie viel RAM bräuchte ein Mac dafür? (Schätzung)
+
+Annahmen: Es gäbe den Mac in jeder RAM-Größe in 1-GB-Schritten, immer mit M5 Max und derselben Speichergeschwindigkeit wie im Testrechner (laut Apple bis zu **614 GB/s** Speicherbandbreite mit 40-Kern-GPU, 460 GB/s mit 32-Kern-GPU). Das Tempo (tok/s) bliebe dann wie gemessen.
+
+Rechnung: **Speicher des Modellprozesses + 8 GB für macOS, opencode und Browser + 10 % Reserve**, aufgerundet. Aufgeführt sind nur Kombinationen, die noch im Rennen sind (ab etwa 123 Punkten).
+
+| Modell | Engine | Kontext | Speicher Modellprozess | RAM gesamt nötig | Grundlage |
+|---|---|---|---|---|---|
+| Qwen3.8-Flash-Next IQ3_S | Strata | 64k | 10,4 GB (Engine 9,4 + Zusatzprozess 1,0) | **≈ 21 GB** | gemessen (Spitzenwert); 78 GB Modelldateien bleiben auf der SSD |
+| `mlx-community/Inkling-2-Mini-4bit` | Splash + DFlash2 | 64k | 21,3 GB | **≈ 33 GB** | gemessen |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | Splash + DFlash2 | 128k | ≈ 25 GB | **≈ 37 GB** | geschätzt aus dem Splash-Protokoll (17,3 GB Experten im Speicher, 12,2 GB N-Gramm-Tabelle bleibt auf der SSD); Messung folgt |
+| Qwen4 abliterated Mix-33G (`orcarouter/Qwen4-35B-A3B-abliterated-GGUF`) | Splash + DFlash2 | 128k | 25 GB | **≈ 37 GB** | gemessen (laufender Lauf, KV bf16) |
+| Qwen4 abliterated Mix-33G | llama.cpp | 128k | ≈ 37 GB | **≈ 50 GB** | geschätzt: Datei 33,1 GB vollständig im Speicher + Kontext |
+| Qwen4 Q6_K (`DevQuasar/Qwen.Qwen4-35B-A3B-GGUF`) | llama.cpp | 128k | ≈ 56 GB | **≈ 71 GB** | geschätzt: Datei 51,5 GB vollständig im Speicher + Kontext |
+
+Was man dazu wissen muss:
+
+- **Splash und Strata lassen große Teile des Modells auf der SSD** (N-Gramm-Tabelle bzw. selten gebrauchte Experten) und lesen nur, was gerade gebraucht wird. Deshalb liegt der Bedarf weit unter der Dateigröße. Dafür muss die SSD schnell sein; im Test lagen die Modelle auf einer externen SSD.
+- **Splash legt zusätzlich bis zu 32 GB Zwischenspeicher auf der SSD an** (kein RAM).
+- **Mit knappem RAM wurde nichts getestet.** Der Testrechner hat 128 GB, macOS nutzt freien Speicher als Dateicache. Ob die Engines bei genau der genannten Größe gleich schnell bleiben, ist offen, vor allem bei Strata.
+- **Der Kontext kostet Speicher.** Die Werte gelten für die angegebene Kontextgröße; ein kleinerer Kontext spart einige GB, ein genauer KV-Cache (bf16 statt int8) kostet etwas mehr.
+- Ab jetzt wird der Spitzenwert des Speichers bei jedem Tuning-Lauf mitgeschrieben (Spalte „RAM Spitze“ in [`docs/06-runde5-alle-laeufe.md`](docs/06-runde5-alle-laeufe.md)). Die Schätzwerte werden dann durch Messwerte ersetzt.
+
+Quellen zur Speicherbandbreite: [Apple Newsroom](https://apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max-to-supercharge-the-most-demanding-pro-workflows/), [Notebookcheck M5 Max 40-Core GPU](https://www.notebookcheck.net/Apple-M5-Max-40-Core-GPU-Benchmarks-and-Specs.1245824.0.html).
