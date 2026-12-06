@@ -248,6 +248,11 @@ Vergleich: 6bit low mit Browser-Werkzeug erreichte in A+B 54/54 (11,4 min) und 5
 
 Folgerung: Denken ganz abzuschalten macht das Modell planlos; eine Obergrenze für Aufrufe greift bei A+B nicht. Ein kurzes Denk-Budget wirkt nur auf einzelne lange Grübelschritte (in A+B 1–2 je Lauf), nicht auf die Gesamtmenge; ob es in C und D (mehr lange Schritte) Zeit spart, prüfen die vollen Läufe. Einzelläufe A+B schwanken stark (4,6–11,5 min bei gleicher Einstellung).
 
+### Nachtrag aus der Recherche (Phase 5d, eingeplant)
+
+- **Der Test „Denken aus“ war nicht fair:** Qwen empfiehlt ohne Denken andere Sampling-Werte (Temperatur 0,7, top_p 0,8, presence 1,5) als mit Denken (1,0 / 0,95 / 0). Unser Lauf nutzte die Werte des Denkmodus aus `generation_config.json` (1,0 / 0,95) mit presence 1,0. Das planlose Wiederholen kann daran liegen. Wiederholung mit den empfohlenen Werten, nur A+B.
+- **opencode hat eine eingebaute Schrittgrenze:** `"agent": {"build": {"steps": N}}`. Ist sie erreicht, bekommt das Modell die Anweisung, nur noch zusammenzufassen. Anders als die Werkzeug-Obergrenze zählt sie alle Schritte (auch Edits). Test: 6bit low mit Werkzeug, `steps: 25` je Auftrag, alle Aufgaben. Risiko: Wird die Grenze mitten in der Arbeit erreicht, bleibt das Spiel unfertig.
+
 ## Was diese Testreihe abdeckt und was nicht
 
 | Abgedeckt | Noch offen |
