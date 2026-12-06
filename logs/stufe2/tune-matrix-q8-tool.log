@@ -1,0 +1,3 @@
+[TUNE] splash/m-q8-b32k-browser-w1: q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 1)
+   -> ok A=26/26 B=28/28 C=32/33 D=40/41
+DONE
