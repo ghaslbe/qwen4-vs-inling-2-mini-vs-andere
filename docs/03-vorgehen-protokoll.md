@@ -152,6 +152,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Countdown-Variante, Lauf 2: 123/128 in 21,0 Minuten, kein Absturz.
 - Countdown-Variante, Lauf 3: 0/128. Im ersten Schritt von A dachte das Modell 30.218 Tokens und beendete die Antwort ohne Text und ohne Werkzeugaufruf; ohne Datei bricht der Bench ab. Unabhängig vom Werkzeug (das kam nie zum Einsatz).
 - Countdown-Variante, Lauf 4: 119/128 in 11,7 Minuten; D endete mit einer leeren Antwort nach 16k Denk-Tokens (wie Lauf 3). Rezept oben ins README übernommen, mit Countdown als „noch nicht reif“.
+- Countdown-Variante 2 (ohne „finish“) nach Lauf 1 abgebrochen: keine leere Antwort, aber nach 59 Minuten noch in D – langsamer als jede andere Werkzeug-Variante. Testreihe damit beendet. Auf der T7 gelöscht (auf Wunsch): `mlx-community/Qwen4-35B-A3B-4bit` und `unsloth/Qwen4-35B-A3B-GGUF`; die Standard-Tokenizer-Dateien wurden vorher gesichert.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

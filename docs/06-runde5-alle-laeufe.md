@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 11:12. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 13:13. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -458,5 +458,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **Phase 5, Countdown-Variante, Lauf 2: 123/128 in 21,0 min**, 140k Tokens, 20 Checks, RAM-Spitze 41 GB, kein Absturz. Es fehlen 7-Bag und T-Spin Double. Bisher 127 · 123 in 22,5 · 21,0 min.
 - **Phase 5, Countdown-Variante, Lauf 3: 0/128 – Totalausfall in A, unabhängig vom Werkzeug.** Im allerersten Schritt dachte das Modell 30.218 Tokens (Budget 32k nicht erreicht) und beendete die Antwort dann ohne Text und ohne Werkzeugaufruf (`reason: stop`, `output: 0`). Ohne Datei bricht der Bench ab. Das Werkzeug kam gar nicht zum Einsatz, kann diesen Fehler also nicht abfangen. Neu in dieser Form: Frühere „no_file“-Fälle (MXFP4, Denkstufe high, alte Einstellungen) waren endloses Denken bis zur Ausgabegrenze; hier hörte das Modell nach langem Denken einfach auf. Countdown bisher 127 · 123 · 0.
 - **Phase 5, Countdown-Variante, Lauf 4: 119/128 in 11,7 min.** A–C voll (A schöpfte die 10 Checks aus), aber D endete im ersten Schritt nach 16.355 Denk-Tokens mit einer leeren Antwort – derselbe Fehler wie in Lauf 3 (dort in A). In 75 durchsuchten Läufen trat er sonst nur bei Denkstufe high auf (oQ4e, 2-mal); bei den Countdown-Läufen 2 von 4. Verdacht: Die Werkzeugbeschreibung („finish once the important things are verified“) verleitet das Modell zum vorzeitigen Abschluss. Countdown gesamt: 127 · 123 · 0 · 119.
+- **Phase 5, Countdown-Variante 2 (Werkzeugbeschreibung ohne „finish“): abgebrochen.** Lauf 1 ohne leere Antwort, aber deutlich langsamer: A 8 min (Budget voll genutzt), B 9, C 8, D nach 28 min noch nicht fertig – insgesamt schon 59 min, mehr als jeder andere Werkzeug-Lauf. Ohne die Aufforderung zum Abschließen schöpft das Modell das Budget aus und arbeitet lange weiter. Fazit: Die Formulierung steuert stark zwischen „schnell, aber gelegentlich leere Antwort“ und „gründlich, aber langsam“; eine sichere Mitte wurde nicht gefunden.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.

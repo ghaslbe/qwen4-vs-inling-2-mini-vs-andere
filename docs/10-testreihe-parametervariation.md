@@ -276,9 +276,11 @@ Lauf 3 ist ein Totalausfall, der mit dem Werkzeug nichts zu tun hat: Im allerers
 
 Lauf 4: A–C voll, D endete im ersten Schritt nach 16.355 Denk-Tokens ebenfalls mit einer leeren Antwort (ohne Text und Werkzeugaufruf), die Spielstände aus C blieben. In 75 durchsuchten Läufen kam die leere Antwort nach langem Denken sonst nur bei Denkstufe high vor (oQ4e, 2-mal), bei den Countdown-Läufen aber in 2 von 4. **Verdacht:** Die Werkzeugbeschreibung („… and finish once the important things are verified“) verleitet das Modell, schon vor der Arbeit abzuschließen. **Fazit:** Das sichtbare Budget halbiert die Zeit bei gleicher Qualität, ist in dieser Form aber noch nicht verlässlich (127 · 123 · 0 · 119).
 
-### Sichtbares Budget, Variante 2: ohne Aufforderung zum Abschließen (läuft)
+### Sichtbares Budget, Variante 2: ohne Aufforderung zum Abschließen (abgebrochen)
 
 Gleiche Einstellung, aber die Werkzeugbeschreibung sagt nur noch: „You have a budget of 10 browser checks for this task. Spend them on what matters most (does the page load without errors, do the controls and the new features work) and combine several checks into one expression.“ Das „… and finish once the important things are verified“ und das „finish now“ beim letzten Check sind entfernt; nach dem Budget heißt es „continue without browser checks“. 3 Läufe (`tune_plan_phase5f.json`).
+
+**Ergebnis:** Nach Lauf 1 abgebrochen. Keine leere Antwort, aber sehr langsam: A 8 min (Budget voll genutzt), B 9, C 8, D nach 28 min noch nicht fertig, insgesamt schon 59 min. Ohne die Aufforderung zum Abschließen schöpft das Modell das Budget aus und arbeitet lange weiter. Die Formulierung steuert also stark zwischen „schnell, aber gelegentlich leere Antwort“ (Variante 1) und „gründlich, aber langsam“ (Variante 2); eine sichere Mitte wurde nicht gefunden. Die Testreihe endet hier.
 
 Das Budget wurde nie ausgeschöpft, kein Aufruf abgewiesen. Schon die Ansage ändert das Verhalten: Das Modell plant seine Prüfungen, bündelt sie in wenigen Ausdrücken und hört von selbst auf. Kein Absturz. Drei Wiederholungen folgen (alle anderen Phase-5-Varianten, auch opencode `steps`, wurden dafür gestrichen).
 
