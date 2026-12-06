@@ -243,6 +243,7 @@ Vergleich: 6bit low mit Browser-Werkzeug erreichte in A+B 54/54 (11,4 min) und 5
 | Variante | A+B | Dauer A+B | Werkzeugaufrufe | Beobachtung |
 |---|---|---|---|---|
 | Denken aus | 43/54 | 5,4 min | 66 | doppeltes Tempo (≈ 220 Tok/s), aber planlos: in B 43-mal nur „Seite öffnen, 2 s warten“ ohne Test; Punkte, Level, Highscore, Wandkontakt fehlen |
+| Denken aus, Qwen-Sampling für Nicht-Denkmodus (0,7 / 0,8 / 1,5) | abgebrochen | – | 53 | gleiches Bild: A nach 3 Schritten fertig, in B 52-mal exakt derselbe Aufruf, danach opencode-Hänger. Denken aus ist untauglich und wird nicht weiter getestet |
 | Denken low, höchstens 12 Aufrufe | 47/54 | 4,6 min | 8 | Grenze nie erreicht (A 6, B 2 Aufrufe) – faktisch eine weitere Wiederholung von „low mit Werkzeug“; Punkte- und Levellogik fehlen |
 | **Denken low, Budget 4096** | **52/54** | **5,3 min** | 24 | bester Antest – **aber das Budget griff nie** (kein Schritt über 3,6k Denk-Tokens; es gilt je Anfrage, nicht für die ganze Aufgabe). Auch in den 32k-Läufen lagen in A+B nur 1–2 Schritte über 4k. Der Zeitgewinn ist daher eher Zufall; wird über alle Aufgaben nachgeprüft (2 Läufe) |
 
@@ -268,7 +269,7 @@ Statt das Denken abzuschneiden, bekommt das Modell – nach dem Prinzip der Task
 | ohne Budget (Phase 4, Lauf 1) | 26 | 28 | 33 | 40 | 127 | 42,1 min | 25/43/62/45 | 17/17/27/15 | 289k | 58 GB |
 | **sichtbares Budget 10, Countdown** | 26 | 28 | 32 | 41 | **127** | **22,5 min** | 8/10/12/16 | 5/3/5/3 | 163k | 41 GB |
 
-Das Budget wurde nie ausgeschöpft, kein Aufruf abgewiesen. Schon die Ansage ändert das Verhalten: Das Modell plant seine Prüfungen, bündelt sie in wenigen Ausdrücken und hört von selbst auf. Kein Absturz. Zwei Wiederholungen folgen.
+Das Budget wurde nie ausgeschöpft, kein Aufruf abgewiesen. Schon die Ansage ändert das Verhalten: Das Modell plant seine Prüfungen, bündelt sie in wenigen Ausdrücken und hört von selbst auf. Kein Absturz. Drei Wiederholungen folgen (alle anderen Phase-5-Varianten, auch opencode `steps`, wurden dafür gestrichen).
 
 ### Inkling-2-Mini mit Browser-Werkzeug (voller Lauf)
 

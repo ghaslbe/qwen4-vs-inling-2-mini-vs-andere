@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 10:10. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 10:27. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -445,5 +445,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **Phase 5, Inkling-2-Mini 4bit mit Browser-Werkzeug: 121/128 in 34,4 min**, 263k Tokens, 35 Werkzeugaufrufe, RAM-Spitze 68 GB (ohne Werkzeug, gleiche Einstellung: 123 in 24,0 min; erster Lauf 110). Kein Absturz, aber auch keine Verbesserung: Inkling testet wenig (in D gar nicht) und grübelt stattdessen (C: 22 min, 132k Denk-Tokens bei 13 Aufrufen). Das Werkzeug hilft vor allem Modellen, die es auch fleißig nutzen.
 - **Phase 5, 6bit mit Browser-Werkzeug und Denk-Budget 4096, voller Lauf: 127/128, aber 52,5 min** – der langsamste Werkzeug-Lauf (32k: 40–46 min), 330k Tokens, 89 Werkzeugaufrufe, RAM-Spitze 67 GB. Das Budget schnitt 23-mal ab (C 11, D 6); das Modell arbeitete danach in mehr, kleineren Schritten weiter (C 88, D 80 Schritte). Qualität gehalten (das Testen fing die Folgen ab), aber keinerlei Zeitgewinn – ein hartes Denk-Budget ist kein Mittel gegen das Vieltesten. Wiederholung gestrichen.
 - **Phase 5, 6bit mit Browser-Werkzeug und sichtbarem Budget (10 Checks je Aufgabe, Countdown): 127/128 in 22,5 min** – halb so lang wie ohne Budget (42–46 min), 163k statt ≈ 290k Tokens, RAM-Spitze 41 GB statt 58–60. Das Budget wurde nie ausgeschöpft (3–5 Checks je Aufgabe, keine Abweisung): Schon die Ansage ändert das Verhalten – das Modell plant seine Tests, bündelt sie und hört von selbst auf (8–16 statt 25–62 Schritte je Aufgabe). Kein Absturz; nur T-Spin Double fehlt. Bisher bester Kompromiss aus Verlässlichkeit und Tempo; wird wiederholt.
+- **Phase 5, Denken aus mit den von Qwen empfohlenen Werten (Temperatur 0,7, top_p 0,8, presence 1,5), nur A+B: abgebrochen.** Gleiches Bild wie mit Denkmodus-Werten: A nach 3 Schritten mit einem Check beendet, in B 52-mal exakt derselbe Test-Aufruf (je 184 identische Tokens), danach hing opencode (Splash bediente die letzte Anfrage, opencode schickte keine neue mehr – vermutlich die Schleifenerkennung „doom loop“). Denken aus ist für Qwen4 als Agent untauglich; nicht weiter getestet. opencode `steps: 25` gestrichen (harte Schere, das sichtbare Budget löst das Problem sanfter).
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
