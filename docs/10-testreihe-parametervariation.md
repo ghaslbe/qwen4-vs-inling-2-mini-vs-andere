@@ -243,6 +243,7 @@ Vergleich: 6bit low mit Browser-Werkzeug erreichte in A+B 54/54 (11,4 min) und 5
 | Variante | A+B | Dauer A+B | Werkzeugaufrufe | Beobachtung |
 |---|---|---|---|---|
 | Denken aus | 43/54 | 5,4 min | 66 | doppeltes Tempo (≈ 220 Tok/s), aber planlos: in B 43-mal nur „Seite öffnen, 2 s warten“ ohne Test; Punkte, Level, Highscore, Wandkontakt fehlen |
+| Denken low, höchstens 12 Aufrufe | 47/54 | 4,6 min | 8 | Grenze nie erreicht (A 6, B 2 Aufrufe) – faktisch eine weitere Wiederholung von „low mit Werkzeug“; Punkte- und Levellogik fehlen |
 
 ## Was diese Testreihe abdeckt und was nicht
 
