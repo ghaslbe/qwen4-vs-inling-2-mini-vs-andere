@@ -149,6 +149,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Phase 5, Budget 4096 mit Werkzeug, voller Lauf: 127/128 in 52,5 Minuten – Qualität gehalten, aber langsamer als mit 32k; 23-mal abgeschnitten, danach mehr kleine Schritte. Zweiter Lauf gestrichen; stattdessen ein sichtbares Werkzeug-Budget mit Countdown (10 Checks je Aufgabe, nach dem Prinzip der Claude-Task-Budgets).
 - Phase 5, sichtbares Werkzeug-Budget mit Countdown (10 Checks je Aufgabe): 127/128 in 22,5 Minuten – halb so lang wie ohne Budget, Budget nie ausgeschöpft. Zwei Wiederholungen eingeplant.
 - Denken aus mit Qwen-Sampling (A+B) abgebrochen: Endlosschleife aus 52 identischen Aufrufen, danach opencode-Hänger. Denken aus und opencode `steps` gestrichen; stattdessen drei Wiederholungen der Countdown-Variante.
+- Countdown-Variante, Lauf 2: 123/128 in 21,0 Minuten, kein Absturz.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

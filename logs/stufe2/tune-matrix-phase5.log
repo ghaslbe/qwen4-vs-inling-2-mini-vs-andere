@@ -26,3 +26,6 @@ DONE
 MATRIX_DONE
 [TUNE] splash/m-6bit-none-qwensampling-browser-ab-w1: 6bit: none, KV bf16, presence 1.5, Budget 32768, Temp 0.7, mit Browser-Werkzeug, top_p 0.8, nur A+B (Wdh. 1)
 Phase 5d abgebrochen (Denken aus mit Qwen-Sampling: Endlosschleife; steps 25 gestrichen) 10:27:16
+[TUNE] splash/m-6bit-low-browser-countdown10-w2: 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 2)
+   -> ok A=25/26 B=27/28 C=31/33 D=40/41
+DONE
