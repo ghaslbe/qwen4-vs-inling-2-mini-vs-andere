@@ -138,6 +138,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Phase 4, zweiter Lauf (oQ4e mit Browser-Werkzeug): 127/128 in 38,6 Minuten, 48 Werkzeugaufrufe.
 - Phase 4, dritter Lauf (dealignai Q8_0 mit Browser-Werkzeug): 124/128 in 32,6 Minuten, 83 Werkzeugaufrufe, RAM-Spitze 64 GB.
 - Phase 4, vierter Lauf (6bit mit Browser-Werkzeug, Wiederholung 2): 128/128 in 101,6 Minuten – davon 61 Minuten Stillstand, weil opencode nach einer abgebrochenen Anfrage eine Stunde lang keine neue schickte. In B entdeckte das Modell über das Werkzeug einen eigenen TypeError und behob ihn.
+- Phase 4, fünfter Lauf (oQ4e mit Browser-Werkzeug, Wiederholung 2): 127/128 in 21,2 Minuten, 35 Werkzeugaufrufe.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
