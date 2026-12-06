@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 16:55. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 18:52. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -41,6 +41,7 @@ Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe trag
 | [Qwen4 Uncensored Q8_0 GGUF \[dealignai\]](#m-qwen4-uncensored-q8-0-gguf-dealignai) (low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug**) · Wdh. 2 | Splash 1.7.6 | 126/128 | 24,8 min | 178k | 122 | M5 Max |
 | [Qwen4 Q6_K GGUF \[DevQuasar\]](#m-qwen4-q6-k-gguf-devquasar) | llama.cpp b12974 | 126/128 | 49,3 min | 174k | 64 | M5 Max |
 | [Qwen4 abliterated Mix-33G GGUF \[orcarouter\]](#m-qwen4-abliterated-mix-33g-gguf-orcarouter) | Splash 1.7.6 | 126/128 | 55,5 min | 270k | 82 | M5 Max |
+| [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) (low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug**) · Wdh. 2 | Splash 1.7.6 | 126/128 | 104,0 min | 236k | 142 | M5 Max |
 | [Qwen4 abliterated Mix-33G GGUF \[orcarouter\]](#m-qwen4-abliterated-mix-33g-gguf-orcarouter) (low, KV bf16, presence 0) · T6 | Splash 1.7.6 | 125/128 | 8,5 min | 77k | 154 | M5 Max |
 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) (low, KV int8, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | 125/128 | 20,6 min | 144k | 118 | M5 Max |
 | [Claude Sonnet 5](#m-claude-sonnet-5) | OpenRouter | 125/128 | 68,7 min | 368k | 98 | 6,30 $ |
@@ -126,6 +127,7 @@ Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe trag
 | [Qwen4 Uncensored Q8_0 GGUF \[dealignai\]](#m-qwen4-uncensored-q8-0-gguf-dealignai) (low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug**) · Wdh. 2 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug** | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double | dealignai-q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) |
 | [Qwen4 Q6_K GGUF \[DevQuasar\]](#m-qwen4-q6-k-gguf-devquasar) | llama.cpp b12974 | low, 128k, Ausgabe 64k | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
 | [Qwen4 abliterated Mix-33G GGUF \[orcarouter\]](#m-qwen4-abliterated-mix-33g-gguf-orcarouter) | Splash 1.7.6 | low, 128k, KV int8 | 26/26 | 28/28 | 32/33 | 40/41 | tspin_double |  |
+| [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) (low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug**) · Wdh. 2 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug** | 26/26 | 28/28 | 33/33 | 39/41 | save_load, autoplay | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 2) |
 | [Qwen4 abliterated Mix-33G GGUF \[orcarouter\]](#m-qwen4-abliterated-mix-33g-gguf-orcarouter) (low, KV bf16, presence 0) · T6 | Splash 1.7.6 | low, KV bf16, presence 0 | 25/26 | 27/28 | 32/33 | 41/41 | hold | abliterated: low, KV bf16 (sonst wie gestern, 126/128) |
 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) (low, KV int8, presence 1,0, Budget 32k) · Wdh. 1 | Splash 1.7.6 | low, KV int8, presence 1,0, Budget 32k | 26/26 | 28/28 | 32/33 | 39/41 | tspin_double, save_load | oQ4e: low, KV int8, presence 1.0, Budget 32768 (Wdh. 1) |
 | [Claude Sonnet 5](#m-claude-sonnet-5) | OpenRouter | Standard | 26/26 | 28/28 | 32/33 | 39/41 | combo, board_drawn |  |
@@ -254,6 +256,7 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 | Wdh. 1 | [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 19,8 min | 163k | 139 | 53 GB | komplett |
 | Wdh. 1 | [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 1) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 40/41 | 127/128 | 24,2 min | 188k | 132 | 58 GB | komplett |
 | Wdh. 2 | [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 25/26 | 27/28 | 33/33 | 39/41 | 124/128 | 26,3 min | 219k | 141 | 56 GB | komplett |
+| Wdh. 2 | [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 2) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 39/41 | 126/128 | 104,0 min | 236k | 142 | 49 GB | komplett |
 
 ### Auswertung je Aufgabe: geschriebene Tokens und Denk-Tokens
 
@@ -328,6 +331,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | Wdh. 1 | [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 1) | 26 · 9k / 41k · 15 | 28 · 6k / 15k · 9 | 32 · 16k / 47k · 43 | 40 · 15k / 14k · 37 | 47k | 116k | **32,8k** |
 | Wdh. 1 | [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 1) | 26 · 10k / 19k · 21 | 28 · 7k / 11k · 29 | 33 · 13k / 48k · 33 | 40 · 24k / 56k · 47 | 54k | 134k | 14,0k |
 | Wdh. 2 | [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | 25 · 13k / 7k · 7 | 27 · 8k / 6k · 22 | 33 · 21k / 85k · 20 | 39 · 18k / 61k · 37 | 60k | 159k | 23,4k |
+| Wdh. 2 | [Qwen4 8bit \[mlx-community\]](#m-qwen4-8bit-mlx-community) | q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 2) | 26 · 10k / 24k · 18 | 28 · 9k / 14k · 20 | 33 · 22k / 83k · 35 | 39 · 22k / 51k · 34 | 64k | 172k | 26,8k |
 
 ### Zusammenfassung je Einstellung (alle Wiederholungen)
 
@@ -346,7 +350,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 24576` | 3 | 3/3 | 126 (124–127) | 8,8 (7,6–16,5) | 61k (58k–133k) |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [Browser-Werkzeug]` | 3 | 3/3 | 127 (122–127) | 37,0 (21,2–38,6) | 269k (152k–272k) |
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 4096 [Browser-Werkzeug]` | 2 | 1/2 | 127 | 52,5 | 330k |
-| `mlx-community/Qwen4-35B-A3B-8bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [Browser-Werkzeug]` | 3 | 3/3 | 126 (124–127) | 24,2 (19,8–26,3) | 188k (163k–219k) |
+| `mlx-community/Qwen4-35B-A3B-8bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [Browser-Werkzeug]` | 4 | 4/4 | 126 (124–127) | 25,2 (19,8–104,0) | 204k (163k–236k) |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 2 | 2/2 | 123 (120–126) | 12,2 (6,5–17,8) | 106k (66k–145k) |
 | `local/qwen4-35b-a3b-abliterated` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 1 | 1/1 | 126 | 5,6 | 48k |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--sampling-default presence_penalty=0.5 --thinking-token-budget 16384` | 3 | 3/3 | 116 (19–126) | 10,7 (7,8–14,6) | 102k (56k–110k) |
@@ -490,5 +494,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **8bit mit Browser-Werkzeug (ohne Budget), Lauf 1: 126/128 in 19,8 min**, 163k Tokens, 48 Checks, RAM-Spitze 53 GB, keine leere Antwort. Halb so lang wie 6bit mit derselben Einstellung (40–46 min): 8bit testet sparsamer.
 - **8bit mit Browser-Werkzeug und Countdown (10 Checks), Lauf 1: 127/128 in 24,2 min**, 188k Tokens, 26 Checks, RAM-Spitze 58 GB, keine leere Antwort. Bei 8bit spart der Countdown keine Zeit (ohne Budget: 19,8 min).
 - **8bit mit Browser-Werkzeug (ohne Budget), Lauf 2: 124/128 in 26,3 min**, 219k Tokens, 25 Checks, RAM-Spitze 56 GB, keine leere Antwort. Bisher 126 · 124 in 19,8 · 26,3 min.
+- **8bit mit Browser-Werkzeug und Countdown, Lauf 2: 126/128, aber 104 min** – davon rund 75 min Hänger in Aufgabe C: opencode brach eine Anfrage ab (17:08) und blieb danach fünfmal je ~15 min ohne neue Anfrage stehen (wie schon bei 6bit-browser-w2). Reine Arbeitszeit etwa 30 min, keine leere Antwort.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
