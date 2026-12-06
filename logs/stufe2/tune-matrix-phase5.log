@@ -29,3 +29,6 @@ Phase 5d abgebrochen (Denken aus mit Qwen-Sampling: Endlosschleife; steps 25 ges
 [TUNE] splash/m-6bit-low-browser-countdown10-w2: 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 2)
    -> ok A=25/26 B=27/28 C=31/33 D=40/41
 DONE
+[TUNE] splash/m-6bit-low-browser-countdown10-w3: 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 3)
+   -> no_file A=None B=None C=None D=None
+DONE
