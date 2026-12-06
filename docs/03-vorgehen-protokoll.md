@@ -147,6 +147,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Phase 5, Denk-Budget 4096 mit Werkzeug (nur A+B): 52/54 in 5,3 min – bester Antest. Danach Inkling mit Werkzeug (voller Lauf) und anschließend Budget 4096 mit Werkzeug über alle Aufgaben (2 Läufe, `tune_plan_phase5c.json`).
 - Phase 5, Inkling-2-Mini mit Browser-Werkzeug: 121/128 in 34 Minuten (ohne Werkzeug 123 in 24 Minuten) – kaum Werkzeugnutzung, viel Grübeln in C.
 - Phase 5, Budget 4096 mit Werkzeug, voller Lauf: 127/128 in 52,5 Minuten – Qualität gehalten, aber langsamer als mit 32k; 23-mal abgeschnitten, danach mehr kleine Schritte. Zweiter Lauf gestrichen; stattdessen ein sichtbares Werkzeug-Budget mit Countdown (10 Checks je Aufgabe, nach dem Prinzip der Claude-Task-Budgets).
+- Phase 5, sichtbares Werkzeug-Budget mit Countdown (10 Checks je Aufgabe): 127/128 in 22,5 Minuten – halb so lang wie ohne Budget, Budget nie ausgeschöpft. Zwei Wiederholungen eingeplant.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

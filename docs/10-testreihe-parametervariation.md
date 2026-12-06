@@ -261,6 +261,15 @@ Die Qualität hielt (das Testen fing die Folgen der abgeschnittenen Gedanken ab)
 
 Statt das Denken abzuschneiden, bekommt das Modell – nach dem Prinzip der Task-Budgets bei Claude-Modellen – ein **Budget, das es von Anfang an kennt**: Die Werkzeugbeschreibung nennt 10 Browser-Checks je Aufgabe und bittet, sie zu planen, das Wichtigste zu prüfen und mehrere Prüfungen in einem Ausdruck zu bündeln; jede Antwort zeigt „Browser check N of 10 used, M left“; nach dem 10. Check kommt nur noch „Budget aufgebraucht“. Das Denken bleibt unangetastet (low, 32k). Ein voller Lauf (`tune_plan_phase5e.json`).
 
+**Ergebnis Lauf 1:**
+
+| 6bit, Denken low, 32k, mit Werkzeug | A | B | C | D | Summe | Dauer | Schritte A/B/C/D | Checks A/B/C/D | Tokens | RAM-Spitze |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ohne Budget (Phase 4, Lauf 1) | 26 | 28 | 33 | 40 | 127 | 42,1 min | 25/43/62/45 | 17/17/27/15 | 289k | 58 GB |
+| **sichtbares Budget 10, Countdown** | 26 | 28 | 32 | 41 | **127** | **22,5 min** | 8/10/12/16 | 5/3/5/3 | 163k | 41 GB |
+
+Das Budget wurde nie ausgeschöpft, kein Aufruf abgewiesen. Schon die Ansage ändert das Verhalten: Das Modell plant seine Prüfungen, bündelt sie in wenigen Ausdrücken und hört von selbst auf. Kein Absturz. Zwei Wiederholungen folgen.
+
 ### Inkling-2-Mini mit Browser-Werkzeug (voller Lauf)
 
 | `mlx-community/Inkling-2-Mini-4bit` (low, KV bf16) | A | B | C | D | Summe | Dauer |
