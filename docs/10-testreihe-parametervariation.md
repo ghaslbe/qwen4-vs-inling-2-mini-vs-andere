@@ -244,9 +244,9 @@ Vergleich: 6bit low mit Browser-Werkzeug erreichte in A+B 54/54 (11,4 min) und 5
 |---|---|---|---|---|
 | Denken aus | 43/54 | 5,4 min | 66 | doppeltes Tempo (≈ 220 Tok/s), aber planlos: in B 43-mal nur „Seite öffnen, 2 s warten“ ohne Test; Punkte, Level, Highscore, Wandkontakt fehlen |
 | Denken low, höchstens 12 Aufrufe | 47/54 | 4,6 min | 8 | Grenze nie erreicht (A 6, B 2 Aufrufe) – faktisch eine weitere Wiederholung von „low mit Werkzeug“; Punkte- und Levellogik fehlen |
-| **Denken low, Budget 4096** | **52/54** | **5,3 min** | 24 | bester Antest: halb so lang wie mit 32k, kaum schlechter; kappt nur lange Grübelphasen (max. 3,6k je Schritt). Wird über alle Aufgaben nachgeprüft (2 Läufe) |
+| **Denken low, Budget 4096** | **52/54** | **5,3 min** | 24 | bester Antest – **aber das Budget griff nie** (kein Schritt über 3,6k Denk-Tokens; es gilt je Anfrage, nicht für die ganze Aufgabe). Auch in den 32k-Läufen lagen in A+B nur 1–2 Schritte über 4k. Der Zeitgewinn ist daher eher Zufall; wird über alle Aufgaben nachgeprüft (2 Läufe) |
 
-Folgerung: Denken ganz abzuschalten macht das Modell planlos; eine Obergrenze für Aufrufe greift bei A+B nicht. Ein **kurzes Denk-Budget** dagegen ist mit Werkzeug vielversprechend – ohne Werkzeug hatte schon 16k geschadet, weil das Modell dann Fehler nicht mehr durch Ausprobieren findet.
+Folgerung: Denken ganz abzuschalten macht das Modell planlos; eine Obergrenze für Aufrufe greift bei A+B nicht. Ein kurzes Denk-Budget wirkt nur auf einzelne lange Grübelschritte (in A+B 1–2 je Lauf), nicht auf die Gesamtmenge; ob es in C und D (mehr lange Schritte) Zeit spart, prüfen die vollen Läufe. Einzelläufe A+B schwanken stark (4,6–11,5 min bei gleicher Einstellung).
 
 ## Was diese Testreihe abdeckt und was nicht
 

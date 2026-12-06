@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 08:11. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 08:13. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -428,6 +428,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **Phase 4, oQ4e mit Browser-Werkzeug, Lauf 3: 122/128 in 37,0 min**, 272k Tokens, 65 Werkzeugaufrufe. **Fazit Phase 4** (8 Läufe; dealignai Wdh. 3 entfiel zugunsten Phase 5): 6bit 127 · 128 · 124, oQ4e 127 · 127 · 122, dealignai Q8_0 124 · 126 – kein einziger Absturz (ohne Werkzeug: Ausreißer 39, 0, 19), aber 21–46 min statt 7–14 min. Die Werkzeugantworten sind klein (≈ 7 % der Denk-Tokens); die Zeit kommt von der Zahl der Schritte (bis 173 statt 17), nicht vom Werkzeug selbst.
 - **Phase 5, 6bit mit Browser-Werkzeug und Denken aus (nur A+B): 43/54 in 5,4 min** (mit Denken low: 54/54 bzw. 51/54 in ≈ 11 min). Ohne Denken schreibt das Modell doppelt so schnell (≈ 220 statt 110 Tokens/s), aber schlechter: A in 54 s ohne gründliche Prüfung (21/26), in B 91 Schritte, davon 43-mal derselbe Werkzeugaufruf ohne Test (nur Seite öffnen, 2 s warten) – planloses Wiederholen statt gezieltem Testen. Denken ganz aus lohnt sich nicht.
 - **Phase 5, 6bit mit Browser-Werkzeug, höchstens 12 Aufrufe (nur A+B): 47/54 in 4,6 min.** Die Grenze griff gar nicht: Das Modell rief das Werkzeug nur 8-mal auf (A 6, B 2), der Hinweis ab Aufruf 8 kam also nie. Der Lauf ist damit eigentlich eine weitere Wiederholung von „Denken low mit Werkzeug“ – und zeigt, wie stark Testeifer und Ergebnis von Lauf zu Lauf schwanken (8 bis 34 Aufrufe in A+B). Es fehlen Punkte- und Levellogik (highscore, level_up, level_multiplier, tetris_score).
-- **Phase 5, 6bit mit Browser-Werkzeug und Denk-Budget 4096 (nur A+B): 52/54 in 5,3 min**, 24 Werkzeugaufrufe, 34 Schritte. Bester Antest: fast so gut wie Denken low mit 32k (54/51 in ≈ 11 min), aber halb so lang. Das kurze Budget kappt nur die langen Grübelphasen (max. 3,6k Denk-Tokens je Schritt); weil das Modell testen kann, schadet es hier nicht – ohne Werkzeug hatte schon 16k geschadet.
+- **Phase 5, 6bit mit Browser-Werkzeug und Denk-Budget 4096 (nur A+B): 52/54 in 5,3 min**, 24 Werkzeugaufrufe, 34 Schritte. Bester Antest, aber **das Budget griff dabei nie**: Es gilt je Anfrage, und kein Schritt kam über 3,6k Denk-Tokens. Auch in den 32k-Läufen lagen in A+B nur 1–2 von 16–68 Schritten über 4k. Der Zeitgewinn (34 statt 53–68 Schritte) ist daher eher Zufall als Wirkung des Budgets; erst volle Läufe A–D zeigen, ob es etwas bringt.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.

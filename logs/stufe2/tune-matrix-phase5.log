@@ -12,3 +12,4 @@ DONE
    -> ok A=25/26 B=27/28 C=None D=None
 DONE
 MATRIX_DONE
+[TUNE] splash/m-inkling-low-bf16-browser-w1: inkling: low, KV bf16, presence Standard, Budget ohne, mit Browser-Werkzeug (Wdh. 1)
