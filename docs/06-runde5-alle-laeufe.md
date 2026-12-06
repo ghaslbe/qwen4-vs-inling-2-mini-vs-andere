@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 05:48. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 06:52. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -45,6 +45,7 @@ Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe trag
 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) (high, KV bf16, presence 0,5, Budget 32k) · Wdh. 1 | Splash 1.7.6 | 124/128 | 16,5 min | 144k | 147 | M5 Max |
 | [GLM-5.3-flash](#m-glm-5-3-flash) | OpenRouter | 124/128 | 19,9 min | 124k | 181 | 0,27 $ |
 | [Qwen4 Uncensored Q8_0 GGUF \[dealignai\]](#m-qwen4-uncensored-q8-0-gguf-dealignai) (low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug**) · Wdh. 1 | Splash 1.7.6 | 124/128 | 32,6 min | 229k | 119 | M5 Max |
+| [Qwen4 6bit \[mlx-community\]](#m-qwen4-6bit-mlx-community) (low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug**) · Wdh. 3 | Splash 1.7.6 | 124/128 | 46,3 min | 315k | 115 | M5 Max |
 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) (low, KV bf16, presence 0,5, Budget 16k) · T12 | Splash 1.7.6 | 123/128 | 4,2 min | 51k | 210 | M5 Max |
 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 2 | Splash 1.7.6 | 123/128 | 12,4 min | 92k | 126 | M5 Max |
 | [Inkling-2-Mini 4bit \[mlx-community\]](#m-inkling-2-mini-4bit-mlx-community) | Splash 1.7.6 | 123/128 | 24,0 min | 195k | 139 | M5 Max |
@@ -117,6 +118,7 @@ Alle durchgelaufenen Läufe, sortiert nach Punkten und Dauer. Tuning-Läufe trag
 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) (high, KV bf16, presence 0,5, Budget 32k) · Wdh. 1 | Splash 1.7.6 | high, KV bf16, presence 0,5, Budget 32k | 26/26 | 28/28 | 31/33 | 39/41 | tspin_double, board_drawn | oQ4e: high, KV bf16, presence 0.5, Budget 32768 (Wdh. 1) |
 | [GLM-5.3-flash](#m-glm-5-3-flash) | OpenRouter | Standard | 22/26 | 28/28 | 33/33 | 41/41 | single_clear_score, tetris_score, level_up, level_multiplier |  |
 | [Qwen4 Uncensored Q8_0 GGUF \[dealignai\]](#m-qwen4-uncensored-q8-0-gguf-dealignai) (low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug**) · Wdh. 1 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug** | 25/26 | 27/28 | 32/33 | 40/41 | wall_kick | dealignai-q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 1) |
+| [Qwen4 6bit \[mlx-community\]](#m-qwen4-6bit-mlx-community) (low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug**) · Wdh. 3 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k, **mit Browser-Werkzeug** | 25/26 | 27/28 | 32/33 | 40/41 | board_drawn | 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 3) |
 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) (low, KV bf16, presence 0,5, Budget 16k) · T12 | Splash 1.7.6 | low, KV bf16, presence 0,5, Budget 16k | 25/26 | 27/28 | 32/33 | 39/41 | wall_kick, autoplay | oQ4e: low, KV bf16, presence 0,5, Denk-Budget 16k |
 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) (low, KV bf16, presence 1,0, Budget 32k) · Wdh. 2 | Splash 1.7.6 | low, KV bf16, presence 1,0, Budget 32k | 26/26 | 28/28 | 32/33 | 37/41 | tspin_double, undo, save_load, bot_tetris | oQ4e: low, KV bf16, presence 1.0, Budget 32768 (Wdh. 2) |
 | [Inkling-2-Mini 4bit \[mlx-community\]](#m-inkling-2-mini-4bit-mlx-community) | Splash 1.7.6 | low, 64k, **KV bf16**, cached-states exact | 26/26 | 28/28 | 32/33 | 37/41 | tspin_double, bot_tetris, bot_fit, autoplay | C/D-Limit 30 min, aber innerhalb der alten Limits fertig |
@@ -211,6 +213,7 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 | Wdh. 2 | [Qwen4 6bit \[mlx-community\]](#m-qwen4-6bit-mlx-community) | 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 41/41 | 128/128 | 101,6 min | 284k | 118 | 51 GB | komplett |
 | Wdh. 2 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) | oQ4e: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 33/33 | 40/41 | 127/128 | 21,2 min | 152k | 121 | 36 GB | komplett |
 | Wdh. 2 | [Qwen4 Uncensored Q8_0 GGUF \[dealignai\]](#m-qwen4-uncensored-q8-0-gguf-dealignai) | dealignai-q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 24,8 min | 178k | 122 | 58 GB | komplett |
+| Wdh. 3 | [Qwen4 6bit \[mlx-community\]](#m-qwen4-6bit-mlx-community) | 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 3) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 25/26 | 27/28 | 32/33 | 40/41 | 124/128 | 46,3 min | 315k | 115 | 60 GB | komplett |
 
 ### Auswertung je Aufgabe: geschriebene Tokens und Denk-Tokens
 
@@ -272,6 +275,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | Wdh. 2 | [Qwen4 6bit \[mlx-community\]](#m-qwen4-6bit-mlx-community) | 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | 26 · 14k / 58k · 32 | 28 · 12k / 58k · 26 | 33 · 14k / 68k · 31 | 41 · 24k / 36k · 58 | 65k | 220k | **32,8k** |
 | Wdh. 2 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) | oQ4e: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | 26 · 6k / 12k · 11 | 28 · 3k / 3k · 4 | 33 · 11k / 30k · 13 | 40 · 24k / 63k · 48 | 44k | 108k | 24,0k |
 | Wdh. 2 | [Qwen4 Uncensored Q8_0 GGUF \[dealignai\]](#m-qwen4-uncensored-q8-0-gguf-dealignai) | dealignai-q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | 26 · 9k / 47k · 15 | 28 · 4k / 10k · 9 | 32 · 12k / 27k · 36 | 40 · 23k / 47k · 81 | 47k | 131k | **32,8k** |
+| Wdh. 3 | [Qwen4 6bit \[mlx-community\]](#m-qwen4-6bit-mlx-community) | 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 3) | 25 · 13k / 41k · 39 | 27 · 5k / 15k · 14 | 32 · 32k / 122k · 60 | 40 · 26k / 61k · 60 | 76k | 239k | 24,7k |
 
 ### Zusammenfassung je Einstellung (alle Wiederholungen)
 
@@ -286,7 +290,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 3 | 3/3 | 120 (111–128) | 19,3 (17,1–23,8) | 115k (106k–128k) |
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 --sampling-default temperature=0.6` | 3 | 3/3 | 124 (124–128) | 8,0 (7,3–12,4) | 63k (62k–99k) |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=0.25 --thinking-token-budget 16384` | 3 | 3/3 | 128 (121–128) | 8,7 (8,3–28,1) | 75k (70k–188k) |
-| `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [Browser-Werkzeug]` | 2 | 2/2 | 128 (127–128) | 71,9 (42,1–101,6) | 287k (284k–289k) |
+| `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [Browser-Werkzeug]` | 3 | 3/3 | 127 (124–128) | 46,3 (42,1–101,6) | 289k (284k–315k) |
 | `mlx-community/Qwen4-35B-A3B-6bit` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 24576` | 3 | 3/3 | 126 (124–127) | 8,8 (7,6–16,5) | 61k (58k–133k) |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [Browser-Werkzeug]` | 2 | 2/2 | 127 (127–127) | 29,9 (21,2–38,6) | 210k (152k–269k) |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--sampling-default presence_penalty=1.0 --thinking-token-budget 16384` | 2 | 2/2 | 123 (120–126) | 12,2 (6,5–17,8) | 106k (66k–145k) |
@@ -411,5 +415,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **Phase 4, 6bit mit Browser-Werkzeug, Lauf 2: 128/128, aber 101,6 min.** Davon 61 min Stillstand in B: Anfrage 35 wurde nach 39 s vom Client abgebrochen (Splash: „Cancelled“), danach kam eine Stunde lang keine neue Anfrage von opencode – ein Hänger in opencode, nicht im Modell (Splash gab nach 10 min sogar die Gewichte frei). Ohne den Hänger ≈ 40 min. 52 Werkzeugaufrufe; in B fand das Modell über das Werkzeug einen eigenen TypeError und behob ihn.
 - **Phase 4, oQ4e mit Browser-Werkzeug, Lauf 2: 127/128 in 21,2 min**, 152k Tokens, 35 Werkzeugaufrufe, RAM-Spitze 36 GB. Deutlich sparsamer getestet als in Lauf 1; nur Speichern/Laden fehlt.
 - **Phase 4, dealignai Q8_0 mit Browser-Werkzeug, Lauf 2: 126/128 in 24,8 min**, 178k Tokens, 50 Werkzeugaufrufe, RAM-Spitze 58 GB. Nur T-Spin Double fehlt.
+- **Phase 4, 6bit mit Browser-Werkzeug, Lauf 3: 124/128 in 46,3 min**, 315k Tokens, 87 Werkzeugaufrufe, RAM-Spitze 60 GB. Board-Darstellung fehlt durchgehend. 6bit mit Werkzeug: 127, 128, 124.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
