@@ -136,6 +136,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Phase 2b abgeschlossen am 06.12. um 1:07, Phase 4 (Browser-Werkzeug) gestartet.
 - Phase 4, erster Lauf (6bit mit Browser-Werkzeug): 127/128 in 42,1 Minuten, 289k Tokens, 76 Werkzeugaufrufe. Das Modell testet sein Spiel gründlich (eigene Testfälle über `window.gameTest`), braucht dafür aber fünfmal so lange.
 - Phase 4, zweiter Lauf (oQ4e mit Browser-Werkzeug): 127/128 in 38,6 Minuten, 48 Werkzeugaufrufe.
+- Phase 4, dritter Lauf (dealignai Q8_0 mit Browser-Werkzeug): 124/128 in 32,6 Minuten, 83 Werkzeugaufrufe, RAM-Spitze 64 GB.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
