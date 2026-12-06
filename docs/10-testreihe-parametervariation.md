@@ -248,6 +248,19 @@ Vergleich: 6bit low mit Browser-Werkzeug erreichte in A+B 54/54 (11,4 min) und 5
 
 Folgerung: Denken ganz abzuschalten macht das Modell planlos; eine Obergrenze für Aufrufe greift bei A+B nicht. Ein kurzes Denk-Budget wirkt nur auf einzelne lange Grübelschritte (in A+B 1–2 je Lauf), nicht auf die Gesamtmenge; ob es in C und D (mehr lange Schritte) Zeit spart, prüfen die vollen Läufe. Einzelläufe A+B schwanken stark (4,6–11,5 min bei gleicher Einstellung).
 
+### Denk-Budget 4096 mit Werkzeug, voller Lauf
+
+| 6bit, Denken low, mit Werkzeug | A | B | C | D | Summe | Dauer | Schritte C / D | abgeschnitten |
+|---|---|---|---|---|---|---|---|---|
+| Budget 32k (Phase 4, Lauf 1) | 26 | 28 | 33 | 40 | 127 | 42,1 min | 62 / 45 | – |
+| **Budget 4096** | 25 | 28 | 33 | 41 | **127** | **52,5 min** | 88 / 80 | 23-mal |
+
+Die Qualität hielt (das Testen fing die Folgen der abgeschnittenen Gedanken ab), aber es gab **keinen Zeitgewinn**, sondern einen Verlust: Nach jedem Schnitt arbeitete das Modell in mehr, kleineren Schritten weiter. Ein hartes Denk-Budget ist damit kein Mittel gegen das Vieltesten. Die Wiederholung wurde gestrichen.
+
+### Sichtbares Werkzeug-Budget mit Countdown (eingeplant)
+
+Statt das Denken abzuschneiden, bekommt das Modell – nach dem Prinzip der Task-Budgets bei Claude-Modellen – ein **Budget, das es von Anfang an kennt**: Die Werkzeugbeschreibung nennt 10 Browser-Checks je Aufgabe und bittet, sie zu planen, das Wichtigste zu prüfen und mehrere Prüfungen in einem Ausdruck zu bündeln; jede Antwort zeigt „Browser check N of 10 used, M left“; nach dem 10. Check kommt nur noch „Budget aufgebraucht“. Das Denken bleibt unangetastet (low, 32k). Ein voller Lauf (`tune_plan_phase5e.json`).
+
 ### Inkling-2-Mini mit Browser-Werkzeug (voller Lauf)
 
 | `mlx-community/Inkling-2-Mini-4bit` (low, KV bf16) | A | B | C | D | Summe | Dauer |
