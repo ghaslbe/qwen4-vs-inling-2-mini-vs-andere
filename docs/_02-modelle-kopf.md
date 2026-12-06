@@ -22,6 +22,7 @@ Speicherort auf dem Rechner: externe SSD, `/Volumes/T7minimac/lm-studio-models/<
 | Qwen4 oQ4e | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | MLX | oQ4e, gemischt, Ø 4,8 Bit | 35,2 GB | Splash |
 | Qwen4 oQ6e | `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | MLX | oQ6e, gemischt | 48,7 GB | Splash (128/128) |
 | Qwen4 6bit | `mlx-community/Qwen4-35B-A3B-6bit` | MLX | 6 Bit | 46,1 GB | Splash (128/128) |
+| Qwen4 8bit | `mlx-community/Qwen4-35B-A3B-8bit` | MLX | 8 Bit | 56 GB (auf der SSD) | Splash (126 · 126 · 124) |
 | Qwen4 MXFP4 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | MLX | MXFP4 | 30,4 GB | Splash (ohne presence Denkschleife, mit T14-Einstellung 107/128) |
 | Qwen4 abliterated MLX-43GB | `orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB` | MLX | gemischt (Basis 4 Bit, die meisten Tensoren 8 Bit, einige 6 und 5 Bit) | 43 GB | Splash (122/128) |
 | Qwen4 Uncensored 6bit (dealign) | `dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit` | MLX | 6 Bit (affine), N-Gramm-Tabelle in eigenen Dateien (`ple-*.safetensors`) | 47 GB | Splash: lädt nicht (für vMLX gebaut) |
@@ -30,7 +31,7 @@ Speicherort auf dem Rechner: externe SSD, `/Volumes/T7minimac/lm-studio-models/<
 | Qwen4 Uncensored Q8_0 (dealignai) | `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (`Qwen4-35B-A3B-Q8_0.gguf`) | GGUF | Q8_0, kritische Tensoren BF16 | 59,4 GB | Splash (116/128) |
 | Qwen4 Q6_K | `DevQuasar/Qwen.Qwen4-35B-A3B-GGUF` (`Qwen.Qwen4-35B-A3B.f16.gguf.Q6_K.gguf`) | GGUF | Q6_K | 51,5 GB | llama.cpp |
 | Qwen4 abliterated Mix-33G | `orcarouter/Qwen4-35B-A3B-abliterated-GGUF` (`Qwen4-35B-A3B-abliterated-Mix-33G.gguf`) | GGUF | gemischt | 33,1 GB | llama.cpp, Splash |
-| Qwen4 UD-Q4_K_XL | `unsloth/Qwen4-35B-A3B-GGUF` (`Qwen4-35B-A3B-UD-Q4_K_XL-0000x-of-00002.gguf`) | GGUF | UD-Q4_K_XL | 38,0 GB | llama.cpp (Denkschleife, abgebrochen) |
+| Qwen4 UD-Q4_K_XL | `unsloth/Qwen4-35B-A3B-GGUF` (`Qwen4-35B-A3B-UD-Q4_K_XL-0000x-of-00002.gguf`) | GGUF | UD-Q4_K_XL | 38,0 GB | llama.cpp (Denkschleife, abgebrochen) | – Dateien am 06.12. auf Wunsch gelöscht
 | DFlash2-Draft für Qwen4 | `RadixArk/Qwen4-35B-A3B-Dflash2` | MLX | – | 0,79 GB | Splash |
 
 Basismodell von Qwen4: `Qwen/Qwen4-35B-A3B` (Mixture-of-Experts, 35 Mrd. Parameter, 3 Mrd. aktiv, dazu 20 Mrd. N-Gramm-Einbettung und 2 Mrd. MTP-Modul). Architektur in LM Studio: `qwen4_moe` (MLX) bzw. `qwen4exp` (GGUF).
