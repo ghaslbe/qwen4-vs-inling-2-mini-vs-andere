@@ -8,3 +8,7 @@ DONE
 [TUNE] splash/m-6bit-low-browser-max12-ab-w1: 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 12 Aufrufe), nur A+B (Wdh. 1)
    -> ok A=23/26 B=24/28 C=None D=None
 DONE
+[TUNE] splash/m-6bit-low-browser-b4k-ab-w1: 6bit: low, KV bf16, presence 1.0, Budget 4096, mit Browser-Werkzeug, nur A+B (Wdh. 1)
+   -> ok A=25/26 B=27/28 C=None D=None
+DONE
+MATRIX_DONE
