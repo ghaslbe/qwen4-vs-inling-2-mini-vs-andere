@@ -159,6 +159,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - 8bit mit Werkzeug ohne Budget, Lauf 2: 124/128 in 26,3 Minuten. Splash 1.7.6 unterstützt laut Programmdatei nur Qwen3.5/3.6/3.8, Qwen4 und Inkling-2 – kein Gemma 4.
 - 8bit mit Werkzeug und Countdown, Lauf 2: 126/128, aber 104 Minuten wegen eines opencode-Hängers in C (≈75 min ohne Anfrage nach einer abgebrochenen Anfrage); Arbeitszeit ≈30 min.
 - 8bit mit Werkzeug ohne Budget, Lauf 3: 128/128 in 37,1 Minuten (davon ≈18 min opencode-Hänger).
+- 8bit-Reihe beendet (Countdown-Lauf 3 und die zusätzlichen Läufe ohne Werkzeug abgebrochen). README-Rezept: 8bit mit Werkzeug ohne Budget ist die neue verlässliche Variante.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

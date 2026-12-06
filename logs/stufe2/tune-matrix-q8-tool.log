@@ -14,3 +14,5 @@ MATRIX_DONE
 [TUNE] splash/m-q8-b32k-browser-w3: q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 3)
    -> ok A=26/26 B=28/28 C=33/33 D=41/41
 DONE
+[TUNE] splash/m-q8-browser-countdown10-w3: q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (max. 10 Aufrufe, Countdown) (Wdh. 3)
+abgebrochen 20:09:27
