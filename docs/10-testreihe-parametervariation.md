@@ -270,8 +270,11 @@ Statt das Denken abzuschneiden, bekommt das Modell – nach dem Prinzip der Task
 | **sichtbares Budget 10, Countdown** | 26 | 28 | 32 | 41 | **127** | **22,5 min** | 8/10/12/16 | 5/3/5/3 | 163k | 41 GB |
 | sichtbares Budget 10, Countdown, Lauf 2 | 25 | 27 | 31 | 40 | **123** | **21,0 min** | 14/8/14/12 | 6/2/2/… | 140k | 41 GB |
 | sichtbares Budget 10, Countdown, Lauf 3 | 0 | – | – | – | **0** | 4,1 min | 1/–/–/– | 0 | 41k | – |
+| sichtbares Budget 10, Countdown, Lauf 4 | 25 | 28 | 33 | 33 | **119** | 11,7 min | 13/7/9/1 | 10/3/4/0 | 84k | 36 GB |
 
 Lauf 3 ist ein Totalausfall, der mit dem Werkzeug nichts zu tun hat: Im allerersten Schritt dachte das Modell 30.218 Tokens (das 32k-Budget wurde nicht erreicht) und beendete die Antwort dann ohne Text und ohne Werkzeugaufruf. Ohne `index.html` bricht der Bench ab. Diese Form (langes Denken, dann leere Antwort) ist neu; frühere Ausfälle ohne Datei waren endloses Denken bis zur Ausgabegrenze.
+
+Lauf 4: A–C voll, D endete im ersten Schritt nach 16.355 Denk-Tokens ebenfalls mit einer leeren Antwort (ohne Text und Werkzeugaufruf), die Spielstände aus C blieben. In 75 durchsuchten Läufen kam die leere Antwort nach langem Denken sonst nur bei Denkstufe high vor (oQ4e, 2-mal), bei den Countdown-Läufen aber in 2 von 4. **Verdacht:** Die Werkzeugbeschreibung („… and finish once the important things are verified“) verleitet das Modell, schon vor der Arbeit abzuschließen. **Fazit:** Das sichtbare Budget halbiert die Zeit bei gleicher Qualität, ist in dieser Form aber noch nicht verlässlich (127 · 123 · 0 · 119).
 
 Das Budget wurde nie ausgeschöpft, kein Aufruf abgewiesen. Schon die Ansage ändert das Verhalten: Das Modell plant seine Prüfungen, bündelt sie in wenigen Ausdrücken und hört von selbst auf. Kein Absturz. Drei Wiederholungen folgen (alle anderen Phase-5-Varianten, auch opencode `steps`, wurden dafür gestrichen).
 

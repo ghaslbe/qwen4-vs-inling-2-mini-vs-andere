@@ -151,6 +151,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Denken aus mit Qwen-Sampling (A+B) abgebrochen: Endlosschleife aus 52 identischen Aufrufen, danach opencode-Hänger. Denken aus und opencode `steps` gestrichen; stattdessen drei Wiederholungen der Countdown-Variante.
 - Countdown-Variante, Lauf 2: 123/128 in 21,0 Minuten, kein Absturz.
 - Countdown-Variante, Lauf 3: 0/128. Im ersten Schritt von A dachte das Modell 30.218 Tokens und beendete die Antwort ohne Text und ohne Werkzeugaufruf; ohne Datei bricht der Bench ab. Unabhängig vom Werkzeug (das kam nie zum Einsatz).
+- Countdown-Variante, Lauf 4: 119/128 in 11,7 Minuten; D endete mit einer leeren Antwort nach 16k Denk-Tokens (wie Lauf 3). Rezept oben ins README übernommen, mit Countdown als „noch nicht reif“.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

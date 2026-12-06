@@ -4,7 +4,7 @@
 
 Lokale und Cloud-Sprachmodelle bauen als Agent (opencode) ein Fallblock-Spiel im Gameboy-Stil, in vier aufeinander aufbauenden Aufgaben. Jedes Ergebnis wird automatisch im Browser geprüft. Dieses Repository enthält das vollständige Protokoll: Aufgaben, Prüfungen, Skripte, alle Einstellungen, alle Rohdaten und jedes erzeugte Spiel.
 
-Zeitraum: 02.–05.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
+Zeitraum: 02.–06.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
 
 ## Bitte vorab lesen
 
@@ -12,6 +12,42 @@ Zeitraum: 02.–05.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
 - **Die Modelle wurden anfangs danach ausgewählt, was am schnellsten heruntergeladen war**, nicht nach einem System. Welche Quantisierung oder welcher Ersteller getestet wurde, ist deshalb teilweise Zufall.
 - **Die Tests werden von Claude Code orchestriert und überwacht**, dem KI-Agenten von Anthropic. Claude Code hat die Testskripte und Prüfungen geschrieben, startet die Läufe, wertet sie aus und hat auch dieses Protokoll verfasst. Die Richtung (welche Modelle, welche Fragen) gibt ein Mensch vor. Zur Einordnung: Unter den getesteten Cloud-Modellen sind auch Claude-Modelle von Anthropic.
 - Die Ergebnisse zeigen, was auf diesem einen Rechner mit diesen Einstellungen passiert ist. Wer daraus allgemeine Aussagen ableitet, sollte selbst nachtesten.
+
+## Das beste Rezept (Stand 06.12.2026)
+
+**Modell und Engine:** `mlx-community/Qwen4-35B-A3B-6bit` auf Splash 1.7.6 mit dem DFlash2-Draft `RadixArk/Qwen4-35B-A3B-Dflash2`, Agent opencode 1.19.6.
+
+**Grundeinstellungen (gelten für alle Varianten unten):**
+
+```
+--default-reasoning-effort low        # Denkstufe low; "high" führt in Denkschleifen, "none" in Wiederholungsschleifen
+--kv-format bf16 --cached-states exact
+--sampling-default presence_penalty=1.0
+--thinking-token-budget 32768         # 24k–32k; 16k und vor allem 4k schneiden zu viel ab
+--max-context 131072
+--draft-model <DFlash2-Draft>
+```
+
+Unteragenten in opencode erlaubt lassen (sperren kostete Punkte).
+
+**Drei Varianten, je nach Ziel:**
+
+| Ziel | Variante | Läufe (Punkte von 128) | Dauer je Lauf | RAM-Spitze |
+|---|---|---|---|---|
+| **schnell** | ohne Werkzeug, Denk-Budget 24k | 127 · 124 · 126 | 8–17 min | ≈ 45 GB |
+| **verlässlich** | mit Browser-Werkzeug, ohne Budget | 127 · 128 · 124 | 40–46 min | ≈ 60 GB |
+| **Kompromiss, aber noch nicht reif** | mit Browser-Werkzeug und **sichtbarem Budget** (10 Checks je Aufgabe, Countdown in jeder Antwort) | 127 · 123 · **0** · **119** | 12–23 min | ≈ 41 GB |
+
+- **Ohne Werkzeug** liegt das Risiko in Spielen, die beim Start abstürzen, ohne dass das Modell es merkt (Ausreißer auf 39, 19, 0 Punkte bei verwandten Einstellungen).
+- **Das Browser-Werkzeug** (ein eigener, schlanker MCP-Server: Seite öffnen, Tasten drücken, JavaScript-Ausdruck auswerten, ohne Shell und Netz) beseitigt genau diese Abstürze: 8 Läufe ohne einen einzigen. Dafür testen die Modelle ohne Grenze sehr ausgiebig (50–170 Schritte) und brauchen drei- bis sechsmal so lange.
+- **Das sichtbare Budget** (nach dem Prinzip der Task-Budgets bei Claude-Modellen: das Modell kennt die Grenze vorher und sieht einen Countdown, statt hart abgeschnitten zu werden) halbiert die Zeit bei gleicher Qualität. **Aber:** In 2 von 4 Läufen beendete das Modell einmal eine Aufgabe nach langem Nachdenken mit einer **leeren Antwort** (ohne Text, ohne Werkzeugaufruf). In 75 durchsuchten Läufen kam das sonst nur bei Denkstufe high vor. Ob die Aufforderung „finish once the important things are verified“ in der Werkzeugbeschreibung das auslöst, ist offen. Ein Agent, der bei leerer Antwort nachhakt, würde diesen Fehler abfangen; opencode tut das nicht.
+
+**Unzensierte Alternative:** `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit` mit denselben Einstellungen (126 Punkte in 11,4 min, ein Lauf) oder `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` Q8_0 (126 · 116 · 122).
+**Wenig RAM:** `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, presence 0,25, Denk-Budget 16k (128 · 120 · 128, ≈ 13 min).
+
+**Nicht empfehlenswert:** MXFP4-Quantisierungen, Denkstufe high, Denken ganz aus, kurze Denk-Budgets (4k), Unteragenten sperren.
+
+Details: [docs/10, Testreihe mit Parametervariation](docs/10-testreihe-parametervariation.md).
 
 ## Ergebnis Runde 5 (A+B+C+D, maximal 128 Punkte)
 
@@ -59,6 +95,9 @@ Alle Modellnamen vollständig mit Link zu Hugging Face bzw. OpenRouter: [docs/06
 4. **Die Genauigkeit des Kontextspeichers (KV-Cache) kann 13 Punkte ausmachen** (Inkling-2-Mini: int8 110, bf16 123).
 5. **Ein einzelner Lauf sagt wenig.** Dieselbe Einstellung lieferte einmal 117 Punkte und einmal kein Spiel.
 6. **Kleine Cloud-Modelle sind sehr günstig und sehr gut:** 126 Punkte für 0,07 $.
+7. **Selbsttest im Browser beseitigt das Hauptproblem.** Mit einem Browser-Werkzeug gab es in 8 vollen Läufen keinen Absturz mehr, die Modelle fanden und behoben eigene Fehler. Der Preis: drei- bis sechsmal so lange, weil sie ohne Grenze Test um Test schreiben. Inkling-2-Mini nutzte das Werkzeug kaum und profitierte nicht.
+8. **Abschneiden hilft nicht, Ansagen schon.** Ein hartes Denk-Budget von 4k sparte keine Zeit (52 statt 42 min, das Modell arbeitete in mehr, kleineren Schritten weiter). Ein vorher angekündigtes Werkzeug-Budget mit Countdown halbierte die Zeit, das Modell plante seine Tests und hörte von selbst auf – zeigte aber in 2 von 4 Läufen leere Antworten nach langem Nachdenken.
+9. **Denken ganz aus ist für Qwen4 als Agent untauglich**, auch mit den von Qwen empfohlenen Sampling-Werten: Das Modell wiederholt dann denselben Werkzeugaufruf dutzendfach.
 
 ## Dokumente
 
