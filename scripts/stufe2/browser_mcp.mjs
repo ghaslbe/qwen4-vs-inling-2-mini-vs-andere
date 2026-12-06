@@ -80,6 +80,7 @@ function runBrowser(args) {
   });
 }
 
+const LIMIT = +process.env.BROWSER_TOOL_LIMIT || 0; let CALLS = 0;   // Obergrenze je Aufgabe (ein MCP-Prozess je opencode-Lauf)
 const rl = readline.createInterface({ input: process.stdin });
 rl.on('line', async line => {
   let m; try { m = JSON.parse(line); } catch { return; }
@@ -87,7 +88,14 @@ rl.on('line', async line => {
   if (m.method === 'initialize') return send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: m.params?.protocolVersion || '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'bench-browser', version: '1.0' } } });
   if (m.method === 'tools/list') return send({ jsonrpc: '2.0', id: m.id, result: { tools: [TOOL] } });
   if (m.method === 'tools/call' && m.params?.name === TOOL.name) {
+    CALLS++;
+    if (LIMIT && CALLS > LIMIT) {
+      const r = { error: `LIMIT: the browser check budget of ${LIMIT} calls for this task is used up. Do not call this tool again; finish the task with the information you have.` };
+      if (LOG) fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), ms: 0, call: CALLS, args: m.params.arguments, result: r }) + '\n');
+      return send({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: JSON.stringify(r, null, 1) }], isError: true } });
+    }
     const t0 = Date.now(); const r = await runBrowser(m.params.arguments || {});
+    if (LIMIT && CALLS >= LIMIT - 4) r.notice = `Browser check ${CALLS} of ${LIMIT} for this task. ${CALLS >= LIMIT ? 'This was the last one: finish now.' : 'Only test what is still unverified, then finish.'}`;
     if (LOG) fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), ms: Date.now() - t0, args: m.params.arguments, result: r }) + '\n');
     return send({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: JSON.stringify(r, null, 1) }], isError: !!r.error } });
   }

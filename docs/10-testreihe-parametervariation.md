@@ -210,17 +210,19 @@ Prompts und Aufgaben bleiben unverändert. Plan `scripts/stufe2/tune_plan_phase4
 
 Fragen: Gibt es weniger Abstürze? Wie oft und wofür ruft das Modell das Werkzeug auf? Wie viel Zeit kostet es?
 
-## Phase 5: Werkzeug ohne Denken (eingeplant nach Phase 4)
+## Phase 5: schneller testen lassen (eingeplant nach Phase 4)
 
-Beobachtung aus Phase 4: Mit Browser-Werkzeug dauern die Läufe drei- bis fünfmal so lange. Die Zeit geht fast nur ins Nachdenken über die Testergebnisse (z. B. 6bit: 173 Schritte, 239k Denk-Tokens; der Browser selbst nur 3 Minuten). Frage: Braucht ein Modell, das testen kann, überhaupt noch das Nachdenken?
+Beobachtung aus Phase 4: Mit Browser-Werkzeug dauern die Läufe drei- bis fünfmal so lange. Die Antworten des Werkzeugs sind dabei klein (Ø 500–800 Zeichen, zusammen nur ≈ 7 % der Denk-Tokens), und pro Schritt denkt das Modell nur ≈ 1.400 Tokens. Die Zeit kommt von der **Zahl der Schritte**: 6bit machte 173 statt 17, weil es Test um Test schreibt und nicht weiß, wann es genug ist. Ein kleineres Denk-Budget pro Anfrage hilft dagegen nicht (es greift bei 1.400 Tokens nie und würde nur die Planung im ersten Schritt abschneiden), und Splash kennt keine Grenze über mehrere Anfragen hinweg.
 
-Einstellung: Denkstufe `none` (Denken aus), von Splash für jede Anfrage erzwungen (`--reasoning-effort none`), sonst wie bisher (KV bf16, presence 1,0). Plan `scripts/stufe2/tune_plan_phase5.json`, je 3 Läufe:
+Drei Varianten, je 2 Läufe, abwechselnd (Plan `scripts/stufe2/tune_plan_phase5.json`); die letzte Wiederholung von dealignai mit Werkzeug entfällt dafür:
 
-| Einstellung | Vergleich |
-|---|---|
-| 6bit, Denken aus, **mit** Browser-Werkzeug | 6bit low mit Werkzeug: 127 · 128 · 124 (42–46 min) |
-| 6bit, Denken aus, **ohne** Werkzeug | 6bit low ohne Werkzeug: 128 · 39 · 128 (7–9 min) |
-| oQ4e, Denken aus, mit Browser-Werkzeug | oQ4e low mit Werkzeug: 127 · 127 · … |
+| Einstellung | Frage | Vergleich |
+|---|---|---|
+| `mlx-community/Inkling-2-Mini-4bit` mit Browser-Werkzeug (low, KV bf16, eigener Draft) | Hilft das Werkzeug auch dem anderen Modell? | Inkling ohne Werkzeug: 110 · 123 |
+| 6bit mit Werkzeug, **Denken aus** (`--reasoning-effort none`, von Splash erzwungen) | Braucht ein Modell, das testen kann, noch das Nachdenken? | 6bit low mit Werkzeug: 127 · 128 · 124 (42–46 min) |
+| 6bit mit Werkzeug, Denken low, **höchstens 12 Aufrufe je Aufgabe** | Bleibt der Nutzen bei weniger Testerei? | dito |
+
+Die Obergrenze sitzt im Werkzeug (`BROWSER_TOOL_LIMIT`): Ab dem 8. Aufruf hängt es an die Antwort den Hinweis „Browser check 8 of 12 … only test what is still unverified, then finish“, nach dem 12. führt es nichts mehr aus und meldet nur „LIMIT: … finish the task with the information you have“.
 
 ## Was diese Testreihe abdeckt und was nicht
 
