@@ -242,6 +242,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **8bit mit Browser-Werkzeug und Countdown (10 Checks), Lauf 1: 127/128 in 24,2 min**, 188k Tokens, 26 Checks, RAM-Spitze 58 GB, keine leere Antwort. Bei 8bit spart der Countdown keine Zeit (ohne Budget: 19,8 min).",
  "- **8bit mit Browser-Werkzeug (ohne Budget), Lauf 2: 124/128 in 26,3 min**, 219k Tokens, 25 Checks, RAM-Spitze 56 GB, keine leere Antwort. Bisher 126 · 124 in 19,8 · 26,3 min.",
  "- **8bit mit Browser-Werkzeug und Countdown, Lauf 2: 126/128, aber 104 min** – davon rund 75 min Hänger in Aufgabe C: opencode brach eine Anfrage ab (17:08) und blieb danach fünfmal je ~15 min ohne neue Anfrage stehen (wie schon bei 6bit-browser-w2). Reine Arbeitszeit etwa 30 min, keine leere Antwort.",
+ "- **8bit mit Browser-Werkzeug (ohne Budget), Lauf 3: 128/128 – volle Punktzahl** in 37,1 min, davon ≈18 min opencode-Hänger in C (19:03–19:21, keine Anfrage an Splash). Reine Arbeitszeit ≈19 min, 13 Checks, keine leere Antwort. Damit 8bit mit Werkzeug: 126 · 124 · 128.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 # Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten
