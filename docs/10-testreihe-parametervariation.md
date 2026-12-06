@@ -167,6 +167,26 @@ Klar schwächere Einstellungen (MXFP4, Budget 16k mit presence 1,0, nicht ladbar
 - Beste Einstellung auf llama.cpp und eine neuere oMLX-Version, soweit die Engine die Stellgrößen anbietet.
 - Gegenprobe mit einem zweiten Agenten (Claude Code über `/v1/messages`) und, wenn möglich, einer zweiten Aufgabe.
 
+### Ergebnis Phase 2b (je 3 Läufe)
+
+| Einstellung | Läufe | Median | Spanne | Dauer (Median) |
+|---|---|---|---|---|
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, KV bf16, presence 0,25, Budget 16k | 128 · 120 · 128 | **128** | 8 | 8,7 min |
+| `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Budget 24k | 124 · 126 · 127 | **126** | 3 | 8,8 min |
+| `mlx-community/Qwen4-35B-A3B-6bit`, presence 1,0, Budget 32k, Temperatur 0,6 | 124 · 124 · 128 | 124 | 4 | 8,0 min |
+| `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` (Q8_0), presence 1,0, Budget 32k | 116 · 126 · 122 | 122 | 10 | 6,6 min |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp`, KV int8, presence 0,5, Budget 16k | 127 · 19 · 116 | 116 | 108 | 7,8 min |
+| `mlx-community/Qwen4-35B-A3B-6bit`, Budget 32k, ohne Unteragenten | 81 · 106 · 120 | 106 | 39 | 10,4 min |
+
+Zum Vergleich ohne Feinschliff: 6bit, Budget 32k, Temperatur 1,0: 128 · 39 · 128.
+
+Folgerungen:
+
+- **Gleichmäßig wird 6bit durch Budget 24k oder Temperatur 0,6**, beide mit Spannen von nur 3–4 Punkten. Die Kombination beider ist noch nicht getestet.
+- **oQ4e braucht weniger Wiederholungsstrafe als gedacht:** presence 0,25 schlägt 1,0.
+- **Unteragenten zu sperren schadet eher.**
+- **Unbemerkte Abstürze bleiben das Hauptrisiko** (19 Punkte bei oQ4e int8) → Phase 4.
+
 ## Phase 4: mit Selbsttest über ein Browser-Werkzeug (eingeplant nach Phase 2b)
 
 Anlass: Der häufigste Ausfall des Tages ist ein Spiel, das schon beim Start abstürzt oder den Browser blockiert, und das Modell merkt es in den folgenden Aufgaben nicht (0, 19, 39 und 43 Punkte). Mehrere Modelle versuchten außerdem, über Unteragenten zu testen.

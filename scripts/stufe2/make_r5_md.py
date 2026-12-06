@@ -215,6 +215,8 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **oQ4e, KV int8, presence 0,5, Budget 16k, Wiederholung 3: 116/128 in 7,8 min**, RAM-Spitze 25 GB. Drei Läufe: 127, 19, 116 – sparsam, aber unzuverlässig.",
  "- **oQ4e, presence 0,25, Budget 16k, Wiederholung 3: 128/128 in 8,3 min**, 70k Tokens, RAM-Spitze 28 GB. Drei Läufe: 128, 120, 128 – Median 128, zweimal perfekt in gut 8 min. Beste oQ4e-Einstellung; die schwache Wiederholungsstrafe 0,25 reicht offenbar.",
  "- **6bit mit Budget 24k, Wiederholung 3: 127/128 in 8,8 min.** Drei Läufe: 124, 126, 127 – Median 126, Spanne 3 Punkte, kein Ausreißer. Gleichmäßig wie Temperatur 0,6, etwas mehr Punkte.",
+ "- **6bit ohne Unteragenten, Wiederholung 3: 120/128** in 8,3 min. Drei Läufe: 81, 106, 120 – Median 106, klar schlechter als mit Unteragenten. Die Sperre wird nicht weiter verfolgt.",
+ "- **Phase 2b abgeschlossen (06.12., 1:07).** Ergebnis je Einstellung (Median aus 3 Läufen): oQ4e presence 0,25/16k 128; 6bit 24k 126; 6bit Temp 0,6 124; dealignai Q8_0 122; oQ4e int8 presence 0,5/16k 116 (mit Absturz); 6bit ohne Unteragenten 106.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 # Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten
