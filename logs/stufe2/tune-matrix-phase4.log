@@ -1,3 +1,6 @@
 [TUNE] splash/m-6bit-b32k-browser-w1: 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 1)
    -> ok A=26/26 B=28/28 C=33/33 D=40/41
 DONE
+[TUNE] splash/m-oq4e-b32k-browser-w1: oQ4e: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 1)
+   -> ok A=26/26 B=28/28 C=33/33 D=40/41
+DONE
