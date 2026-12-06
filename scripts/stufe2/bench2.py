@@ -106,7 +106,7 @@ def _run(model, rnd):
     if os.environ.get("BENCH_STEPS"): cfg["agent"] = {"build": {"steps": int(os.environ["BENCH_STEPS"])}}   # Phase 5: opencode-Schrittgrenze je Auftrag
     if os.environ.get("BENCH_BROWSER_TOOL"):   # Phase 4: Selbsttest über ein Browser-Werkzeug (keine Shell)
         cfg["mcp"] = {"browser": {"type": "local", "command": ["node", os.path.join(H, "browser_mcp.mjs")], "enabled": True,
-                                  "environment": {"WORK_DIR": work, "BROWSER_TOOL_LOG": os.path.join(d, "browser-tool.jsonl"), **({"BROWSER_TOOL_LIMIT": os.environ["BENCH_BROWSER_LIMIT"]} if os.environ.get("BENCH_BROWSER_LIMIT") else {}), **({"BROWSER_TOOL_COUNTDOWN": "1"} if os.environ.get("BENCH_BROWSER_COUNTDOWN") else {})}}}
+                                  "environment": {"WORK_DIR": work, "BROWSER_TOOL_LOG": os.path.join(d, "browser-tool.jsonl"), **({"BROWSER_TOOL_LIMIT": os.environ["BENCH_BROWSER_LIMIT"]} if os.environ.get("BENCH_BROWSER_LIMIT") else {}), **({"BROWSER_TOOL_COUNTDOWN": os.environ["BENCH_BROWSER_COUNTDOWN"]} if os.environ.get("BENCH_BROWSER_COUNTDOWN") else {})}}}
     cp = os.path.join(d, "opencode-bench.json"); json.dump(cfg, open(cp, "w"))
     html = os.path.join(work, "index.html")
     r["a"], sid = oc(work, cp, PA, TA, os.path.join(d, "events-a.jsonl"))
