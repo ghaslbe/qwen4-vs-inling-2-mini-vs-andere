@@ -20,3 +20,5 @@ DONE
    -> ok A=25/26 B=27/28 C=32/33 D=40/41
 DONE
 [TUNE] splash/m-oq4e-b32k-browser-w3: oQ4e: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 3)
+   -> ok A=25/26 B=27/28 C=32/33 D=38/41
+DONE

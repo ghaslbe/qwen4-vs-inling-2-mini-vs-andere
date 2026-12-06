@@ -270,15 +270,16 @@ function simulateDrop(type,rot,x){
   var rr=cells[i][0],cc=cells[i][1];
   if(rr>=0)bd[rr][cc]=type;
  }
- var kept=[];
- for(var r2=0;r2<ROWS;r2++){
-  var full=true;
-  for(var c3=0;c3<COLS;c3++)if(!bd[r2][c3]){full=false;break;}
-  if(!full)kept.push(bd[r2]);
- }
- while(kept.length<ROWS){var nr=[];for(var c4=0;c4<COLS;c4++)nr.push(0);kept.unshift(nr);}
- var m=boardMetrics(kept);
- return {rotation:rot,x:x,lines:ROWS-kept.length,holes:m.holes,height:m.agg,bump:m.bump};
+  var kept=[];
+  for(var r2=0;r2<ROWS;r2++){
+   var full=true;
+   for(var c3=0;c3<COLS;c3++)if(!bd[r2][c3]){full=false;break;}
+   if(!full)kept.push(bd[r2]);
+  }
+  var removed=ROWS-kept.length;
+  while(kept.length<ROWS){var nr=[];for(var c4=0;c4<COLS;c4++)nr.push(0);kept.unshift(nr);}
+  var m=boardMetrics(kept);
+  return {rotation:rot,x:x,lines:removed,holes:m.holes,height:m.agg,bump:m.bump};
 }
 function bestMove(){
  var best=null,type=piece.type;
@@ -613,6 +614,7 @@ document.addEventListener('keydown',function(e){
  else if(k==='ArrowDown'){softDrop();e.preventDefault();}
  else if(k==='ArrowUp'||k==='x'||k==='X'){rotate(1);e.preventDefault();}
  else if(k==='z'||k==='Z'){rotate(-1);e.preventDefault();}
+ else if(k==='a'||k==='A'){rotate180();e.preventDefault();}
  else if(k===' '){hardDrop();e.preventDefault();}
  else if(k==='c'||k==='C'){doHold();e.preventDefault();}
 });
