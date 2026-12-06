@@ -7,3 +7,6 @@ DONE
 [TUNE] splash/m-dealignaiq8-b32k-browser-w1: dealignai-q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 1)
    -> ok A=25/26 B=27/28 C=32/33 D=40/41
 DONE
+[TUNE] splash/m-6bit-b32k-browser-w2: 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2)
+   -> ok A=26/26 B=28/28 C=33/33 D=41/41
+DONE
