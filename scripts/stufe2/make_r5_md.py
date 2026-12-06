@@ -217,6 +217,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **6bit mit Budget 24k, Wiederholung 3: 127/128 in 8,8 min.** Drei Läufe: 124, 126, 127 – Median 126, Spanne 3 Punkte, kein Ausreißer. Gleichmäßig wie Temperatur 0,6, etwas mehr Punkte.",
  "- **6bit ohne Unteragenten, Wiederholung 3: 120/128** in 8,3 min. Drei Läufe: 81, 106, 120 – Median 106, klar schlechter als mit Unteragenten. Die Sperre wird nicht weiter verfolgt.",
  "- **Phase 2b abgeschlossen (06.12., 1:07).** Ergebnis je Einstellung (Median aus 3 Läufen): oQ4e presence 0,25/16k 128; 6bit 24k 126; 6bit Temp 0,6 124; dealignai Q8_0 122; oQ4e int8 presence 0,5/16k 116 (mit Absturz); 6bit ohne Unteragenten 106.",
+ "- **Phase 4, 6bit mit Browser-Werkzeug, Lauf 1: 127/128, aber 42,1 min** und 289k Tokens (ohne Werkzeug typisch 7–9 min, 60–70k). Das Modell rief das Werkzeug 76-mal auf (A 17, B 17, C 27, D 15) und schrieb dabei regelrechte Testfälle: Spielfeld gezielt füllen, Teile setzen, Tasten simulieren, Punkte, Hold, Pause, Wandkontakt und sogar Pixel der Zeilenlösch-Animation prüfen. Ergebnis fast perfekt, aber fünfmal so lang. RAM-Spitze 58 GB (lange Kontexte).",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 # Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten

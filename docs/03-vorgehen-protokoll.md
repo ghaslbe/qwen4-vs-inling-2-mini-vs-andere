@@ -134,6 +134,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - 6bit mit Budget 24k, Wiederholung 3: 127/128 in 8,8 Minuten. Drei Läufe 124, 126, 127.
 - 6bit ohne Unteragenten, Wiederholung 3: 120/128. Drei Läufe 81, 106, 120 – die Sperre hilft nicht.
 - Phase 2b abgeschlossen am 06.12. um 1:07, Phase 4 (Browser-Werkzeug) gestartet.
+- Phase 4, erster Lauf (6bit mit Browser-Werkzeug): 127/128 in 42,1 Minuten, 289k Tokens, 76 Werkzeugaufrufe. Das Modell testet sein Spiel gründlich (eigene Testfälle über `window.gameTest`), braucht dafür aber fünfmal so lange.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 
