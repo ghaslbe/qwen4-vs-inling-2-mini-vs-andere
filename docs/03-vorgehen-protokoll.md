@@ -156,6 +156,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Zum Abschluss: echtes 8-Bit des Original-Qwen4 (`mlx-community/Qwen4-35B-A3B-8bit`) mit dem Grundrezept, Budget 24k, ohne Werkzeug: 126 · 126 · 124 in 8,1 · 5,6 · 4,6 Minuten, RAM-Spitze 43–45 GB. Ins Rezept im README übernommen.
 - 8bit mit Browser-Werkzeug ohne Budget, Lauf 1: 126/128 in 19,8 Minuten (6bit gleiche Einstellung: 40–46 Minuten).
 - 8bit mit Werkzeug und Countdown, Lauf 1: 127/128 in 24,2 Minuten, keine leere Antwort.
+- 8bit mit Werkzeug ohne Budget, Lauf 2: 124/128 in 26,3 Minuten. Splash 1.7.6 unterstützt laut Programmdatei nur Qwen3.5/3.6/3.8, Qwen4 und Inkling-2 – kein Gemma 4.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

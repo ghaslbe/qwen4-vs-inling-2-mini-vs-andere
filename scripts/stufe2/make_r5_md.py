@@ -240,6 +240,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **Echtes 8-Bit des Original-Qwen4 (`mlx-community/Qwen4-35B-A3B-8bit`, 56 GB), Grundrezept mit Budget 24k, ohne Werkzeug: 126 · 126 · 124 in 8,1 · 5,6 · 4,6 min**, 52–79k Tokens, RAM-Spitze 43–45 GB. Gleichmäßiger und schneller als 6bit mit gleicher Einstellung (127 · 124 · 126 in 8,8 · 16,5 · 7,6 min), kein Absturz. Trotz größerer Datei kaum mehr RAM als 6bit (Splash lässt die N-Gramm-Tabelle auf der SSD).",
  "- **8bit mit Browser-Werkzeug (ohne Budget), Lauf 1: 126/128 in 19,8 min**, 163k Tokens, 48 Checks, RAM-Spitze 53 GB, keine leere Antwort. Halb so lang wie 6bit mit derselben Einstellung (40–46 min): 8bit testet sparsamer.",
  "- **8bit mit Browser-Werkzeug und Countdown (10 Checks), Lauf 1: 127/128 in 24,2 min**, 188k Tokens, 26 Checks, RAM-Spitze 58 GB, keine leere Antwort. Bei 8bit spart der Countdown keine Zeit (ohne Budget: 19,8 min).",
+ "- **8bit mit Browser-Werkzeug (ohne Budget), Lauf 2: 124/128 in 26,3 min**, 219k Tokens, 25 Checks, RAM-Spitze 56 GB, keine leere Antwort. Bisher 126 · 124 in 19,8 · 26,3 min.",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 # Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten
