@@ -11,13 +11,12 @@ for rep in range(1, N + 1):          # erst alle Konfigurationen einmal, dann di
     for c in plan['configs']:
         m = plan['models'][c['model']]; label = f"m-{c['id']}-seed{SEEDS[rep-1]}" if SEEDS else f"m-{c['id']}-w{rep}"
         if done(label): continue
-        args = f"--default-reasoning-effort {c['effort']}"
-        if c.get('force_effort'): args += f" --reasoning-effort {c['effort']}"
+        args = f"--reasoning-effort {c['effort']}" if c.get('force_effort') else f"--default-reasoning-effort {c['effort']}"
         if c.get('kv', 'int8') == 'bf16': args += ' --kv-format bf16 --cached-states exact'
         if c.get('presence') is not None: args += f" --sampling-default presence_penalty={c['presence']}"
         if c.get('budget'): args += f" --thinking-token-budget {c['budget']}"
         if c.get('temperature') is not None: args += f" --sampling-default temperature={c['temperature']}"
-        desc = f"{c['model']}: {c['effort']}, KV {c.get('kv', 'int8')}, presence {c.get('presence', 'Standard')}, Budget {c.get('budget') or 'ohne'}{', Temp ' + str(c['temperature']) if c.get('temperature') is not None else ''}{', ohne Unteragenten' if c.get('deny_task') else ''}{', mit Browser-Werkzeug' if c.get('browser') else ''}{' (max. ' + str(c['browser_limit']) + ' Aufrufe)' if c.get('browser_limit') else ''} ({'Seed ' + str(SEEDS[rep-1]) if SEEDS else 'Wdh. ' + str(rep)})"
-        env = dict(os.environ, TUNE_MODEL_DIR=m['dir'], TUNE_MODEL_ID=m['id'], **({'TUNE_SEED': str(SEEDS[rep-1])} if SEEDS else {}), **({'TUNE_CTX': str(c['ctx'])} if c.get('ctx') else {}), **({'BENCH_DENY_TASK': '1'} if c.get('deny_task') else {}), **({'BENCH_BROWSER_TOOL': '1'} if c.get('browser') else {}), **({'TUNE_DRAFT': m['draft']} if m.get('draft') else {}), **({'BENCH_BROWSER_LIMIT': str(c['browser_limit'])} if c.get('browser_limit') else {}))
+        desc = f"{c['model']}: {c['effort']}, KV {c.get('kv', 'int8')}, presence {c.get('presence', 'Standard')}, Budget {c.get('budget') or 'ohne'}{', Temp ' + str(c['temperature']) if c.get('temperature') is not None else ''}{', ohne Unteragenten' if c.get('deny_task') else ''}{', mit Browser-Werkzeug' if c.get('browser') else ''}{' (max. ' + str(c['browser_limit']) + ' Aufrufe)' if c.get('browser_limit') else ''}{', nur A+B' if c.get('only_ab') else ''} ({'Seed ' + str(SEEDS[rep-1]) if SEEDS else 'Wdh. ' + str(rep)})"
+        env = dict(os.environ, TUNE_MODEL_DIR=m['dir'], TUNE_MODEL_ID=m['id'], **({'TUNE_SEED': str(SEEDS[rep-1])} if SEEDS else {}), **({'TUNE_CTX': str(c['ctx'])} if c.get('ctx') else {}), **({'BENCH_DENY_TASK': '1'} if c.get('deny_task') else {}), **({'BENCH_BROWSER_TOOL': '1'} if c.get('browser') else {}), **({'TUNE_DRAFT': m['draft']} if m.get('draft') else {}), **({'BENCH_BROWSER_LIMIT': str(c['browser_limit'])} if c.get('browser_limit') else {}), **({'TUNE_TC': '0'} if c.get('only_ab') else {}))
         subprocess.run([sys.executable, '-u', os.path.join(H, 'tune_run.py'), label, c['effort'], args, desc], env=env)
 print('MATRIX_DONE', flush=True)

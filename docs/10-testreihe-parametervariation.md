@@ -236,6 +236,14 @@ Drei Varianten, je 2 Läufe, abwechselnd (Plan `scripts/stufe2/tune_plan_phase5.
 
 Die Obergrenze sitzt im Werkzeug (`BROWSER_TOOL_LIMIT`): Ab dem 8. Aufruf hängt es an die Antwort den Hinweis „Browser check 8 of 12 … only test what is still unverified, then finish“, nach dem 12. führt es nichts mehr aus und meldet nur „LIMIT: … finish the task with the information you have“.
 
+## Ergebnis Phase 5 (Antest, nur Aufgaben A+B, je 1 Lauf)
+
+Vergleich: 6bit low mit Browser-Werkzeug erreichte in A+B 54/54 (11,4 min) und 51/54 (11,5 min); ohne Werkzeug typisch 54/54 in 3–4 min.
+
+| Variante | A+B | Dauer A+B | Werkzeugaufrufe | Beobachtung |
+|---|---|---|---|---|
+| Denken aus | 43/54 | 5,4 min | 66 | doppeltes Tempo (≈ 220 Tok/s), aber planlos: in B 43-mal nur „Seite öffnen, 2 s warten“ ohne Test; Punkte, Level, Highscore, Wandkontakt fehlen |
+
 ## Was diese Testreihe abdeckt und was nicht
 
 | Abgedeckt | Noch offen |

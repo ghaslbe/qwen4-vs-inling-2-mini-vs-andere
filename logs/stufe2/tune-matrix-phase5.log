@@ -1,1 +1,7 @@
 [TUNE] splash/m-inkling-low-bf16-browser-w1: inkling: low, KV bf16, presence Standard, Budget ohne, mit Browser-Werkzeug (Wdh. 1)
+Neustart ohne Inkling 07:36:30
+Neustart ohne Inkling 07:41:01
+Neustart ohne Inkling 07:50:25
+[TUNE] splash/m-6bit-none-browser-ab-w1: 6bit: none, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug, nur A+B (Wdh. 1)
+   -> ok A=21/26 B=22/28 C=None D=None
+DONE

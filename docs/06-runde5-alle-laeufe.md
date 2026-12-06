@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 07:34. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 07:58. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -217,6 +217,7 @@ Ziel: optimale Einstellung für Qwen4-35B-A3B 4bit (mlx-community) auf Splash. A
 | Wdh. 2 | [Qwen4 Uncensored Q8_0 GGUF \[dealignai\]](#m-qwen4-uncensored-q8-0-gguf-dealignai) | dealignai-q8: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 2) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 26/26 | 28/28 | 32/33 | 40/41 | 126/128 | 24,8 min | 178k | 122 | 58 GB | komplett |
 | Wdh. 3 | [Qwen4 6bit \[mlx-community\]](#m-qwen4-6bit-mlx-community) | 6bit: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 3) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 25/26 | 27/28 | 32/33 | 40/41 | 124/128 | 46,3 min | 315k | 115 | 60 GB | komplett |
 | Wdh. 3 | [Qwen4 oQ4e \[mlx-community\]](#m-qwen4-oq4e-mlx-community) | oQ4e: low, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug (Wdh. 3) | `--default-reasoning-effort low --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 25/26 | 27/28 | 32/33 | 38/41 | 122/128 | 37,0 min | 272k | 124 | 48 GB | komplett |
+| Wdh. 1 | [Qwen4 6bit \[mlx-community\]](#m-qwen4-6bit-mlx-community) | 6bit: none, KV bf16, presence 1.0, Budget 32768, mit Browser-Werkzeug, nur A+B (Wdh. 1) | `--reasoning-effort none --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 21/26 | 22/28 | – | – | 43/128 | 5,4 min | 22k | 74 | 38 GB | Abbruch (ok) |
 
 ### Auswertung je Aufgabe: geschriebene Tokens und Denk-Tokens
 
@@ -314,6 +315,7 @@ Je Aufgabe: Punkte · Ausgabe-Tokens / Denk-Tokens (in Tausend) · Schritte. „
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | high | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 118 | 15,2 | 172k |
 | `Chungulus/Qwen4-35B-A3B-MLX-MXFP4` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 107 | 20,4 | 193k |
 | `Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4` | low | `--kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768` | 1 | 1/1 | 43 | 19,3 | 130k |
+| `mlx-community/Qwen4-35B-A3B-6bit` | none | `--reasoning-effort none --kv-format bf16 --cached-states exact --sampling-default presence_penalty=1.0 --thinking-token-budget 32768 [Browser-Werkzeug]` | 1 | 0/1 | – | – | – |
 | `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | low | `--kv-format bf16 --cached-states exact` | 1 | 0/1 | – | – | – |
 
 ## Modelle: Kurzname → vollständiger Name
@@ -421,5 +423,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **Phase 4, dealignai Q8_0 mit Browser-Werkzeug, Lauf 2: 126/128 in 24,8 min**, 178k Tokens, 50 Werkzeugaufrufe, RAM-Spitze 58 GB. Nur T-Spin Double fehlt.
 - **Phase 4, 6bit mit Browser-Werkzeug, Lauf 3: 124/128 in 46,3 min**, 315k Tokens, 87 Werkzeugaufrufe, RAM-Spitze 60 GB. Board-Darstellung fehlt durchgehend. 6bit mit Werkzeug: 127, 128, 124.
 - **Phase 4, oQ4e mit Browser-Werkzeug, Lauf 3: 122/128 in 37,0 min**, 272k Tokens, 65 Werkzeugaufrufe. **Fazit Phase 4** (8 Läufe; dealignai Wdh. 3 entfiel zugunsten Phase 5): 6bit 127 · 128 · 124, oQ4e 127 · 127 · 122, dealignai Q8_0 124 · 126 – kein einziger Absturz (ohne Werkzeug: Ausreißer 39, 0, 19), aber 21–46 min statt 7–14 min. Die Werkzeugantworten sind klein (≈ 7 % der Denk-Tokens); die Zeit kommt von der Zahl der Schritte (bis 173 statt 17), nicht vom Werkzeug selbst.
+- **Phase 5, 6bit mit Browser-Werkzeug und Denken aus (nur A+B): 43/54 in 5,4 min** (mit Denken low: 54/54 bzw. 51/54 in ≈ 11 min). Ohne Denken schreibt das Modell doppelt so schnell (≈ 220 statt 110 Tokens/s), aber schlechter: A in 54 s ohne gründliche Prüfung (21/26), in B 91 Schritte, davon 43-mal derselbe Werkzeugaufruf ohne Test (nur Seite öffnen, 2 s warten) – planloses Wiederholen statt gezieltem Testen. Denken ganz aus lohnt sich nicht.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
