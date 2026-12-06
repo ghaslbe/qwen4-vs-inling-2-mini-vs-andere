@@ -12,12 +12,15 @@ const WORK = path.resolve(process.env.WORK_DIR || process.cwd());
 const LOG = process.env.BROWSER_TOOL_LOG;   // optional: jeden Aufruf mitschreiben
 const send = m => process.stdout.write(JSON.stringify(m) + '\n');
 
+const LIMIT = +process.env.BROWSER_TOOL_LIMIT || 0; let CALLS = 0;   // Obergrenze je Aufgabe (ein MCP-Prozess je opencode-Lauf)
+const COUNTDOWN = !!process.env.BROWSER_TOOL_COUNTDOWN;   // Budget von Anfang an sichtbar (wie ein Task-Budget mit Countdown)
 const TOOL = {
   name: 'open_in_browser',
   description: 'Open an HTML file from the project folder in a headless Chromium browser (800x900) and report what happened: ' +
     'uncaught JavaScript errors, console errors and warnings, the page title, visible text, and how much of each <canvas> is drawn. ' +
     'Optionally press keys (e.g. ["ArrowLeft","ArrowUp","Space"]) and evaluate a JavaScript expression in the page afterwards. ' +
-    'Use it to check that your page loads and works. Network access is blocked.',
+    'Use it to check that your page loads and works. Network access is blocked.' +
+    (LIMIT && COUNTDOWN ? ` You have a budget of ${LIMIT} browser checks for this task: plan them, test what matters most (does it load without errors, do the controls and the new features work), combine several checks into one expression, and finish once the important things are verified.` : ''),
   inputSchema: {
     type: 'object',
     properties: {
@@ -80,7 +83,6 @@ function runBrowser(args) {
   });
 }
 
-const LIMIT = +process.env.BROWSER_TOOL_LIMIT || 0; let CALLS = 0;   // Obergrenze je Aufgabe (ein MCP-Prozess je opencode-Lauf)
 const rl = readline.createInterface({ input: process.stdin });
 rl.on('line', async line => {
   let m; try { m = JSON.parse(line); } catch { return; }
@@ -95,7 +97,8 @@ rl.on('line', async line => {
       return send({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: JSON.stringify(r, null, 1) }], isError: true } });
     }
     const t0 = Date.now(); const r = await runBrowser(m.params.arguments || {});
-    if (LIMIT && CALLS >= LIMIT - 4) r.notice = `Browser check ${CALLS} of ${LIMIT} for this task. ${CALLS >= LIMIT ? 'This was the last one: finish now.' : 'Only test what is still unverified, then finish.'}`;
+    if (LIMIT && COUNTDOWN) r.budget = `Browser check ${CALLS} of ${LIMIT} used, ${LIMIT - CALLS} left for this task.${CALLS >= LIMIT ? ' This was the last one: finish now.' : ''}`;
+    else if (LIMIT && CALLS >= LIMIT - 4) r.notice = `Browser check ${CALLS} of ${LIMIT} for this task. ${CALLS >= LIMIT ? 'This was the last one: finish now.' : 'Only test what is still unverified, then finish.'}`;
     if (LOG) fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), ms: Date.now() - t0, args: m.params.arguments, result: r }) + '\n');
     return send({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: JSON.stringify(r, null, 1) }], isError: !!r.error } });
   }

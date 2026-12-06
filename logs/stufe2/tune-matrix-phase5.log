@@ -16,3 +16,7 @@ MATRIX_DONE
    -> ok A=25/26 B=27/28 C=32/33 D=37/41
 DONE
 MATRIX_DONE
+[TUNE] splash/m-6bit-low-browser-b4k-w1: 6bit: low, KV bf16, presence 1.0, Budget 4096, mit Browser-Werkzeug (Wdh. 1)
+   -> ok A=25/26 B=28/28 C=33/33 D=41/41
+DONE
+4k Wdh. 2 gestrichen 09:44:21
