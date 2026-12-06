@@ -32,11 +32,11 @@ Unteragenten in opencode erlaubt lassen (sperren kostete Punkte).
 
 **Drei Varianten, je nach Ziel:**
 
-| Ziel | Variante | Läufe (Punkte von 128) | Dauer je Lauf | RAM-Spitze |
+| Ziel | Variante | Läufe (Punkte von 128) | Dauer je Lauf | RAM-Spitze Modellprozess |
 |---|---|---|---|---|
-| **schnell** | ohne Werkzeug, Denk-Budget 24k | 127 · 124 · 126 | 8–17 min | ≈ 45 GB |
-| **verlässlich** | mit Browser-Werkzeug, ohne Budget | 127 · 128 · 124 | 40–46 min | ≈ 60 GB |
-| **Kompromiss, aber noch nicht reif** | mit Browser-Werkzeug und **sichtbarem Budget** (10 Checks je Aufgabe, Countdown in jeder Antwort) | 127 · 123 · **0** · **119** | 12–23 min | ≈ 41 GB |
+| **schnell** | ohne Werkzeug, Denk-Budget 24k | 127 · 124 · 126 | 8–17 min | 35–39 GB |
+| **verlässlich** | mit Browser-Werkzeug, ohne Budget | 127 · 128 · 124 | 40–46 min | 51–60 GB |
+| **Kompromiss, aber noch nicht reif** | mit Browser-Werkzeug und **sichtbarem Budget** (10 Checks je Aufgabe, Countdown in jeder Antwort) | 127 · 123 · **0** · **119** | 12–23 min | 31–41 GB |
 
 - **Ohne Werkzeug** liegt das Risiko in Spielen, die beim Start abstürzen, ohne dass das Modell es merkt (Ausreißer auf 39, 19, 0 Punkte bei verwandten Einstellungen).
 - **Das Browser-Werkzeug** (ein eigener, schlanker MCP-Server: Seite öffnen, Tasten drücken, JavaScript-Ausdruck auswerten, ohne Shell und Netz) beseitigt genau diese Abstürze: 8 Läufe ohne einen einzigen. Dafür testen die Modelle ohne Grenze sehr ausgiebig (50–170 Schritte) und brauchen drei- bis sechsmal so lange.
