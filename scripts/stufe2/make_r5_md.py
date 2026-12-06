@@ -46,7 +46,7 @@ SHORT = {'mlx-community/Qwen4-35B-A3B-4bit': 'Qwen4 4bit [mlx-community]', 'mlx-
          'mlx-community/Qwen4-35B-A3B-oQ6e-mtp': 'Qwen4 oQ6e [mlx-community]', 'mlx-community/Qwen4-35B-A3B-6bit': 'Qwen4 6bit [mlx-community]',
          'local/qwen4-35b-a3b-abliterated': 'Qwen4 abliterated Mix-33G GGUF [orcarouter]', 'orcarouter/Qwen4-35B-A3B-abliterated-MLX-43GB': 'Qwen4 abliterated MLX-43GB [orcarouter]',
          'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4': 'Qwen4 Uncensored MXFP4 [Chungulus]', 'Chungulus/Qwen4-35B-A3B-MLX-MXFP4': 'Qwen4 MXFP4 [Chungulus]',
-         'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit': 'Qwen4 Uncensored MLX-6bit [dealign]', 'local/qwen4-35b-a3b-uncensored-dealignai-q8_0': 'Qwen4 Uncensored Q8_0 GGUF [dealignai]', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit': 'Qwen4 Uncensored 6bit [Chungulus]'}
+         'dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit': 'Qwen4 Uncensored MLX-6bit [dealign]', 'local/qwen4-35b-a3b-uncensored-dealignai-q8_0': 'Qwen4 Uncensored Q8_0 GGUF [dealignai]', 'Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit': 'Qwen4 Uncensored 6bit [Chungulus]', 'mlx-community/Qwen4-35B-A3B-8bit': 'Qwen4 8bit [mlx-community]'}
 def sname(mid):  # eindeutiger Kurzname; unbekannte Modelle erscheinen mit vollem Namen
     return SHORT.get(mid) or mid
 
@@ -54,6 +54,7 @@ def sname(mid):  # eindeutiger Kurzname; unbekannte Modelle erscheinen mit volle
 HF = 'https://huggingface.co/'
 FULLNAMES = [
  ('Qwen4 6bit [mlx-community]', 'mlx-community/Qwen4-35B-A3B-6bit', 'MLX, 6 Bit', HF + 'mlx-community/Qwen4-35B-A3B-6bit'),
+('Qwen4 8bit [mlx-community]', 'mlx-community/Qwen4-35B-A3B-8bit', 'MLX, 8 Bit', HF + 'mlx-community/Qwen4-35B-A3B-8bit'),
  ('Qwen4 oQ4e [mlx-community]', 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp', 'MLX, oQ4e (gemischt, Ø 4,8 Bit)', HF + 'mlx-community/Qwen4-35B-A3B-oQ4e-mtp'),
  ('Qwen4 oQ6e [mlx-community]', 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp', 'MLX, oQ6e (gemischt)', HF + 'mlx-community/Qwen4-35B-A3B-oQ6e-mtp'),
  ('Qwen4 4bit [mlx-community]', 'mlx-community/Qwen4-35B-A3B-4bit', 'MLX, 4 Bit', HF + 'mlx-community/Qwen4-35B-A3B-4bit'),
@@ -236,6 +237,7 @@ o += ["\n## Laufende Erkenntnisse\n",
  "- **Phase 5, Countdown-Variante, Lauf 3: 0/128 – Totalausfall in A, unabhängig vom Werkzeug.** Im allerersten Schritt dachte das Modell 30.218 Tokens (Budget 32k nicht erreicht) und beendete die Antwort dann ohne Text und ohne Werkzeugaufruf (`reason: stop`, `output: 0`). Ohne Datei bricht der Bench ab. Das Werkzeug kam gar nicht zum Einsatz, kann diesen Fehler also nicht abfangen. Neu in dieser Form: Frühere „no_file“-Fälle (MXFP4, Denkstufe high, alte Einstellungen) waren endloses Denken bis zur Ausgabegrenze; hier hörte das Modell nach langem Denken einfach auf. Countdown bisher 127 · 123 · 0.",
  "- **Phase 5, Countdown-Variante, Lauf 4: 119/128 in 11,7 min.** A–C voll (A schöpfte die 10 Checks aus), aber D endete im ersten Schritt nach 16.355 Denk-Tokens mit einer leeren Antwort – derselbe Fehler wie in Lauf 3 (dort in A). In 75 durchsuchten Läufen trat er sonst nur bei Denkstufe high auf (oQ4e, 2-mal); bei den Countdown-Läufen 2 von 4. Verdacht: Die Werkzeugbeschreibung („finish once the important things are verified“) verleitet das Modell zum vorzeitigen Abschluss. Countdown gesamt: 127 · 123 · 0 · 119.",
  "- **Phase 5, Countdown-Variante 2 (Werkzeugbeschreibung ohne „finish“): abgebrochen.** Lauf 1 ohne leere Antwort, aber deutlich langsamer: A 8 min (Budget voll genutzt), B 9, C 8, D nach 28 min noch nicht fertig – insgesamt schon 59 min, mehr als jeder andere Werkzeug-Lauf. Ohne die Aufforderung zum Abschließen schöpft das Modell das Budget aus und arbeitet lange weiter. Fazit: Die Formulierung steuert stark zwischen „schnell, aber gelegentlich leere Antwort“ und „gründlich, aber langsam“; eine sichere Mitte wurde nicht gefunden.",
+ "- **Echtes 8-Bit des Original-Qwen4 (`mlx-community/Qwen4-35B-A3B-8bit`, 56 GB), Grundrezept mit Budget 24k, ohne Werkzeug: 126 · 126 · 124 in 8,1 · 5,6 · 4,6 min**, 52–79k Tokens, RAM-Spitze 43–45 GB. Gleichmäßiger und schneller als 6bit mit gleicher Einstellung (127 · 124 · 126 in 8,8 · 16,5 · 7,6 min), kein Absturz. Trotz größerer Datei kaum mehr RAM als 6bit (Splash lässt die N-Gramm-Tabelle auf der SSD).",
  "- **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.",
  "- **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min."]
 # Seiteninterne Links: Kurznamen in allen Tabellen oberhalb der Namensliste verweisen auf ihre Zeile unten

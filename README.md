@@ -15,7 +15,7 @@ Zeitraum: 02.–06.12.2026. Testrechner: Mac Studio, Apple M5 Max, 128 GB.
 
 ## Das beste Rezept (Stand 06.12.2026)
 
-**Modell und Engine:** `mlx-community/Qwen4-35B-A3B-6bit` auf Splash 1.7.6 mit dem DFlash2-Draft `RadixArk/Qwen4-35B-A3B-Dflash2`, Agent opencode 1.19.6.
+**Modell und Engine:** `mlx-community/Qwen4-35B-A3B-8bit` (56 GB Dateien) oder `mlx-community/Qwen4-35B-A3B-6bit` (43 GB) auf Splash 1.7.6 mit dem DFlash2-Draft `RadixArk/Qwen4-35B-A3B-Dflash2`, Agent opencode 1.19.6.
 
 **Grundeinstellungen (gelten für alle Varianten unten):**
 
@@ -34,10 +34,12 @@ Unteragenten in opencode erlaubt lassen (sperren kostete Punkte).
 
 | Ziel | Variante | Läufe (Punkte von 128) | Dauer je Lauf | RAM-Spitze Modellprozess |
 |---|---|---|---|---|
-| **schnell** | ohne Werkzeug, Denk-Budget 24k | 127 · 124 · 126 | 8–17 min | 35–39 GB |
-| **verlässlich** | mit Browser-Werkzeug, ohne Budget | 127 · 128 · 124 | 40–46 min | 51–60 GB |
-| **Kompromiss, aber noch nicht reif** | mit Browser-Werkzeug und **sichtbarem Budget** (10 Checks je Aufgabe, Countdown in jeder Antwort) | 127 · 123 · **0** · **119** | 12–23 min | 31–41 GB |
+| **schnell und gleichmäßig** | **8bit**, ohne Werkzeug, Denk-Budget 24k | **126 · 126 · 124** | **5–8 min** | 43–45 GB |
+| schnell | 6bit, ohne Werkzeug, Denk-Budget 24k | 127 · 124 · 126 | 8–17 min | 35–39 GB |
+| **verlässlich** | 6bit mit Browser-Werkzeug, ohne Budget | 127 · 128 · 124 | 40–46 min | 51–60 GB |
+| **Kompromiss, aber noch nicht reif** | 6bit mit Browser-Werkzeug und **sichtbarem Budget** (10 Checks je Aufgabe, Countdown in jeder Antwort) | 127 · 123 · **0** · **119** | 12–23 min | 31–41 GB |
 
+- **8bit** war in drei Läufen die gleichmäßigste und schnellste Einstellung ohne Werkzeug und braucht trotz größerer Datei kaum mehr RAM als 6bit (Splash lässt die N-Gramm-Tabelle auf der SSD). Mit Werkzeug wurde 8bit nicht getestet.
 - **Ohne Werkzeug** liegt das Risiko in Spielen, die beim Start abstürzen, ohne dass das Modell es merkt (Ausreißer auf 39, 19, 0 Punkte bei verwandten Einstellungen).
 - **Das Browser-Werkzeug** (ein eigener, schlanker MCP-Server: Seite öffnen, Tasten drücken, JavaScript-Ausdruck auswerten, ohne Shell und Netz) beseitigt genau diese Abstürze: 8 Läufe ohne einen einzigen. Dafür testen die Modelle ohne Grenze sehr ausgiebig (50–170 Schritte) und brauchen drei- bis sechsmal so lange.
 - **Das sichtbare Budget** (nach dem Prinzip der Task-Budgets bei Claude-Modellen: das Modell kennt die Grenze vorher und sieht einen Countdown, statt hart abgeschnitten zu werden) halbiert die Zeit bei gleicher Qualität. **Aber:** In 2 von 4 Läufen beendete das Modell einmal eine Aufgabe nach langem Nachdenken mit einer **leeren Antwort** (ohne Text, ohne Werkzeugaufruf). In 75 durchsuchten Läufen kam das sonst nur bei Denkstufe high vor. Ohne die Aufforderung „finish once the important things are verified“ in der Werkzeugbeschreibung gab es zwar keine leere Antwort mehr, der Lauf dauerte aber über 59 Minuten (abgebrochen) – die Formulierung schwankt zwischen „schnell, aber gelegentlich leer“ und „gründlich, aber langsam“. Ein Agent, der bei leerer Antwort nachhakt, würde diesen Fehler abfangen; opencode tut das nicht.
