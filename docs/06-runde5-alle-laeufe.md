@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 04:55. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 04:56. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -400,5 +400,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **Phase 4, 6bit mit Browser-Werkzeug, Lauf 1: 127/128, aber 42,1 min** und 289k Tokens (ohne Werkzeug typisch 7–9 min, 60–70k). Das Modell rief das Werkzeug 76-mal auf (A 17, B 17, C 27, D 15) und schrieb dabei regelrechte Testfälle: Spielfeld gezielt füllen, Teile setzen, Tasten simulieren, Punkte, Hold, Pause, Wandkontakt und sogar Pixel der Zeilenlösch-Animation prüfen. Ergebnis fast perfekt, aber fünfmal so lang. RAM-Spitze 58 GB (lange Kontexte).
 - **Phase 4, oQ4e mit Browser-Werkzeug, Lauf 1: 127/128 in 38,6 min**, 269k Tokens, 48 Werkzeugaufrufe, RAM-Spitze 52 GB (ohne Werkzeug: 122–128 in 12–14 min). Ein Aufruf lief in die 20-s-Grenze – ausgelöst durch einen langen eigenen Test des Modells mit Wartezeiten, nicht durch das Spiel. Beide Modelle mit Werkzeug: 127, je nur Bot-Tetris fehlt, aber drei- bis fünfmal so lang.
 - **Phase 4, dealignai Q8_0 mit Browser-Werkzeug, Lauf 1: 124/128 in 32,6 min**, 229k Tokens, 83 Werkzeugaufrufe, RAM-Spitze 64 GB (ohne Werkzeug: 116–126 in 6–13 min). Nur der Wandkontakt (wall_kick) fehlt durchgehend. Erste Runde Phase 4: 127, 127, 124 – alle ohne Absturz, aber 33–42 min.
+- **Phase 4, 6bit mit Browser-Werkzeug, Lauf 2: 128/128, aber 101,6 min.** Davon 61 min Stillstand in B: Anfrage 35 wurde nach 39 s vom Client abgebrochen (Splash: „Cancelled“), danach kam eine Stunde lang keine neue Anfrage von opencode – ein Hänger in opencode, nicht im Modell (Splash gab nach 10 min sogar die Gewichte frei). Ohne den Hänger ≈ 40 min. 52 Werkzeugaufrufe; in B fand das Modell über das Werkzeug einen eigenen TypeError und behob ihn.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
