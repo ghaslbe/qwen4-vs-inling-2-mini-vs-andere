@@ -269,6 +269,9 @@ Statt das Denken abzuschneiden, bekommt das Modell – nach dem Prinzip der Task
 | ohne Budget (Phase 4, Lauf 1) | 26 | 28 | 33 | 40 | 127 | 42,1 min | 25/43/62/45 | 17/17/27/15 | 289k | 58 GB |
 | **sichtbares Budget 10, Countdown** | 26 | 28 | 32 | 41 | **127** | **22,5 min** | 8/10/12/16 | 5/3/5/3 | 163k | 41 GB |
 | sichtbares Budget 10, Countdown, Lauf 2 | 25 | 27 | 31 | 40 | **123** | **21,0 min** | 14/8/14/12 | 6/2/2/… | 140k | 41 GB |
+| sichtbares Budget 10, Countdown, Lauf 3 | 0 | – | – | – | **0** | 4,1 min | 1/–/–/– | 0 | 41k | – |
+
+Lauf 3 ist ein Totalausfall, der mit dem Werkzeug nichts zu tun hat: Im allerersten Schritt dachte das Modell 30.218 Tokens (das 32k-Budget wurde nicht erreicht) und beendete die Antwort dann ohne Text und ohne Werkzeugaufruf. Ohne `index.html` bricht der Bench ab. Diese Form (langes Denken, dann leere Antwort) ist neu; frühere Ausfälle ohne Datei waren endloses Denken bis zur Ausgabegrenze.
 
 Das Budget wurde nie ausgeschöpft, kein Aufruf abgewiesen. Schon die Ansage ändert das Verhalten: Das Modell plant seine Prüfungen, bündelt sie in wenigen Ausdrücken und hört von selbst auf. Kein Absturz. Drei Wiederholungen folgen (alle anderen Phase-5-Varianten, auch opencode `steps`, wurden dafür gestrichen).
 
