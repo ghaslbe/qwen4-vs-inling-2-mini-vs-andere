@@ -210,6 +210,18 @@ Prompts und Aufgaben bleiben unverändert. Plan `scripts/stufe2/tune_plan_phase4
 
 Fragen: Gibt es weniger Abstürze? Wie oft und wofür ruft das Modell das Werkzeug auf? Wie viel Zeit kostet es?
 
+## Ergebnis Phase 4
+
+| Modell | ohne Werkzeug (gleiche Einstellung) | **mit Browser-Werkzeug** | Dauer mit Werkzeug | Werkzeugaufrufe |
+|---|---|---|---|---|
+| 6bit [mlx-community] | 128 · 39 · 128 | **127 · 128 · 124** | 42 · ≈ 40 (+61 min opencode-Hänger) · 46 min | 76 · 52 · 87 |
+| oQ4e [mlx-community] | 128 · 122 · 123 · 124 | **127 · 127 · 122** | 39 · 21 · 37 min | 48 · 35 · 65 |
+| Q8_0 [dealignai] | 116 · 126 · 122 | **124 · 126** | 33 · 25 min | 83 · 50 |
+
+- **Kein einziger Absturz in 8 Läufen.** Ohne Werkzeug gab es bei denselben Modellen Ausreißer auf 39, 19 und 0 Punkte, weil das Spiel beim Start abstürzte oder hängte. Das Werkzeug beseitigt genau dieses Hauptproblem; die Modelle fanden und behoben eigene Fehler (z. B. einen TypeError in B).
+- **Der Preis ist die Zeit:** drei- bis sechsmal so lang, rund viermal so viele Tokens, RAM-Spitzen bis 64 GB (längere Kontexte).
+- **Woher die Zeit kommt:** Die Werkzeugantworten sind klein (Ø 500–800 Zeichen, zusammen ≈ 7 % der Denk-Tokens), der Browser selbst braucht 2–3 min je Lauf. Die Modelle machen aber 50–170 statt 15–20 Schritte, weil sie Test um Test schreiben und nicht wissen, wann es genug ist.
+
 ## Phase 5: schneller testen lassen (eingeplant nach Phase 4)
 
 Beobachtung aus Phase 4: Mit Browser-Werkzeug dauern die Läufe drei- bis fünfmal so lange. Die Antworten des Werkzeugs sind dabei klein (Ø 500–800 Zeichen, zusammen nur ≈ 7 % der Denk-Tokens), und pro Schritt denkt das Modell nur ≈ 1.400 Tokens. Die Zeit kommt von der **Zahl der Schritte**: 6bit machte 173 statt 17, weil es Test um Test schreibt und nicht weiß, wann es genug ist. Ein kleineres Denk-Budget pro Anfrage hilft dagegen nicht (es greift bei 1.400 Tokens nie und würde nur die Planung im ersten Schritt abschneiden), und Splash kennt keine Grenze über mehrere Anfragen hinweg.

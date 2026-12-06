@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 07:32. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 07:34. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -420,5 +420,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **Phase 4, oQ4e mit Browser-Werkzeug, Lauf 2: 127/128 in 21,2 min**, 152k Tokens, 35 Werkzeugaufrufe, RAM-Spitze 36 GB. Deutlich sparsamer getestet als in Lauf 1; nur Speichern/Laden fehlt.
 - **Phase 4, dealignai Q8_0 mit Browser-Werkzeug, Lauf 2: 126/128 in 24,8 min**, 178k Tokens, 50 Werkzeugaufrufe, RAM-Spitze 58 GB. Nur T-Spin Double fehlt.
 - **Phase 4, 6bit mit Browser-Werkzeug, Lauf 3: 124/128 in 46,3 min**, 315k Tokens, 87 Werkzeugaufrufe, RAM-Spitze 60 GB. Board-Darstellung fehlt durchgehend. 6bit mit Werkzeug: 127, 128, 124.
+- **Phase 4, oQ4e mit Browser-Werkzeug, Lauf 3: 122/128 in 37,0 min**, 272k Tokens, 65 Werkzeugaufrufe. **Fazit Phase 4** (8 Läufe; dealignai Wdh. 3 entfiel zugunsten Phase 5): 6bit 127 · 128 · 124, oQ4e 127 · 127 · 122, dealignai Q8_0 124 · 126 – kein einziger Absturz (ohne Werkzeug: Ausreißer 39, 0, 19), aber 21–46 min statt 7–14 min. Die Werkzeugantworten sind klein (≈ 7 % der Denk-Tokens); die Zeit kommt von der Zahl der Schritte (bis 173 statt 17), nicht vom Werkzeug selbst.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.
