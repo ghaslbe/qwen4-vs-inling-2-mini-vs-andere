@@ -12,6 +12,7 @@ for rep in range(1, N + 1):          # erst alle Konfigurationen einmal, dann di
         m = plan['models'][c['model']]; label = f"m-{c['id']}-seed{SEEDS[rep-1]}" if SEEDS else f"m-{c['id']}-w{rep}"
         if done(label): continue
         args = f"--default-reasoning-effort {c['effort']}"
+        if c.get('force_effort'): args += f" --reasoning-effort {c['effort']}"
         if c.get('kv', 'int8') == 'bf16': args += ' --kv-format bf16 --cached-states exact'
         if c.get('presence') is not None: args += f" --sampling-default presence_penalty={c['presence']}"
         if c.get('budget'): args += f" --thinking-token-budget {c['budget']}"

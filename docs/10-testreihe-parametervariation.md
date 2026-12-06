@@ -210,6 +210,18 @@ Prompts und Aufgaben bleiben unverändert. Plan `scripts/stufe2/tune_plan_phase4
 
 Fragen: Gibt es weniger Abstürze? Wie oft und wofür ruft das Modell das Werkzeug auf? Wie viel Zeit kostet es?
 
+## Phase 5: Werkzeug ohne Denken (eingeplant nach Phase 4)
+
+Beobachtung aus Phase 4: Mit Browser-Werkzeug dauern die Läufe drei- bis fünfmal so lange. Die Zeit geht fast nur ins Nachdenken über die Testergebnisse (z. B. 6bit: 173 Schritte, 239k Denk-Tokens; der Browser selbst nur 3 Minuten). Frage: Braucht ein Modell, das testen kann, überhaupt noch das Nachdenken?
+
+Einstellung: Denkstufe `none` (Denken aus), von Splash für jede Anfrage erzwungen (`--reasoning-effort none`), sonst wie bisher (KV bf16, presence 1,0). Plan `scripts/stufe2/tune_plan_phase5.json`, je 3 Läufe:
+
+| Einstellung | Vergleich |
+|---|---|
+| 6bit, Denken aus, **mit** Browser-Werkzeug | 6bit low mit Werkzeug: 127 · 128 · 124 (42–46 min) |
+| 6bit, Denken aus, **ohne** Werkzeug | 6bit low ohne Werkzeug: 128 · 39 · 128 (7–9 min) |
+| oQ4e, Denken aus, mit Browser-Werkzeug | oQ4e low mit Werkzeug: 127 · 127 · … |
+
 ## Was diese Testreihe abdeckt und was nicht
 
 | Abgedeckt | Noch offen |
