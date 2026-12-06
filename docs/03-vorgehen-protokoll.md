@@ -145,6 +145,7 @@ Stand der Tuning-Läufe: Tabelle „Tuning“ in `06-runde5-alle-laeufe.md`. Die
 - Phase 5 als kurzer Antest umgestellt (je 1 Lauf, nur Aufgaben A+B; Inkling ans Ende). Erster Start scheiterte, weil Splash `--default-reasoning-effort` und `--reasoning-effort` nicht zusammen erlaubt (9 min verloren, korrigiert). Ergebnis Denken aus: 43/54 in 5,4 min – schneller, aber schlechter; in B rief das Modell 43-mal das Werkzeug ohne jeden Test auf.
 - Phase 5, Obergrenze 12 (nur A+B): 47/54 in 4,6 min; die Grenze wurde nie erreicht (8 Aufrufe).
 - Phase 5, Denk-Budget 4096 mit Werkzeug (nur A+B): 52/54 in 5,3 min – bester Antest. Danach Inkling mit Werkzeug (voller Lauf) und anschließend Budget 4096 mit Werkzeug über alle Aufgaben (2 Läufe, `tune_plan_phase5c.json`).
+- Phase 5, Inkling-2-Mini mit Browser-Werkzeug: 121/128 in 34 Minuten (ohne Werkzeug 123 in 24 Minuten) – kaum Werkzeugnutzung, viel Grübeln in C.
 - Aufschlüsselung nach Token-Art: Alle Läufe schreiben etwa gleich viel (27k bis 35k Tokens), der Unterschied in Dauer und Gesamt-Tokens liegt fast nur im Nachdenken. Daraus entstand der 2×2-Vergleich Quantisierung × Denk-Budget mit fester Seed-Liste (`10-testreihe-parametervariation.md`).
 - Seit Lauf T7 wird der Speicher-Spitzenwert des Splash-Prozesses mitgeschrieben.
 

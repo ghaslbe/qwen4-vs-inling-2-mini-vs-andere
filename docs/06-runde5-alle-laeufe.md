@@ -1,6 +1,6 @@
 # Runde 5: alle Läufe
 
-Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 08:48. Aufgaben und Prüfkriterien: `TESTS.md`.
+Automatisch erzeugt von `stage2/make_r5_md.py`, Stand 06.12.2026 08:49. Aufgaben und Prüfkriterien: `TESTS.md`.
 
 Maximal 128 Punkte (A 26 + B 28 + C 33 + D 41). „M5 Max“ = lokal auf m5max.local (M5 Max, 128 GB). tok/s = Ø über alle Schritte (Ausgabe- und Denk-Tokens geteilt durch Schrittzeit).
 
@@ -434,5 +434,6 @@ Die Tabellen oben verwenden Kurznamen. Hier die genauen Namen (Hugging-Face-Repo
 - **Phase 5, 6bit mit Browser-Werkzeug und Denken aus (nur A+B): 43/54 in 5,4 min** (mit Denken low: 54/54 bzw. 51/54 in ≈ 11 min). Ohne Denken schreibt das Modell doppelt so schnell (≈ 220 statt 110 Tokens/s), aber schlechter: A in 54 s ohne gründliche Prüfung (21/26), in B 91 Schritte, davon 43-mal derselbe Werkzeugaufruf ohne Test (nur Seite öffnen, 2 s warten) – planloses Wiederholen statt gezieltem Testen. Denken ganz aus lohnt sich nicht.
 - **Phase 5, 6bit mit Browser-Werkzeug, höchstens 12 Aufrufe (nur A+B): 47/54 in 4,6 min.** Die Grenze griff gar nicht: Das Modell rief das Werkzeug nur 8-mal auf (A 6, B 2), der Hinweis ab Aufruf 8 kam also nie. Der Lauf ist damit eigentlich eine weitere Wiederholung von „Denken low mit Werkzeug“ – und zeigt, wie stark Testeifer und Ergebnis von Lauf zu Lauf schwanken (8 bis 34 Aufrufe in A+B). Es fehlen Punkte- und Levellogik (highscore, level_up, level_multiplier, tetris_score).
 - **Phase 5, 6bit mit Browser-Werkzeug und Denk-Budget 4096 (nur A+B): 52/54 in 5,3 min**, 24 Werkzeugaufrufe, 34 Schritte. Bester Antest, aber **das Budget griff dabei nie**: Es gilt je Anfrage, und kein Schritt kam über 3,6k Denk-Tokens. Auch in den 32k-Läufen lagen in A+B nur 1–2 von 16–68 Schritten über 4k. Der Zeitgewinn (34 statt 53–68 Schritte) ist daher eher Zufall als Wirkung des Budgets; erst volle Läufe A–D zeigen, ob es etwas bringt.
+- **Phase 5, Inkling-2-Mini 4bit mit Browser-Werkzeug: 121/128 in 34,4 min**, 263k Tokens, 35 Werkzeugaufrufe, RAM-Spitze 68 GB (ohne Werkzeug, gleiche Einstellung: 123 in 24,0 min; erster Lauf 110). Kein Absturz, aber auch keine Verbesserung: Inkling testet wenig (in D gar nicht) und grübelt stattdessen (C: 22 min, 132k Denk-Tokens bei 13 Aufrufen). Das Werkzeug hilft vor allem Modellen, die es auch fleißig nutzen.
 - **Arbeitsweise:** Gute Läufe ändern die Datei mit vielen kleinen Edits; schwache Läufe schreiben die Datei in C/D komplett neu oder ändern kaum etwas.
 - **Cloud-Preis/Leistung:** Inkling-2-Mini (0,07 $) und GLM-5.3-flash (0,27 $) liefern Spitzenwerte; Claude Sonnet 5 ist ähnlich gut, aber 6,30 $ und 69 min.

@@ -248,6 +248,15 @@ Vergleich: 6bit low mit Browser-Werkzeug erreichte in A+B 54/54 (11,4 min) und 5
 
 Folgerung: Denken ganz abzuschalten macht das Modell planlos; eine Obergrenze für Aufrufe greift bei A+B nicht. Ein kurzes Denk-Budget wirkt nur auf einzelne lange Grübelschritte (in A+B 1–2 je Lauf), nicht auf die Gesamtmenge; ob es in C und D (mehr lange Schritte) Zeit spart, prüfen die vollen Läufe. Einzelläufe A+B schwanken stark (4,6–11,5 min bei gleicher Einstellung).
 
+### Inkling-2-Mini mit Browser-Werkzeug (voller Lauf)
+
+| `mlx-community/Inkling-2-Mini-4bit` (low, KV bf16) | A | B | C | D | Summe | Dauer |
+|---|---|---|---|---|---|---|
+| ohne Werkzeug | 26 | 28 | 32 | 37 | 123 | 24,0 min |
+| **mit Werkzeug** | 25 | 27 | 32 | 37 | **121** | 34,4 min |
+
+Kein Absturz, aber auch kein Gewinn. Inkling nutzt das Werkzeug wenig (35 Aufrufe, in D keiner) und grübelt stattdessen: In C 22 Minuten mit 132k Denk-Tokens bei nur 13 Aufrufen. RAM-Spitze 68 GB.
+
 ### Nachtrag aus der Recherche (Phase 5d, eingeplant)
 
 - **Der Test „Denken aus“ war nicht fair:** Qwen empfiehlt ohne Denken andere Sampling-Werte (Temperatur 0,7, top_p 0,8, presence 1,5) als mit Denken (1,0 / 0,95 / 0). Unser Lauf nutzte die Werte des Denkmodus aus `generation_config.json` (1,0 / 0,95) mit presence 1,0. Das planlose Wiederholen kann daran liegen. Wiederholung mit den empfohlenen Werten, nur A+B.
